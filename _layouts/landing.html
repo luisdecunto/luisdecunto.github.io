@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ site.title }} - Portfolio</title>
+  <title>{{ site.title }}</title>
   <meta name="description" content="{{ site.description }}">
   <style>
     * {
@@ -90,6 +90,16 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
+    }
+
+    .profile-pic {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--border);
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px var(--shadow);
     }
 
     .title-name {
@@ -411,6 +421,7 @@
 <body>
   <div class="hero">
     <div class="hero-content">
+      <img class="profile-pic" src="/assets/img/profile_pic.jpg" alt="Luis De Cunto">
       <h1>Luis <span class="title-name">De Cunto</span></h1>
       <p class="subtitle">Mechanical Engineering × Simulation × R&D × AI/ML</p>
 

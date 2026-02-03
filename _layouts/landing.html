@@ -13,10 +13,22 @@
       box-sizing: border-box;
     }
 
+    :root {
+      --bg: #f7f6f2;
+      --bg-hero: #e9eff6;
+      --ink: #0b1b2b;
+      --muted: #4c5a6b;
+      --accent: #1f5fa8;
+      --accent-soft: #e4eefb;
+      --card: #ffffff;
+      --border: #e1e6ee;
+      --shadow: rgba(31, 95, 168, 0.18);
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #001a33;
-      color: white;
+      background: var(--bg);
+      color: var(--ink);
       overflow-x: hidden;
     }
 
@@ -28,7 +40,7 @@
       align-items: center;
       text-align: center;
       position: relative;
-      background: linear-gradient(135deg, #001a33 0%, #002d5c 100%);
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg-hero) 100%);
       transition: opacity 0.6s ease-out;
     }
 
@@ -42,8 +54,8 @@
       position: absolute;
       width: 100%;
       height: 100%;
-      background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.03) 0%, transparent 50%),
-                  radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.02) 0%, transparent 50%);
+      background: radial-gradient(circle at 20% 50%, rgba(31, 95, 168, 0.08) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(31, 95, 168, 0.05) 0%, transparent 50%);
       animation: pulse 8s ease-in-out infinite;
     }
 
@@ -74,7 +86,7 @@
       font-weight: 300;
       letter-spacing: -2px;
       margin-bottom: 20px;
-      background: linear-gradient(135deg, #ffffff 0%, #0057a3 100%);
+      background: linear-gradient(135deg, var(--ink) 0%, var(--accent) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -86,7 +98,7 @@
 
     .subtitle {
       font-size: 1.5rem;
-      color: #a0aec0;
+      color: var(--muted);
       font-weight: 300;
       margin-bottom: 50px;
       animation: fadeInUp 1s ease-out 0.3s both;
@@ -101,13 +113,12 @@
     }
 
     .nav-card {
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 15px;
       padding: 40px 30px;
       text-decoration: none;
-      color: white;
+      color: var(--ink);
       transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
       position: relative;
       overflow: hidden;
@@ -120,7 +131,7 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background: linear-gradient(135deg, rgba(0, 87, 163, 0.1) 0%, rgba(0, 61, 115, 0.1) 100%);
+      background: linear-gradient(135deg, rgba(31, 95, 168, 0.12) 0%, rgba(31, 95, 168, 0.04) 100%);
       opacity: 0;
       transition: opacity 0.4s;
     }
@@ -131,21 +142,155 @@
 
     .nav-card:hover {
       transform: translateY(-10px);
-      border-color: rgba(0, 87, 163, 0.5);
-      box-shadow: 0 20px 40px rgba(0, 87, 163, 0.2);
+      border-color: rgba(31, 95, 168, 0.5);
+      box-shadow: 0 20px 40px var(--shadow);
     }
 
     .card-title {
       font-size: 1.5rem;
       font-weight: 600;
       margin-bottom: 10px;
-      color: white;
+      color: var(--ink);
     }
 
     .card-desc {
       font-size: 0.95rem;
-      color: #cbd5e0;
+      color: var(--muted);
       font-weight: 300;
+    }
+
+    .projects-shell {
+      margin-top: 10px;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .project-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .project-card.placeholder {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .project-card:hover {
+      border-color: rgba(31, 95, 168, 0.5);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 30px var(--shadow);
+    }
+
+    .project-card h3 {
+      margin-bottom: 8px;
+    }
+
+    .project-card p {
+      margin-bottom: 8px;
+    }
+
+    .project-card-thumb {
+      width: 45%;
+      height: 140px;
+      object-fit: contain;
+      background: #fbfbfb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      margin: 0;
+    }
+
+    .project-card-content {
+      width: 55%;
+    }
+
+    .project-detail {
+      margin-top: 10px;
+    }
+
+    .project-detail .project-thumb {
+      height: 320px;
+      margin: 18px 0 22px 0;
+    }
+
+    .project-detail .project-media-row img {
+      height: 260px;
+    }
+
+    .project-detail .wide-media {
+      width: 100%;
+      height: 380px;
+      object-fit: contain;
+      background: #fbfbfb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 20px 0;
+    }
+
+    .project-detail.hidden {
+      display: none;
+    }
+
+    .back-btn {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(31, 95, 168, 0.4);
+      border-radius: 999px;
+      padding: 8px 16px;
+      cursor: pointer;
+      margin-bottom: 18px;
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .project-detail h2 {
+      margin-top: 20px;
+    }
+
+    .project-thumb {
+      width: 100%;
+      height: 180px;
+      object-fit: contain;
+      background: #fbfbfb;
+      border-radius: 10px;
+      margin: 12px 0 16px 0;
+      border: 1px solid var(--border);
+      padding: 6px;
+    }
+
+    .project-media-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px 0;
+    }
+
+    .project-media-row img {
+      width: 100%;
+      height: 170px;
+      object-fit: contain;
+      background: #fbfbfb;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 6px;
     }
 
     .social-links {
@@ -157,20 +302,20 @@
     }
 
     .social-link {
-      color: #a0aec0;
+      color: var(--muted);
       text-decoration: none;
       font-size: 0.95rem;
       padding: 12px 24px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid var(--border);
       border-radius: 25px;
       transition: all 0.3s;
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--card);
     }
 
     .social-link:hover {
-      color: white;
-      border-color: #0057a3;
-      background: rgba(0, 87, 163, 0.2);
+      color: var(--ink);
+      border-color: var(--accent);
+      background: var(--accent-soft);
       transform: scale(1.05);
     }
 
@@ -198,7 +343,7 @@
       display: block;
       width: 30px;
       height: 50px;
-      border: 2px solid rgba(255, 255, 255, 0.3);
+      border: 2px solid var(--border);
       border-radius: 25px;
       position: relative;
     }
@@ -211,7 +356,7 @@
       width: 6px;
       height: 6px;
       margin-left: -3px;
-      background: white;
+      background: var(--accent);
       border-radius: 50%;
       animation: scroll 2s infinite;
     }
@@ -242,6 +387,20 @@
         padding: 0 20px;
       }
 
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .project-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .project-card-thumb,
+      .project-card-content {
+        width: 100%;
+      }
+
       .social-links {
         flex-direction: column;
         gap: 15px;
@@ -253,12 +412,12 @@
   <div class="hero">
     <div class="hero-content">
       <h1>Luis <span class="title-name">De Cunto</span></h1>
-      <p class="subtitle">Mechanical Engineer × Machine Learning</p>
+      <p class="subtitle">Mechanical Engineering × Simulation × R&D × AI/ML</p>
 
       <div class="nav-cards">
         <a href="#" class="nav-card" data-section="projects">
           <div class="card-title">Projects</div>
-          <div class="card-desc">FEM simulations, ML models, and engineering solutions</div>
+          <div class="card-desc">Applied geometry, surface modeling, and automation</div>
         </a>
 
         <a href="#" class="nav-card" data-section="about">
@@ -270,6 +429,7 @@
           <div class="card-title">Resume</div>
           <div class="card-desc">Education, work experience, and skills</div>
         </a>
+
       </div>
 
       <div class="social-links">
@@ -299,7 +459,7 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background: #001a33;
+      background: var(--bg);
       z-index: 1000;
       opacity: 0;
       pointer-events: none;
@@ -316,7 +476,7 @@
       max-width: 900px;
       margin: 0 auto;
       padding: 80px 40px;
-      color: white;
+      color: var(--ink);
       transform: translateY(50px);
       transition: transform 0.4s ease;
     }
@@ -331,9 +491,9 @@
       right: 30px;
       width: 50px;
       height: 50px;
-      border: 2px solid rgba(255, 255, 255, 0.3);
-      background: rgba(255, 255, 255, 0.1);
-      color: white;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
       font-size: 2rem;
       border-radius: 50%;
       cursor: pointer;
@@ -345,22 +505,22 @@
     }
 
     .close-btn:hover {
-      background: rgba(255, 255, 255, 0.2);
+      background: var(--accent-soft);
       transform: rotate(90deg);
     }
 
     #content-body h1 {
       font-size: 3rem;
       margin-bottom: 30px;
-      color: white;
+      color: var(--ink);
     }
 
     #content-body h2 {
       font-size: 2rem;
       margin-top: 40px;
       margin-bottom: 20px;
-      color: white;
-      border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+      color: var(--ink);
+      border-bottom: 2px solid var(--border);
       padding-bottom: 10px;
     }
 
@@ -368,40 +528,73 @@
       font-size: 1.5rem;
       margin-top: 30px;
       margin-bottom: 15px;
-      color: #90cdf4;
+      color: var(--accent);
     }
 
     #content-body p, #content-body li {
-      color: #cbd5e0;
+      color: var(--muted);
       line-height: 1.8;
       font-size: 1.05rem;
+      text-align: justify;
+      text-justify: inter-word;
     }
 
     #content-body a {
-      color: #90cdf4;
+      color: var(--accent);
       border-bottom: 1px solid transparent;
     }
 
     #content-body a:hover {
-      border-bottom: 1px solid #90cdf4;
+      border-bottom: 1px solid var(--accent);
     }
 
     #content-body strong {
-      color: white;
+      color: var(--ink);
     }
 
     .project-item {
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--card);
       padding: 30px;
       margin-bottom: 30px;
       border-radius: 10px;
-      border-left: 4px solid #90cdf4;
+      border-left: 4px solid var(--accent);
       transition: all 0.3s;
     }
 
     .project-item:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: #f5f8fc;
       transform: translateX(10px);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .media-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .media-card:hover {
+      background: #f5f8fc;
+      transform: translateY(-4px);
+      border-color: rgba(31, 95, 168, 0.4);
+    }
+
+    .media-card img,
+    .media-card video {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
     }
   </style>
 
@@ -409,73 +602,88 @@
     const contentData = {
       projects: `
         <h1>Projects</h1>
+        <div class="projects-shell">
+          <div id="projects-list" class="projects-grid">
+            <div class="project-card" data-project="kurvedwind">
+              <div class="project-card-content">
+                <h3>Thermoforming Surrogate Modeling</h3>
+                <p><strong>Geometry-driven thermoforming with curvature-aware splines</strong></p>
+                <p>Surrogate model workflow built on FEM simulations to predict springback and support mould design.</p>
+                <p><em>Applied geometry, FEM, surrogate modeling</em></p>
+              </div>
+              <img class="project-card-thumb" src="/assets/img/kurvedwind/screenshot_curv_analysis.png" alt="KurvedWind curvature analysis">
+            </div>
 
-        <h2 style="color: #90cdf4; border-bottom: 2px solid rgba(144, 205, 244, 0.3); margin-top: 20px;">Machine Learning & Computational Mechanics</h2>
+            <div class="project-card" data-project="kirigami">
+              <div class="project-card-content">
+                <h3>Elasto Capillary Kirigami</h3>
+                <p><strong>Geometry driven metamaterials and programmable shape change</strong></p>
+                <p>Mathematical models plus experiments linking cut patterns to mechanical response.</p>
+                <p><em>Modeling + experiments</em></p>
+              </div>
+              <img class="project-card-thumb" src="/assets/img/kiri.png" alt="Kirigami motion thumbnail">
+            </div>
 
-        <div class="project-item">
-          <h3>KurvedWind - FEM Simulation & ML Surrogate Modeling</h3>
-          <p><strong>Thermoforming process simulation and spring-back prediction</strong></p>
-          <p>Development of FEM simulations of thermoforming processes for foam core materials using ABAQUS. Currently developing machine learning surrogate models to predict spring-back behavior and accelerate the design iteration process.</p>
-          <p><em>Technologies: ABAQUS, Python, Machine Learning</em></p>
-          <p><em>Status: Ongoing research (2021 - Present)</em></p>
-        </div>
+            <div class="project-card" data-project="nuclear">
+              <div class="project-card-content">
+                <h3>Nuclear Fuel Production</h3>
+                <p><strong>Tube manufacturing simulations</strong></p>
+                <p>Simulation and parameter optimization for Zircaloy and Titanium tube production.</p>
+                <p><em>Industrial FEM</em></p>
+              </div>
+              <img class="project-card-thumb" src="/assets/img/nuclear1.jpg" alt="Tube manufacturing simulation">
+            </div>
 
-        <h2 style="color: #90cdf4; border-bottom: 2px solid rgba(144, 205, 244, 0.3); margin-top: 50px;">Experimental Mechanics & Mathematical Modeling</h2>
+            <div class="project-card" data-project="thin-shells">
+              <div class="project-card-content">
+                <h3>Stress Localization in Thin Shells</h3>
+                <p><strong>Curvature and energy extraction from FEM shell surfaces</strong></p>
+                <p>Curvature-based postprocessing to identify localization mechanisms in thin shells.</p>
+                <p><em>Computational mechanics, differential geometry</em></p>
+              </div>
+              <img class="project-card-thumb" src="/assets/img/thin_shells/dcone_gc.png" alt="D-cone curvature field">
+            </div>
 
-        <div class="project-item">
-          <h3>Elasto Capillary Kirigami</h3>
-          <p><strong>Geometrical metamaterials research</strong></p>
-          <p>Development of mathematical models for kirigami metamaterials combining elasticity theory and capillary forces. Conducted experiments on kirigami structures including design, fabrication, testing, and data analysis using Python and MATLAB.</p>
-          <p><em>Technologies: MATLAB, Python, Experimental Mechanics, Image Processing</em></p>
-          <p><em>Status: Ongoing research (2021 - Present)</em></p>
-        </div>
+            <div class="project-card" data-project="xfem">
+              <div class="project-card-content">
+                <h3>XFEM Hydraulic Fracturing</h3>
+                <p><strong>Coupled fluid-structure simulation</strong></p>
+                <p>End-to-end XFEM implementation for crack growth under fluid-driven loading.</p>
+                <p><em>Numerical methods</em></p>
+              </div>
+              <img class="project-card-thumb" src="/assets/img/xfem/xfem3.jpg" alt="XFEM result">
+            </div>
+          </div>
 
-        <h2 style="color: #90cdf4; border-bottom: 2px solid rgba(144, 205, 244, 0.3); margin-top: 50px;">Finite Element Analysis</h2>
-
-        <div class="project-item">
-          <h3>Stress Localization in Thin Shells</h3>
-          <p><strong>Master's Thesis - Aarhus University</strong></p>
-          <p>Numerical study of stress localization in thin shell structures using finite element analysis. Developed a curvature calculation method based on FEM data and differential geometry to analyze the relationship between geometric properties and stress concentration patterns.</p>
-          <p><em>Technologies: ABAQUS, Python, Differential Geometry</em></p>
-          <p><em>Completed: 2021</em></p>
-        </div>
-
-        <div class="project-item">
-          <h3>XFEM Hydraulic Fracturing Simulation</h3>
-          <p><strong>Undergraduate Final Project - ITBA</strong></p>
-          <p>Implementation of Extended Finite Element Method (XFEM) in MATLAB for hydraulic fracturing simulation. The code solves coupled fluid-structure interaction, modeling both rock deformation and fluid pressure while predicting crack propagation. Developed entirely from scratch without external FEM libraries.</p>
-          <p><em>Technologies: MATLAB, XFEM, Fluid-Structure Interaction</em></p>
-          <p><em>Completed: 2018</em></p>
-        </div>
-
-        <h2 style="color: #90cdf4; border-bottom: 2px solid rgba(144, 205, 244, 0.3); margin-top: 50px;">Nuclear Engineering</h2>
-
-        <div class="project-item">
-          <h3>Tube Manufacturing Simulations</h3>
-          <p><strong>CONUAR FAE - Nuclear Fuel Production</strong></p>
-          <p>FEM simulations of cold pilgering and bending processes for Zircaloy and Titanium tubes used in nuclear fuel production. Technical support and documentation for nuclear power plant components.</p>
-          <p><em>Technologies: FEM Software, Technical Documentation</em></p>
-          <p><em>Completed: 2017-2018</em></p>
+          <div id="project-detail" class="project-detail hidden">
+            <button class="back-btn" onclick="showProjectsList()">← Back to Projects</button>
+            <div id="project-detail-body"></div>
+          </div>
         </div>
       `,
       about: `
         <h1>About Me</h1>
-        <p>I'm a <strong>Mechanical Engineer</strong> with a passion for computational modeling and machine learning. Currently working as a Research Assistant at Aarhus University, I specialize in developing sophisticated simulations and leveraging ML to solve complex engineering problems.</p>
+        <p><strong>Mechanical Engineer</strong> focused on computational modeling, numerical methods, and AI/ML for engineering workflows. Simulation-driven pipelines connect geometry, physics, and data to support design and manufacturing decisions.</p>
 
-        <h2>What I Do</h2>
-        <p>My work sits at the intersection of mechanical engineering, numerical simulations, and data science:</p>
+        <h2>Focus Areas</h2>
         <ul>
-          <li><strong>Finite Element Modeling (FEM)</strong> - Advanced simulations for thermoforming, thin shell mechanics, and material behavior</li>
-          <li><strong>Machine Learning & Surrogate Modeling</strong> - Building ML models to predict physical phenomena and accelerate workflows</li>
-          <li><strong>Mathematical Modeling</strong> - Creating analytical and numerical models for complex systems</li>
-          <li><strong>Optimization</strong> - Applying ML techniques to improve designs and processes</li>
+          <li><strong>Finite Element Modeling (FEM)</strong> - thermoforming, thin shells, and material behavior</li>
+          <li><strong>Machine Learning & Surrogate Modeling</strong> - fast prediction and design space exploration</li>
+          <li><strong>Mathematical Modeling</strong> - geometry-driven analysis and reconstruction</li>
+          <li><strong>Optimization & Automation</strong> - simulation pipelines and parametric workflows</li>
+          <li>Surface modeling and reconstruction from simulation data</li>
+          <li>Curvature and energy fields on discrete meshes</li>
+          <li>Numerical robustness and manufacturability constraints</li>
+          <li>Automation pipelines for simulation and postprocessing</li>
         </ul>
 
-        <h2>Current Work</h2>
-        <p><strong>Aarhus University</strong> (2021 - Present)</p>
+        <h2>Recent Work</h2>
         <ul>
-          <li><strong>KurvedWind Project:</strong> FEM simulations + ML surrogate models for spring-back prediction in thermoforming processes</li>
-          <li><strong>Elasto Capillary Kirigami:</strong> Mathematical modeling of geometrical metamaterials</li>
+          <li>FEM simulations + surrogate models for thermoforming and springback prediction</li>
+          <li>Modeling and experiments on geometrical metamaterials</li>
+          <li>Curvature and energy extraction for thin shell FEM surfaces</li>
+          <li>Geometry driven metamaterials with kirigami patterns</li>
+          <li>Parametric automation for FEM studies</li>
         </ul>
 
         <h2>Education</h2>
@@ -486,7 +694,7 @@
 
         <h2>Technical Skills</h2>
         <p><strong>Programming:</strong> Python, MATLAB</p>
-        <p><strong>FEM/CFD:</strong> ABAQUS, ANSYS, COMSOL, Siemens NX</p>
+        <p><strong>FEM/CFD:</strong> ABAQUS, ANSYS, COMSOL, Siemens NX, CATIA</p>
         <p><strong>ML/Data Science:</strong> Scikit-learn, NumPy, Pandas</p>
 
         <h2>Languages</h2>
@@ -496,7 +704,7 @@
         <h1>Resume</h1>
 
         <div style="text-align: center; margin-bottom: 40px;">
-          <a href="/assets/pdf/CV_DeCunto_Luis.pdf" download style="display: inline-block; background: linear-gradient(135deg, #0057a3 0%, #003d73 100%); color: white; padding: 15px 30px; border-radius: 50px; text-decoration: none; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0, 87, 163, 0.3);">
+          <a href="/assets/pdf/CV_DeCunto_Luis.pdf" download style="display: inline-block; background: linear-gradient(135deg, #1f5fa8 0%, #184a82 100%); color: white; padding: 15px 30px; border-radius: 50px; text-decoration: none; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(31, 95, 168, 0.25);">
             📄 Download CV (PDF)
           </a>
         </div>
@@ -557,6 +765,167 @@
       `
     };
 
+    const projectDetails = {
+      kurvedwind: `
+        <h1>Thermoforming Surrogate Modeling</h1>
+        <p><strong>Geometry-driven thermoforming with curvature-aware splines</strong></p>
+        <img class="wide-media" src="/assets/img/kurvedwind/screenshot_curv_analysis.png" alt="KurvedWind curvature analysis">
+        <p>Surrogate model workflow for thermoforming of foam core materials, built on FEM simulations and parameterized mould geometry. Focus on smooth transition zones, curvature control, and springback prediction for production use.</p>
+        <p><strong>Contributions</strong></p>
+        <ul>
+          <li>FEM simulation of complex thermoforming processes</li>
+          <li>Surface reconstruction and constrained spline transitions</li>
+          <li>Curvature diagnostics and visualization UI</li>
+          <li>Surrogate/ML model development for production use</li>
+          <li>Technical reporting and documentation</li>
+        </ul>
+        <p><strong>Outcome</strong></p>
+        <ul>
+          <li>Reduced reliance on expensive FEM runs</li>
+          <li>Faster exploration of key process parameters</li>
+          <li>Simulation-driven decisions for mould design</li>
+        </ul>
+        <p><em>Technologies: ABAQUS, Python, UI tooling, Gaussian Processes</em></p>
+        <p><em>Status: Ongoing research (2021 - Present)</em></p>
+        <p><strong>Poster</strong></p>
+        <img class="wide-media" src="/assets/img/kurvedwind/poster_emmc19.png" alt="Thermoforming surrogate modeling poster preview">
+        <p><a href="/assets/pdf/DeCunto_poster_EMMC19.pdf">Project poster (EMMC19)</a></p>
+      `,
+      'thin-shells': `
+        <h1>Stress Localization in Thin Shells</h1>
+        <p><strong>Curvature and energy extraction from FEM shell surfaces</strong></p>
+        <p>Master’s thesis on stress localization in thin shells using differential geometry and FEM. Developed discrete and FEM-based curvature operators to link geometry with bending and stretching energy localization.</p>
+        <p><strong>Contributions</strong></p>
+        <ul>
+          <li>Two case studies: D-cone and constrained cylinder under compression</li>
+          <li>Curvature calculation using discrete methods (APSS) and FEM-based operators</li>
+          <li>Integration of differential geometry with numerical analysis</li>
+          <li>Post-processing pipelines for curvature and energy density maps</li>
+        </ul>
+        <p><strong>Outcome</strong></p>
+        <ul>
+          <li>Identified dominant localization mechanisms</li>
+          <li>Improved extraction of physically meaningful indicators</li>
+          <li>Reduced postprocessing effort for large datasets</li>
+        </ul>
+        <p><strong>Key outputs</strong></p>
+        <div class="project-media-row">
+          <img src="/assets/img/thin_shells/dcone_gc.png" alt="Gaussian curvature field (D-cone)">
+          <img src="/assets/img/thin_shells/shapes.png" alt="D-cone and cylinder shapes">
+        </div>
+        <div class="project-media-row">
+          <img src="/assets/img/thin_shells/detailshell.svg" alt="Shell geometry detail">
+          <img src="/assets/img/experimentcyl.png" alt="Experimental cylinder comparison">
+        </div>
+        <p><em>Technologies: ABAQUS, MATLAB, Python, Differential Geometry</em></p>
+        <p><em>Completed: 2021</em></p>
+      `,
+      kirigami: `
+        <h1>Elasto Capillary Kirigami</h1>
+        <p><strong>Geometry driven metamaterials and programmable shape change</strong></p>
+        <video class="wide-media" controls muted preload="metadata" playsinline src="/assets/img/kirigami.mp4"></video>
+        <p>Mathematical models of geometrical metamaterials with experimental validation. Focus on how cut patterns and capillary forces program mechanical response.</p>
+        <p><strong>Contributions</strong></p>
+        <ul>
+          <li>Mathematical modeling of kirigami metamaterials</li>
+          <li>Experimental design and fabrication of specimens</li>
+          <li>Post-processing and analysis of experimental data</li>
+        </ul>
+        <p><strong>Outcome</strong></p>
+        <ul>
+          <li>Predictive links between geometry and mechanical response</li>
+          <li>Validated models against experimental results</li>
+          <li>Systematic exploration of design parameters</li>
+        </ul>
+        <p><em>Technologies: MATLAB, Python, Experimental Mechanics</em></p>
+        <p><em>Status: Ongoing research (2021 - Present)</em></p>
+      `,
+      xfem: `
+        <h1>XFEM Hydraulic Fracturing</h1>
+        <p><strong>Coupled fluid-structure simulation</strong></p>
+        <img class="wide-media" src="/assets/img/xfem/xfem3.jpg" alt="XFEM result">
+        <p>Numerical implementation of a hydraulic fracturing model using XFEM. The formulation couples solid deformation, fluid flow inside the fracture, and crack propagation within a single framework.</p>
+        <p><strong>Contributions</strong></p>
+        <ul>
+          <li>XFEM formulation with extrinsic enrichment (Heaviside + crack tip functions)</li>
+          <li>Coupled solid and fluid models, including Reynolds flow in the fracture</li>
+          <li>Propagation criteria and direction based on fracture mechanics</li>
+          <li>Validation against benchmark cases and literature results</li>
+        </ul>
+        <video class="wide-media" controls muted preload="metadata" playsinline src="/assets/img/xfem/xfem.mp4"></video>
+        <p><strong>Key outputs</strong></p>
+        <div class="project-media-row">
+          <img src="/assets/img/xfem/xfem1.jpg" alt="XFEM output 1">
+          <img src="/assets/img/xfem/xfem2.jpg" alt="XFEM output 2">
+        </div>
+        <div class="project-media-row">
+          <img src="/assets/img/xfem/xfem4.jpg" alt="XFEM output 4">
+          <img src="/assets/img/xfem/xfem5.jpg" alt="XFEM output 5">
+        </div>
+        <p><strong>Outcome</strong></p>
+        <ul>
+          <li>End-to-end XFEM implementation with stable crack prediction</li>
+          <li>Quantified sensitivity to mesh resolution and loading parameters</li>
+        </ul>
+        <p><em>Technologies: MATLAB, XFEM, Fluid-Structure Interaction</em></p>
+        <p><em>Completed: 2018</em></p>
+      `,
+      nuclear: `
+        <h1>Nuclear Fuel Production</h1>
+        <p><strong>Tube manufacturing simulations</strong></p>
+        <div class="project-media-row">
+          <img src="/assets/img/nuclear1.jpg" alt="Tube manufacturing simulation 1">
+          <img src="/assets/img/nuclear2.jpg" alt="Tube manufacturing simulation 2">
+        </div>
+        <p>Technical support for nuclear fuel production projects, focused on Zircaloy and Titanium tube manufacturing.</p>
+        <p><strong>Contributions</strong></p>
+        <ul>
+          <li>Simulations of manufacturing for Zircaloy and Titanium tubes</li>
+          <li>Parameter optimization for tube production</li>
+          <li>Tool design for tube manufacturing</li>
+          <li>Technical documentation in a safety-critical environment</li>
+        </ul>
+        <p><strong>Outcome</strong></p>
+        <ul>
+          <li>Supported manufacturing decision-making</li>
+          <li>Improved tooling and parameter selection</li>
+        </ul>
+        <p><em>Technologies: FEM Software, Technical Documentation</em></p>
+        <p><em>Completed: 2017-2018</em></p>
+      `
+    };
+
+    function showProjectsList() {
+      const list = document.getElementById('projects-list');
+      const detail = document.getElementById('project-detail');
+      if (!list || !detail) return;
+      detail.classList.add('hidden');
+      list.style.display = 'grid';
+    }
+
+    function showProjectDetail(key) {
+      const list = document.getElementById('projects-list');
+      const detail = document.getElementById('project-detail');
+      const body = document.getElementById('project-detail-body');
+      if (!list || !detail || !body) return;
+      body.innerHTML = projectDetails[key] || '<p>Project not found.</p>';
+      list.style.display = 'none';
+      detail.classList.remove('hidden');
+      detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function setupProjectCards() {
+      const list = document.getElementById('projects-list');
+      if (!list) return;
+      list.querySelectorAll('.project-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const key = card.getAttribute('data-project');
+          showProjectDetail(key);
+        });
+      });
+      showProjectsList();
+    }
+
     function showContent(section) {
       const overlay = document.getElementById('content-overlay');
       const contentBody = document.getElementById('content-body');
@@ -565,6 +934,10 @@
       contentBody.innerHTML = contentData[section];
       overlay.classList.add('active');
       hero.classList.add('hidden');
+
+      if (section === 'projects') {
+        setupProjectCards();
+      }
     }
 
     function closeContent() {

@@ -13,44 +13,22 @@
   <meta property="og:image" content="{{ page.image | default: '/assets/img/profile_pic.jpg' | absolute_url }}">
   <script>
     (function (r) { var t; try { t = localStorage.getItem('theme'); } catch (e) {}
-      r.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })(document.documentElement);
+      r.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      {% if page.world %}r.classList.add('spatial');{% endif %} })(document.documentElement);
   </script>
   <link rel="preload" href="{{ '/assets/fonts/outfit-latin-300-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/projects.css' | relative_url }}">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrapper">
-      <a class="site-title home" href="{{ '/' | relative_url }}">{{ site.title }}</a>
-      <nav aria-label="Main">
-        <a class="home" href="{{ '/#work' | relative_url }}">Work</a>
-        <a class="wide home" href="{{ '/#experience' | relative_url }}">Experience</a>
-        <a class="home" href="{{ '/#personal' | relative_url }}">Personal<span class="wide"> projects</span></a>
-        <a class="wide" href="#contact">Contact</a>
-      </nav>
-      <button id="theme" type="button" hidden>
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
-      </button>
-    </div>
+  <header class="top">
+    <a class="name" href="{% if page.world %}#home{% else %}{{ '/' | relative_url }}{% endif %}">{{ site.title }}</a>
+    <a id="where" href="{% if page.world %}#map{% else %}{{ '/#map' | relative_url }}{% endif %}" aria-label="Open the map">{% include where.html here=page.slug %}</a>
+    <button id="theme" type="button" hidden><i></i></button>
   </header>
-
-  <main id="main">
-    {{ content }}
-  </main>
-
-  <footer id="contact" class="site-footer">
-    <div class="wrapper">
-      <h2>Contact</h2>
-      <p class="links">
-        <a class="go" href="mailto:{{ site.author.email }}">{{ site.author.email }}</a>
-        <a class="go line" href="https://linkedin.com/in/{{ site.linkedin_username }}">LinkedIn</a>
-        <a class="go line" href="https://github.com/{{ site.github_username }}">GitHub</a>
-      </p>
-    </div>
-  </footer>
+  {{ content }}
   <script type="module" src="{{ '/assets/js/theme.js' | relative_url }}"></script>
-  {% if page.sheet or page.shape %}<script type="module" src="{{ '/assets/js/sheet.js' | relative_url }}"></script>{% endif %}
+  {% if page.world %}<script type="module" src="{{ '/assets/js/world.js' | relative_url }}" onerror="document.documentElement.classList.remove('spatial')"></script>{% endif %}
+  {% if page.shape %}<script type="module" src="{{ '/assets/js/page.js' | relative_url }}"></script>{% endif %}
 </body>
 </html>

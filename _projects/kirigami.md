@@ -6,7 +6,7 @@ shape: kirigami
 control: Stretch
 note: "Two strips with rows of slits, pulled along their length, buckle in two ways: symmetric (front) and antisymmetric (back). A sketch from the geometry, not a result of the project."
 group: professional
-order: 2
+order: 1
 period: 2021 – present
 where: Aarhus University
 tools: MATLAB, Python, experimental mechanics

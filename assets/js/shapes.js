@@ -6,17 +6,15 @@ const node = new Float32Array(NW * (NY + 1) * 3), val = new Float32Array(NW * (N
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 
+// The colours come from the style sheet (--heat, --sign, --kind, --pale), so that each place has its own.
 // HEAT goes from little to much, SIGN from negative to positive, KIND holds groups.
 const rgb = h => [1, 3, 5].map(i => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
 const ramp = stops => { const s = stops.map(rgb), out = new Float32Array(768);
   for (let i = 0; i < 256; i++) { const x = i / 255 * (s.length - 1), k = Math.min(s.length - 2, x | 0); for (let c = 0; c < 3; c++) out[i * 3 + c] = mix(s[k][c], s[k + 1][c], x - k); }
   return out; };
-// They come from the style sheet (--heat, --sign, --kind, --pale), so that each project has its own.
-let HEAT, SIGN, KIND, PALE;
-export function colours(css) {
-  const list = name => css(name).split(/[\s,]+/).filter(Boolean);
-  HEAT = ramp(list('--heat')); SIGN = ramp(list('--sign')); KIND = list('--kind').map(rgb); PALE = +css('--pale'); // PALE: the place of a light tone in HEAT, for lines and walls
-}
+let HEAT, SIGN, KIND, PALE; // PALE: the place of a light tone in HEAT, for lines and walls
+export const look = v => { const list = name => v[name].split(/[\s,]+/).filter(Boolean); return { HEAT: ramp(list('--heat')), SIGN: ramp(list('--sign')), KIND: list('--kind').map(rgb), PALE: +v['--pale'] }; };
+export const use = l => { ({ HEAT, SIGN, KIND, PALE } = l); };
 const paint = (C, i, map, x) => { const k = (clamp(x) * 255 | 0) * 3; C[i * 3] = map[k]; C[i * 3 + 1] = map[k + 1]; C[i * 3 + 2] = map[k + 2]; };
 const paintKind = (C, i, k) => { C[i * 3] = KIND[k][0]; C[i * 3 + 1] = KIND[k][1]; C[i * 3 + 2] = KIND[k][2]; };
 
@@ -70,19 +68,19 @@ const flow = {
 export const PILLAR = [(.15 / 1.2 - .5) * 5.6, ((.41 - .2) / .41 - .5) * 1.92, .05 / 1.2 * 5.6];
 
 /* The demo map of Grapheum: one ball per paper, height by year. */
-let map; export let lines;
+let papers; export let lines;
 const graph = {
   async load(base) {
-    map = await (await fetch(base + 'citations.json')).json();
-    for (const n of map.nodes) { n.x = n[0] * 2.2; n.z = n[1] * 1.9; n.y = (clamp(n[2], 2008, 2025) - 2017) * .11; n.r = .025 + .07 * n[4] ** 1.6; }
-    map.edges.sort((a, b) => Math.max(map.nodes[a[0]][2], map.nodes[a[1]][2]) - Math.max(map.nodes[b[0]][2], map.nodes[b[1]][2]));
-    lines = Float32Array.from(map.edges.flatMap(e => e.flatMap(i => { const n = map.nodes[i]; return [n.x, n.y, n.z]; })));
+    papers = await (await fetch(base + 'citations.json')).json();
+    for (const n of papers.nodes) { n.x = n[0] * 2.2; n.z = n[1] * 1.9; n.y = (clamp(n[2], 2008, 2025) - 2017) * .11; n.r = .025 + .07 * n[4] ** 1.6; }
+    papers.edges.sort((a, b) => Math.max(papers.nodes[a[0]][2], papers.nodes[a[1]][2]) - Math.max(papers.nodes[b[0]][2], papers.nodes[b[1]][2]));
+    lines = Float32Array.from(papers.edges.flatMap(e => e.flatMap(i => { const n = papers.nodes[i]; return [n.x, n.y, n.z]; })));
   },
   year: p => 2005 + p * 20,
-  edgesUntil(p) { const y = this.year(p); let n = 0; for (const [a, b] of map.edges) { if (Math.max(map.nodes[a][2], map.nodes[b][2]) > y) break; n++; } return n; },
+  edgesUntil(p) { const y = this.year(p); let n = 0; for (const [a, b] of papers.edges) { if (Math.max(papers.nodes[a][2], papers.nodes[b][2]) > y) break; n++; } return n; },
   write(P, C, t, p) {
     const y = this.year(p); let c = 0;
-    for (const n of map.nodes) {
+    for (const n of papers.nodes) {
       const r = n.r * smooth(y - n[2] + 1);
       for (let a = 0; a < 4; a++) for (let b = 0; b < 6; b++, c++) {
         [[a, b], [a + 1, b], [a + 1, b + 1], [a, b + 1]].forEach(([i, j], m) => { const s = Math.sin(i / 4 * PI) * r; corner(P, c, m, n.x + s * Math.cos(j / 3 * PI), n.y + Math.cos(i / 4 * PI) * r, n.z + s * Math.sin(j / 3 * PI)); });
@@ -268,6 +266,66 @@ const court = {
   },
 };
 
+/* Experience: five steps up to today. p says which one is lit, from the oldest (0) to the newest (1); 2 lights all. */
+const steps = {
+  write(P, C, t, p) {
+    const n = 5, wide = 4.6 / n; let c = 0;
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++, c++) {
+      const k = i * n / NX | 0, a = Math.ceil(k * NX / n), b = Math.ceil((k + 1) * NX / n), near = p > 1.5 ? 1 : smooth(1 - Math.abs(p * (n - 1) - k)), up = .16 + k * .3 + near * .3;
+      const x = u => (k + (u - a) / (b - a) * .94 - n / 2) * wide, top = j < 40;
+      if (top) { const z = v => (v / 40 - .5) * 2; corner(P, c, 0, x(i), up, z(j)); corner(P, c, 1, x(i), up, z(j + 1)); corner(P, c, 2, x(i + 1), up, z(j + 1)); corner(P, c, 3, x(i + 1), up, z(j)); }
+      else if (j < 52) { const y = v => up * (1 - (v - 40) / 12); corner(P, c, 0, x(i), y(j), 1); corner(P, c, 1, x(i), y(j + 1), 1); corner(P, c, 2, x(i + 1), y(j + 1), 1); corner(P, c, 3, x(i + 1), y(j), 1); }
+      else { const q = (i - a) / (b - a), q2 = (i + 1 - a) / (b - a), e = v => (v - 52) / 8, z = u => u * 2 - 1, X = (k - n / 2) * wide; corner(P, c, 0, X, up * e(j), z(q)); corner(P, c, 1, X, up * e(j), z(q2)); corner(P, c, 2, X, up * e(j + 1), z(q2)); corner(P, c, 3, X, up * e(j + 1), z(q)); }
+      paint(C, c, HEAT, (top ? .06 : .16) + near * .55);
+    }
+  },
+};
+
+/* Contact: a paper plane. */
+const plane = {
+  write(P, C, t) {
+    const nose = [2.1, .1, 0], bob = Math.sin(t * 1.3) * .08, roll = Math.sin(t * .8) * .16; let c = 0;
+    for (const s of [-1, 1]) for (const [m, a, b, tone] of [[20, [-1.7, .34, 1.55 * s], [-1.7, .3, .13 * s], .1], [10, [-1.7, .3, .13 * s], [-1.7, -.62, 0], .5]])
+      for (let j = 0; j < m; j++) for (let i = 0; i < NX; i++, c++) {
+        [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]].forEach(([u, v], k) => {
+          const f = u / NX, g = v / m, q = [0, 1, 2].map(d => mix(nose[d], mix(a[d], b[d], g), f)); // from the nose to the tail
+          corner(P, c, k, q[0], q[1] * Math.cos(roll) - q[2] * Math.sin(roll) + bob, q[1] * Math.sin(roll) + q[2] * Math.cos(roll));
+        });
+        paint(C, c, HEAT, tone + .22 * i / NX);
+      }
+  },
+};
+
+/* The map: one card per place, a small picture of its shape seen from above, made of the same cells. */
+export const cards = [];
+export const CARD = 318; // cells of one card
+export function picture(name, p, look, wide) { // wide: width through height of the card
+  const m = Math.max(4, Math.floor(Math.sqrt(CARD / wide))), n = Math.floor(CARD / m), P = new Float32Array(N * 12), C = new Float32Array(N * 3), out = { n, m, colour: new Float32Array(n * m * 3), high: new Float32Array(n * m).fill(-9) };
+  use(look); SHAPES[name].write(P, C, 0, p);
+  let x0 = 9, x1 = -9, z0 = 9, z1 = -9; const q = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { const k = i * 12; for (let d = 0; d < 3; d++) q[i * 3 + d] = (P[k + d] + P[k + 6 + d]) / 2; if (Math.abs(P[k] - P[k + 6]) + Math.abs(P[k + 2] - P[k + 8]) + Math.abs(P[k + 1] - P[k + 7]) < 1e-5) { q[i * 3 + 1] = -99; continue; } x0 = Math.min(x0, q[i * 3]); x1 = Math.max(x1, q[i * 3]); z0 = Math.min(z0, q[i * 3 + 2]); z1 = Math.max(z1, q[i * 3 + 2]); }
+  const size = Math.max((x1 - x0) / n, (z1 - z0) / m) * 1.001, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  for (let i = 0; i < N; i++) {
+    const y = q[i * 3 + 1]; if (y < -50) continue; const u = Math.floor((q[i * 3] - cx) / size + n / 2), v = Math.floor((q[i * 3 + 2] - cz) / size + m / 2); if (u < 0 || v < 0 || u >= n || v >= m) continue;
+    const c = v * n + u; if (y > out.high[c]) { out.high[c] = y; for (let d = 0; d < 3; d++) out.colour[c * 3 + d] = C[i * 3 + d]; }
+  }
+  return out;
+}
+const map = {
+  write(P, C, t) {
+    let c = 0;
+    for (const [k, a] of cards.entries()) {
+      const { n, m, colour, high } = a.picture, s = Math.min(a.w / n, a.h / m) * .47;
+      for (let v = 0; v < m; v++) for (let u = 0; u < n; u++, c++) {
+        const i = v * n + u, x = a.x + (u + .5 - n / 2) * s / .47, z = a.z + (v + .5 - m / 2) * s / .47, r = high[i] < -5 ? 0 : s, y = Math.max(-.2, high[i] * .12) + .03 * Math.sin(u * .4 + v * .3 + t + k);
+        corner(P, c, 0, x - r, y, z - r); corner(P, c, 1, x - r, y, z + r); corner(P, c, 2, x + r, y, z + r); corner(P, c, 3, x + r, y, z - r);
+        for (let d = 0; d < 3; d++) C[c * 3 + d] = colour[i * 3 + d];
+      }
+    }
+    for (; c < N; c++) collapse(P, C, c);
+  },
+};
+
 // view: turn around the vertical, tilt, and the width of the shape in the units used here
 export const SHAPES = {
   wave: { ...wave, view: [-.45, .62, 5.9] },
@@ -280,5 +338,8 @@ export const SHAPES = {
   crack: { ...crack, start: 0.35, view: [-.25, .86, 5.2], speed: .14 },
   denmark: { ...denmark, start: .3, view: [-.2, .8, 4.6], speed: .1 },
   court: { ...court, start: .1, view: [-.55, .5, 4.7], speed: .26, loop: true },
+  steps: { ...steps, start: 1, view: [-.55, .55, 5.6] },
+  plane: { ...plane, view: [-.7, .5, 4.6] },
+  map: { ...map, view: [0, Math.PI / 2, 1] },
   tube: { ...tube, start: 0.55, view: [-.4, .75, 5.6], speed: .16 },
 };

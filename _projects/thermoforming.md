@@ -6,7 +6,7 @@ shape: bend
 control: Springback
 note: "After forming, the panel opens again and leaves the mould (lines). Colour shows the curvature. A sketch, not a result of the project."
 group: professional
-order: 1
+order: 2
 period: 2021 – 2025
 where: Aarhus University, KurvedWind project
 tools: ABAQUS, Python, Gaussian processes

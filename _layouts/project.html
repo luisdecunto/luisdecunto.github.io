@@ -1,32 +1,30 @@
 ---
 layout: default
 ---
-{% if page.group == 'personal' %}{% assign part = 'personal' %}{% assign part_name = 'Personal projects' %}{% else %}{% assign part = 'work' %}{% assign part_name = 'Professional work' %}{% endif %}
 <canvas id="gl" aria-hidden="true"></canvas>
-<article class="wrapper project">
-  <p class="back"><a class="home" href="{{ '/#' | append: part | relative_url }}">{{ part_name }}</a></p>
-  <h1>{{ page.title }}</h1>
-  <p class="lead">{{ page.summary }}</p>
-  <div class="show single">
-    <div class="tabs" hidden></div>
-    <div class="view">
-      <div class="stage" aria-hidden="true"></div>
-      {% include control.html id="slider" %}
-      <p class="note muted"></p>
-    </div>
-    <div class="panel" hidden data-slug="{{ page.slug }}" data-short="{{ page.title | escape }}" data-period="" data-shape="{{ page.shape }}" data-control="{{ page.control | escape }}" data-note="{{ page.note | escape }}"></div>
+<main class="project">
+  <div class="frames">
+    <section class="frame first">
+      <div class="head">
+        <h1>{{ page.title }}</h1>
+        <p class="lead">{{ page.summary }}</p>
+      </div>
+      <div class="stage" data-shape="{{ page.shape }}" aria-hidden="true"></div>
+      <div class="under">
+        {% include slider.html id=page.slug label=page.control %}
+        <p class="note">{{ page.note }}</p>
+      </div>
+      <dl class="facts">
+        <div><dt>When</dt><dd>{{ page.period }}</dd></div>
+        {% if page.where %}<div><dt>Where</dt><dd>{{ page.where }}</dd></div>{% endif %}
+        <div><dt>Tools</dt><dd>{{ page.tools }}</dd></div>
+      </dl>
+      {% if page.links %}<p class="links">{% for link in page.links %}<a class="cut" href="{{ link.url }}">{{ link.label }}</a>{% endfor %}</p>{% endif %}
+    </section>
+    <div class="prose">{{ content }}</div>
   </div>
-  <dl class="facts">
-    <div><dt>When</dt><dd>{{ page.period }}</dd></div>
-    {% if page.where %}<div><dt>Where</dt><dd>{{ page.where }}</dd></div>{% endif %}
-    <div><dt>Tools</dt><dd>{{ page.tools }}</dd></div>
-  </dl>
-  {% if page.links %}
-  <p class="links">
-    {% for link in page.links %}<a class="go line" href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
-  </p>
-  {% endif %}
-  <div class="prose">
-    {{ content }}
-  </div>
-</article>
+  <nav class="low" aria-label="Parts of this page">
+    <a class="cut out" href="{{ '/#' | append: page.slug | relative_url }}">Out</a>
+    <div class="dots"></div>
+  </nav>
+</main>

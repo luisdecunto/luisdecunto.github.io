@@ -1,106 +1,110 @@
 ---
 layout: default
-sheet: true
+world: true
 ---
+{%- assign list = site.projects | sort: "order" -%}
 <canvas id="gl" aria-hidden="true"></canvas>
+<main id="world">
+  <section class="place" id="home" data-x="0" data-y="0" data-name="Luis" data-shape="wave">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <img class="portrait" src="{{ '/assets/img/profile_pic.jpg' | relative_url }}" alt="Luis De Cunto" width="84" height="84" draggable="false">
+      <h1>Luis De Cunto</h1>
+      <p class="when">Industrial PhD student at IFF and Aarhus University</p>
+      <p>I work on food rheology with simulations and machine learning. I am a mechanical engineer by training, and in my free time I build things: open benchmarks, web tools and games.</p>
+      <p class="ways"><a href="#kirigami"><b>Work</b> to the left</a><a href="#bloss"><b>Own projects</b> to the right</a></p>
+      <p class="hint"><span class="touch">Swipe in any direction. Pinch to see the whole map.</span><span class="mouse">Drag, scroll or use the arrow keys. M shows the whole map.</span></p>
+    </div>
+  </section>
 
-<section class="hero wrapper">
-  <div class="hero-text">
-    <img class="portrait" src="{{ '/assets/img/profile_pic.jpg' | relative_url }}" alt="Luis De Cunto" width="96" height="96">
-    <h1>Luis De Cunto</h1>
-    <p class="role">Industrial PhD student at IFF and Aarhus University</p>
-    <p>I work on food rheology with simulations and machine learning. I am a mechanical engineer by training, and in my free time I build things: open benchmarks, web tools and games.</p>
-    <p class="links">
-      <a class="go" href="#work">Professional work</a>
-      <a class="go line" href="#personal">Personal projects</a>
-    </p>
-  </div>
-  <div id="hero-box" aria-hidden="true"></div>
-</section>
-
-{% assign projects = site.projects | sort: "order" %}
-<section id="work" class="wrapper">
-  <h2>Professional work</h2>
-  <p class="intro">Research at Aarhus University, my two theses, and industry.</p>
-  {% include show.html group="professional" %}
-</section>
-
-<section id="experience" class="wrapper">
-  <h2>Experience</h2>
-  <ol class="timeline">
-    <li>
+{% for group in (0..1) %}{% if group == 0 %}{% assign part = list | where: "group", "professional" %}{% assign side = -1 %}{% else %}{% assign part = list | where: "group", "personal" %}{% assign side = 1 %}{% endif %}{% for p in part %}
+  <section class="place" id="{{ p.slug }}" data-x="{{ forloop.index | times: side }}" data-y="0" data-name="{{ p.short | default: p.title | escape }}" data-project="{{ p.slug }}" data-shape="{{ p.shape }}">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <p class="when">{% if group == 0 %}Professional work{% else %}Personal project{% endif %}, {{ p.period }}</p>
+      <h2>{{ p.short | default: p.title }}</h2>
+      <p>{{ p.summary }}</p>
+      {% include slider.html id=p.slug label=p.control %}
+      <p class="note">{{ p.note }}</p>
+      <p class="links"><a class="cut enter" href="{{ p.url | relative_url }}">Go in</a>{% if group == 1 %}{% for link in p.links limit: 1 %}<a class="cut" href="{{ link.url }}">{{ link.label }}</a>{% endfor %}{% endif %}</p>
+    </div>
+  </section>
+{% endfor %}{% endfor %}
+  <section class="place" id="exp-1" data-x="1" data-y="1" data-name="Skills" data-shape="steps" data-p="2">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>Skills</h2>
+      <dl class="facts"><div><dt>Simulation and CAD</dt><dd>ABAQUS, ANSYS, COMSOL, SolidWorks, Siemens NX, CATIA</dd></div><div><dt>Programming</dt><dd>Python, MATLAB</dd></div><div><dt>Machine learning</dt><dd>Scikit-learn, NumPy, Pandas, Gaussian processes</dd></div><div><dt>Languages</dt><dd>Spanish (native), English (fluent), Italian and Danish (intermediate), German (basic)</dd></div></dl>
+    </div>
+  </section>
+  <section class="place" id="exp-2" data-x="0" data-y="1" data-name="Experience" data-shape="steps" data-p="1">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
       <p class="when">July 2026 – present</p>
-      <div>
-        <h3>Industrial PhD student</h3>
-        <p class="muted">IFF and Aarhus University, Denmark</p>
-        <p>Food rheology, simulations and machine learning. <a href="{% link _posts/2026-12-24-machine-learning-from-the-physics-side.md %}">How I got here</a></p>
-      </div>
-    </li>
-    <li>
+      <h2>Industrial PhD student</h2>
+      <p class="muted">IFF and Aarhus University, Denmark</p>
+      <p>Food rheology, simulations and machine learning.</p>
+      <p class="links"><a class="cut" href="{% link _posts/2026-12-24-machine-learning-from-the-physics-side.md %}">How I got here</a></p>
+    </div>
+  </section>
+  <section class="place" id="exp-3" data-x="-1" data-y="1" data-name="2021 – 2025" data-shape="steps" data-p="0.75">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
       <p class="when">2021 – 2025</p>
-      <div>
-        <h3>Research Assistant, applied mechanics and manufacturing</h3>
-        <p class="muted">Aarhus University, Denmark</p>
-        <p>FEM simulation of thermoforming of foam core materials, a surrogate model to predict springback, and modelling and experiments on <a href="{{ '/projects/kirigami/' | relative_url }}">kirigami metamaterials</a>.</p>
-      </div>
-    </li>
-    <li>
-      <p class="when">2020 – 2021</p>
-      <div>
-        <h3>Teaching Assistant</h3>
-        <p class="muted">Aarhus University, Denmark</p>
-        <p>Mechanical vibrations, continuum mechanics, dynamical systems and physics.</p>
-      </div>
-    </li>
-    <li>
+      <h2>Research Assistant</h2>
+      <p class="muted">Aarhus University, Denmark</p>
+      <p>Applied mechanics and manufacturing: FEM simulation of thermoforming, a surrogate model to predict springback, and kirigami metamaterials.</p>
+      <p class="links"><a class="cut" href="#kirigami">Kirigami</a></p>
+    </div>
+  </section>
+  <section class="place" id="exp-4" data-x="-2" data-y="1" data-name="2019 – 2021" data-shape="steps" data-p="0.5">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
       <p class="when">2019 – 2021</p>
-      <div>
-        <h3>Research Assistant, simulation and automation</h3>
-        <p class="muted">Aarhus University, Denmark</p>
-        <p>ABAQUS models of thin sheets and soft structures, with Python and MATLAB routines to run them in parallel and analyse the results.</p>
-      </div>
-    </li>
-    <li>
+      <h2>M.Sc. in Mechanical Engineering</h2>
+      <p class="muted">Aarhus University, Denmark</p>
+      <p>Thesis on stress localization in thin shells. Alongside: Research Assistant in simulation and automation, and Teaching Assistant in vibrations, continuum mechanics, dynamical systems and physics.</p>
+      <p class="links"><a class="cut" href="#thin-shells">The thesis</a></p>
+    </div>
+  </section>
+  <section class="place" id="exp-5" data-x="-3" data-y="1" data-name="2017 – 2018" data-shape="steps" data-p="0.25">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
       <p class="when">2017 – 2018</p>
-      <div>
-        <h3>Young Graduate Trainee</h3>
-        <p class="muted">CONUAR FAE, Argentina</p>
-        <p>Simulation of cold pilgering and bending of zirconium and titanium alloy tubes, and support for tube production projects.</p>
-      </div>
-    </li>
-  </ol>
-
-  <h2>Education</h2>
-  <ol class="timeline">
-    <li>
-      <p class="when">2019 – 2021</p>
-      <div>
-        <h3>M.Sc. in Mechanical Engineering</h3>
-        <p class="muted">Aarhus University, Denmark</p>
-        <p>Thesis: <a href="{{ '/projects/thin-shells/' | relative_url }}">Numerical Study of Stress Localization in Thin Shells</a></p>
-      </div>
-    </li>
-    <li>
+      <h2>Young Graduate Trainee</h2>
+      <p class="muted">CONUAR FAE, Argentina</p>
+      <p>Simulation of cold pilgering and bending of zirconium and titanium alloy tubes, and support for tube production projects.</p>
+      <p class="links"><a class="cut" href="#nuclear">The tubes</a></p>
+    </div>
+  </section>
+  <section class="place" id="exp-6" data-x="-4" data-y="1" data-name="2011 – 2018" data-shape="steps" data-p="0">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
       <p class="when">2011 – 2018</p>
-      <div>
-        <h3>Mechanical Engineer</h3>
-        <p class="muted">Instituto Tecnológico de Buenos Aires (ITBA), Argentina</p>
-        <p>Final project: <a href="{{ '/projects/xfem/' | relative_url }}">Numerical Implementation of a Hydraulic Fracturing Model using XFEM</a></p>
-      </div>
-    </li>
-  </ol>
+      <h2>Mechanical Engineer</h2>
+      <p class="muted">Instituto Tecnológico de Buenos Aires (ITBA), Argentina</p>
+      <p>Final project: a hydraulic fracturing model with XFEM.</p>
+      <p class="links"><a class="cut" href="#xfem">The crack</a></p>
+    </div>
+  </section>
 
-  <h2>Skills</h2>
-  <dl class="facts">
-    <div><dt>Programming</dt><dd>Python, MATLAB</dd></div>
-    <div><dt>Simulation and CAD</dt><dd>ABAQUS, ANSYS, COMSOL, SolidWorks, Siemens NX, CATIA</dd></div>
-    <div><dt>Machine learning</dt><dd>Scikit-learn, NumPy, Pandas, Gaussian processes</dd></div>
-    <div><dt>Languages</dt><dd>Spanish (native), English (fluent), Italian and Danish (intermediate), German (basic)</dd></div>
-  </dl>
-</section>
+  <section class="place" id="contact" data-x="0" data-y="-1" data-name="Contact" data-shape="plane">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>Contact</h2>
+      <p>Aarhus, Denmark</p>
+      <p class="links tall"><a class="cut" href="mailto:{{ site.author.email }}">{{ site.author.email }}</a><a class="cut" href="https://linkedin.com/in/{{ site.linkedin_username }}">LinkedIn</a><a class="cut" href="https://github.com/{{ site.github_username }}">GitHub</a></p>
+    </div>
+  </section>
 
-<section id="personal" class="wrapper">
-  <h2>Personal projects</h2>
-  <p class="intro">Things I build in my own time, separate from my job.</p>
-  {% include show.html group="personal" %}
-</section>
+  <nav id="map" aria-label="Map of all places">
+    <a data-to="home" href="#home">Luis</a><a data-to="contact" href="#contact">Contact</a>
+    {% for p in list %}<a data-to="{{ p.slug }}" href="#{{ p.slug }}">{{ p.short | default: p.title }}</a>{% endfor %}
+    <a data-to="exp-6" href="#exp-6">2011</a><a data-to="exp-5" href="#exp-5">2017</a><a data-to="exp-4" href="#exp-4">2019</a><a data-to="exp-3" href="#exp-3">2021</a><a data-to="exp-2" href="#exp-2">PhD</a><a data-to="exp-1" href="#exp-1">Skills</a>
+  </nav>
+
+  <nav id="edges" aria-label="Neighbours">
+    <a id="to-up" href="#contact"><span></span></a><a id="to-left" href="#kirigami"><span></span></a><a id="to-right" href="#bloss"><span></span></a><a id="to-down" href="#exp-2"><span></span></a>
+  </nav>
+  <p id="said" class="unseen" aria-live="polite"></p>
+</main>

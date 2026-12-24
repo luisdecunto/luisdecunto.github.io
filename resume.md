@@ -1,4 +1,4 @@
 ---
 permalink: /resume/
-redirect_to: /#experience
+redirect_to: /#exp-2
 ---

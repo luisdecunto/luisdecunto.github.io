@@ -3,13 +3,15 @@ layout: default
 world: true
 ---
 {%- assign list = site.projects | sort: "order" -%}{%- assign work = list | where: "group", "professional" -%}{%- assign personal = list | where: "group", "personal" -%}
+<div id="scenes" aria-hidden="true">{% for p in list %}<div class="scene" data-skin="{{ p.slug }}"></div>{% endfor %}</div>
 <canvas id="gl" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
 <main id="world">
   <section class="place" id="work" data-name="Work" data-shape="steps" data-p="1">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
       <h2>Work</h2>
-      <p>I simulate how things deform, flow and break, and use machine learning where a simulation is too slow.</p>
+      <p>I simulate how things deform, flow and break.</p>
       <div class="cv">
         <details name="cv" data-p="1" open><summary><span>2026 – now</span><b>Industrial PhD student</b></summary><p>IFF and Aarhus University. Food rheology, with simulations and machine learning. Since July 2026.</p></details>
         <details name="cv" data-p="0.75"><summary><span>2021 – 2025</span><b>Research Assistant</b></summary><p>Aarhus University. FEM simulation of thermoforming, a surrogate model to predict springback, and kirigami metamaterials.</p></details>
@@ -27,7 +29,7 @@ world: true
       <img class="portrait" src="{{ '/assets/img/profile_pic.jpg' | relative_url }}" alt="Luis De Cunto" width="84" height="84" draggable="false">
       <h1>Luis De Cunto</h1>
       <p class="when">Industrial PhD student at IFF and Aarhus University</p>
-      <p>Mechanical engineer in Aarhus, Denmark. I work with simulation, food rheology and machine learning.</p>
+      <p>Simulation, food rheology, machine learning.</p>
     </div>
   </section>
 
@@ -35,8 +37,7 @@ world: true
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
       <h2>Personal projects</h2>
-      <p>Things I build in my free time, mostly because I wanted to use them myself.</p>
-      <p class="list">{% for p in personal %}<a href="#{{ p.slug }}"><b>{{ p.short }}</b> {{ p.gist }}</a>{% endfor %}</p>
+      <p>Things I build in my free time.</p>
     </div>
   </section>
 
@@ -50,14 +51,12 @@ world: true
   </section>
 
 {% for group in (0..1) %}{% if group == 0 %}{% assign part = work %}{% else %}{% assign part = personal %}{% endif %}{% for p in part %}
-  <section class="place" id="{{ p.slug }}" data-up="{% if group == 0 %}work{% else %}personal{% endif %}" data-name="{{ p.short | default: p.title | escape }}" data-project="{{ p.slug }}" data-shape="{{ p.shape }}" data-href="{{ p.url | relative_url }}">
+  <section class="place" id="{{ p.slug }}" data-up="{% if group == 0 %}work{% else %}personal{% endif %}" data-name="{{ p.short | default: p.title | escape }}" data-project="{{ p.slug }}" data-shape="{{ p.shape }}" data-href="{{ p.url | relative_url }}" data-skin="{{ p.slug }}">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
-      <h2>{{ p.short | default: p.title }}</h2>
-      <p class="when">{% if p.where %}{{ p.where }}, {% endif %}{{ p.period }}</p>
-      <p>{{ p.summary }}</p>
+      <h2>{% include title.html p=p %}</h2>
+      <p class="sum">{{ p.line }}</p>
       {% include slider.html id=p.slug label=p.control %}
-      <p class="note">{{ p.note }}</p>
       {% if group == 1 %}<p class="links">{% for link in p.links limit: 1 %}<a class="cut" href="{{ link.url }}">{{ link.label }}</a>{% endfor %}</p>{% endif %}
     </div>
   </section>

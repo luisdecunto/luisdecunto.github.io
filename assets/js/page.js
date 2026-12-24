@@ -9,11 +9,13 @@ for (const g of text.querySelectorAll('.pair')) while (g.children.length > 2) { 
 const add = () => { part = Object.assign(document.createElement('section'), { className: 'frame' }); part.append(Object.assign(document.createElement('div'), { className: 'prose' })); strip.append(part); part = part.firstChild; };
 for (const n of [...text.childNodes]) {
   if (n.nodeType === 1 && (n.matches('h2') || n.matches('.film'))) { add(); if (n.matches('.film')) { part.parentNode.classList.add('wide'); part.append(n); part = null; continue; } }
-  if (part && n.nodeType === 1 && n.matches('figure, .pair') && part.querySelector('p, li, figure')) add(); // a picture gets its own part
-  if (!part) { if (!n.textContent.trim() && n.nodeType !== 1) continue; add(); if (!strip.querySelector('.facts-in')) { part.classList.add('facts-in'); part.prepend($('.first .facts'), ...document.querySelectorAll('.first > .links')); } }
+  if (part && n.nodeType === 1 && n.matches('figure, .pair, .big') && part.querySelector('p, li, figure')) add(); // a picture gets its own part
+  if (!part) { if (!n.textContent.trim() && n.nodeType !== 1) continue; add(); }
   part.append(n);
 }
+add(); part.append($('.first .facts'), ...document.querySelectorAll('.first > .links, .first > .about')); // the last part: when, where, how
 text.remove(); root.classList.add('framed');
+const films = new IntersectionObserver(l => l.forEach(e => { if (!calm.matches) e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }), { threshold: .3 }); document.querySelectorAll('video').forEach(v => films.observe(v));
 const frames = [...strip.children], dots = $('.dots');
 frames.forEach((f, i) => { f.id = 'part-' + (i + 1); const b = Object.assign(document.createElement('button'), { type: 'button', className: 'dot' }); b.setAttribute('aria-label', `Part ${i + 1} of ${frames.length}` + (f.querySelector('h1, h2') ? ': ' + f.querySelector('h1, h2').textContent : '')); b.append(document.createElement('i')); b.addEventListener('click', () => to(i)); dots.append(b); });
 const now = () => frames.reduce((m, f, i) => Math.abs(f.offsetLeft + f.offsetWidth / 2 - strip.scrollLeft - strip.clientWidth / 2) < Math.abs(frames[m].offsetLeft + frames[m].offsetWidth / 2 - strip.scrollLeft - strip.clientWidth / 2) ? i : m, 0);
@@ -29,9 +31,10 @@ for (const n of ['pointerup', 'pointercancel']) strip.addEventListener(n, e => {
 let far = 0, away = false, grip; const gap = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
 let pull; // [x, y, was the part at its top]
 addEventListener('touchstart', e => { pull = e.touches.length === 1 && !e.target.closest('input, video') ? [e.touches[0].clientX, e.touches[0].clientY, (e.target.closest('.frame')?.scrollTop ?? 0) < 2] : null; grip = e.touches.length === 2 && (visualViewport?.scale ?? 1) < 1.05 ? gap(e) : 0; }, { passive: true });
-addEventListener('touchmove', e => { if (pull && e.touches.length === 1) { const x = e.touches[0].clientX - pull[0], y = e.touches[0].clientY - pull[1]; if (!pull[3] && Math.hypot(x, y) > 9) pull[3] = y > Math.abs(x) * 1.3 && pull[2] ? 'y' : 'x'; if (pull[3] === 'y') { e.preventDefault(); far = Math.max(0, Math.min(1, y / 420)); shade(); } return; }
+addEventListener('touchmove', e => { if (pull && e.touches.length === 1) { const x = e.touches[0].clientX - pull[0], y = e.touches[0].clientY - pull[1]; if (!pull[3] && Math.hypot(x, y) > 9) pull[3] = Math.abs(y) < Math.abs(x) * 1.3 ? 'x' : y > 0 && pull[2] ? 'y' : y < 0 && end(e) ? 'up' : 'x'; if (pull[3] === 'y') { e.preventDefault(); far = Math.max(0, Math.min(1, y / 420)); shade(); } else if (pull[3] === 'up') { e.preventDefault(); strip.style.transform = `translateY(${y * .4}px)`; strip.style.opacity = 1 + y / 500; pull[4] = y; } return; }
   if (!grip || e.touches.length !== 2) return; const r = gap(e) / grip; if (r < 1 || far) { e.preventDefault(); far = Math.max(0, Math.min(1, (1 - r) / .55)); shade(); } }, { passive: false });
-addEventListener('touchend', () => { if (pull?.[3] === 'y') { pull = null; if (far > .2) leave(); else { far = 0; shade(); } return; } if (!grip) return; grip = 0; if (far > .3) leave(); else { far = 0; shade(); } });
+const end = e => { const f = e.target.closest('.frame'); return !f || f.scrollTop + f.clientHeight > f.scrollHeight - 2; };
+addEventListener('touchend', () => { if (pull?.[3] === 'up') { const y = pull[4]; pull = null; if (y < -110) { hand.take(); location.href = $('#nav').href.replace('#map', '#home'); } else shade(); return; } if (pull?.[3] === 'y') { pull = null; if (far > .2) leave(); else { far = 0; shade(); } return; } if (!grip) return; grip = 0; if (far > .3) leave(); else { far = 0; shade(); } });
 addEventListener('wheel', e => { if (e.ctrlKey && e.deltaY > 0) { e.preventDefault(); far += e.deltaY / 60; if (far > .5) leave(); else shade(); clearTimeout(grip); grip = setTimeout(() => { if (!away) { far = 0; shade(); } grip = 0; }, 200); } }, { passive: false });
 function shade() { strip.style.opacity = 1 - ease(far * 1.3); strip.style.transform = pull ? `translateY(${far * 30}%)` : `scale(${1 - .2 * far})`; }
 function leave() { if (away) return; away = true; if (!sheet || calm.matches || now() > 0) { if (now() > 0) hand.take(); location.href = out.href; } }
@@ -47,7 +50,7 @@ function frame(ms) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (ms - before) / 1000 || 0); before = ms; const still = calm.matches; if (!still) { time += dt; play.run(dt); }
   if (play.auto) input.value = play.p * 1000; cut.show(play.p);
   if (away && far < 1) { far = Math.min(1, far + dt / .45); shade(); }
-  if (!sheet) return; const r = box.getBoundingClientRect(), hide = r.right < 0 || r.left > innerWidth; sheet.renderer.domElement.style.visibility = hide ? 'hidden' : ''; if (hide) return;
+  if (!sheet) return; const r = box.getBoundingClientRect(), hide = r.right < 0 || r.left > innerWidth; sheet.renderer.domElement.style.visibility = hide ? 'hidden' : ''; if (sheet.words) sheet.words.style.visibility = hide ? 'hidden' : ''; if (hide) return;
   let b = [r.left + r.width / 2, r.top + r.height / 2, box.offsetWidth, box.offsetHeight]; if (came < 1) { came = Math.min(1, came + dt / .9); b = b.map((x, i) => mix(from[i], x, ease(came))); }
   sheet.draw({ shape: play.shape, p: play.p, pal }, null, 0, b, time, dt, { still, turn });
   if (away === true && far === 1) { away = 'gone'; hand.give({ slug: root.dataset.project, box: b, p: play.p, phase: play.phase, auto: play.auto }); location.href = out.href; }

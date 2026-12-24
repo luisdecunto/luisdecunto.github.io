@@ -1,18 +1,19 @@
 ---
 layout: default
 ---
+<div class="scene" data-skin="{{ page.slug }}" aria-hidden="true"></div>
 <canvas id="gl" aria-hidden="true"></canvas>
-<main class="project">
+<div id="labels" aria-hidden="true"></div>
+<main class="project" data-skin="{{ page.slug }}">
   <div class="frames">
     <section class="frame first">
       <div class="head">
         <h1>{{ page.title }}</h1>
-        <p class="lead">{{ page.summary }}</p>
+        <p class="lead">{{ page.line }}</p>
       </div>
       <div class="stage" data-shape="{{ page.shape }}" aria-hidden="true"></div>
       <div class="under">
         {% include slider.html id=page.slug label=page.control %}
-        <p class="note">{{ page.note }}</p>
       </div>
       <dl class="facts">
         <div><dt>When</dt><dd>{{ page.period }}</dd></div>
@@ -20,10 +21,13 @@ layout: default
         <div><dt>Tools</dt><dd>{{ page.tools }}</dd></div>
       </dl>
       {% if page.links %}<p class="links">{% for link in page.links %}<a class="cut" href="{{ link.url }}">{{ link.label }}</a>{% endfor %}</p>{% endif %}
+      <p class="note about">{{ page.note }}</p>
     </section>
     <div class="prose">{{ content }}</div>
+    {% assign row = site.projects | where: "group", page.group | sort: "order" %}{% for p in row %}{% if p.slug == page.slug %}{% assign at = forloop.index %}{% endif %}{% endfor %}{% if at == row.size %}{% assign at = 0 %}{% endif %}{% assign follow = row[at] %}
   </div>
   <nav class="low" aria-label="Parts of this page">
     <div class="dots"></div>
+    <a class="follow" href="{{ follow.url | relative_url }}"><span>{{ follow.short }}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3l7 7-7 7"/></svg></a>
   </nav>
 </main>

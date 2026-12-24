@@ -2,6 +2,7 @@
 title: Nuclear Fuel Production
 summary: Simulation of tube manufacturing, to choose tools and process parameters for zirconium and titanium alloy tubes.
 short: Nuclear tubes
+line: "Bending tubes for nuclear fuel."
 shape: tube
 control: Bend
 note: "A tube bent to a U. Colour shows where the wall is stretched and where it is compressed, from the geometry alone."
@@ -12,16 +13,13 @@ where: CONUAR FAE, Argentina
 tools: FEM
 image: /assets/img/nuclear1.jpg
 ---
-As a trainee at CONUAR FAE I worked on the production of tubes for nuclear fuel and other nuclear components.
-
 <div class="pair">
-<figure><img src="/assets/img/nuclear1.jpg" alt="Simulated bending of a tube"></figure>
-<figure><img src="/assets/img/nuclear2.jpg" alt="Tube manufacturing simulation" loading="lazy"></figure>
+<figure>
+  <img src="/assets/img/nuclear1.jpg" alt="Simulated bending of a tube">
+  <figcaption>Will it kink?</figcaption>
+</figure>
+<figure>
+  <img src="/assets/img/nuclear2.jpg" alt="Chart of process parameters">
+  <figcaption>Which settings work.</figcaption>
+</figure>
 </div>
-
-## What I did
-
-- Simulation of cold pilgering and bending of the tubes
-- Choice of process parameters
-- Design of tools for tube manufacturing
-- Technical documentation

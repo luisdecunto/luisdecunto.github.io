@@ -1,0 +1,6 @@
+{%- case include.p.slug -%}
+{%- when 'bloss' -%}<img class="logo light" src="{{ '/assets/img/logos/bloss-logo.svg' | relative_url }}" alt="BLOSS" width="362" height="104" draggable="false"><img class="logo dark" src="{{ '/assets/img/logos/bloss-logo-dark.svg' | relative_url }}" alt="BLOSS" width="362" height="104" draggable="false">
+{%- when 'grapheum' -%}<img class="mark" src="{{ '/assets/img/logos/grapheum.svg' | relative_url }}" alt="" width="60" height="60" draggable="false">Grapheum
+{%- when 'planform' -%}<img class="mark" src="{{ '/assets/img/logos/planform.svg' | relative_url }}" alt="" width="60" height="60" draggable="false">Planform
+{%- else -%}{{ include.p.short | default: include.p.title }}
+{%- endcase -%}

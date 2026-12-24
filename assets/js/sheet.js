@@ -1,6 +1,6 @@
 // The 3D sheet. It draws one shape, or anything between two shapes, into a box of the page.
-import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, BufferGeometry, BufferAttribute, MeshStandardMaterial, Color, LineSegments, LineBasicMaterial, CylinderGeometry, HemisphereLight, DirectionalLight, DoubleSide } from './vendor/three.module.min.js';
-import { N, NX, SHAPES, PILLAR, look, use, step, mould } from './shapes.js';
+import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, BufferGeometry, BufferAttribute, MeshStandardMaterial, Color, LineSegments, LineBasicMaterial, CylinderGeometry, HemisphereLight, DirectionalLight, DoubleSide, Vector3 } from './vendor/three.module.min.js';
+import { N, NX, SHAPES, PILLAR, labels, look, use, step, mould } from './shapes.js';
 import * as shapes from './shapes.js';
 
 const DATA = new URL('../data/', import.meta.url).href;
@@ -8,7 +8,7 @@ export const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x), mix = (a, 
 
 /* ---------- colours of a place, read from the style sheet ---------- */
 const root = document.documentElement;
-const NAMES = ['--world', '--world-2', '--ink', '--muted', '--line', '--main', '--on-main', '--tint', '--bg'];
+const NAMES = ['--world', '--world-2', '--ink', '--muted', '--line', '--main', '--on-main', '--tint', '--bg', '--on-desk'];
 const REST = ['--wire', '--pole', '--shade', '--heat', '--sign', '--kind', '--pale', '--title', '--title-weight', '--text'];
 const numbers = c => c[0] === '#' ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : c.match(/[\d.]+/g).slice(0, 3).map(Number);
 export function palette(project) {
@@ -30,7 +30,7 @@ export class Sheet {
     const mesh = new Mesh(g, new MeshStandardMaterial({ vertexColors: true, flatShading: true, side: DoubleSide, metalness: .25, roughness: .55 })); mesh.frustumCulled = false; this.group.add(mesh);
     this.hemi = new HemisphereLight(0xffffff, 0x9fbbe0, 2.05); const sun = new DirectionalLight(0xffffff, 2); sun.position.set(-3, 6, 5); this.scene.add(this.hemi, sun);
     this.A = [new Float32Array(N * 12), new Float32Array(N * 3)]; this.B = [new Float32Array(N * 12), new Float32Array(N * 3)];
-    this.extra = { bend: this.wires(mould()) }; this.ready = {}; this.rest = 0;
+    this.extra = { bend: this.wires(mould()) }; this.ready = {}; this.rest = 0; this.words = document.querySelector('#labels');
     this.pillar = new Mesh(new CylinderGeometry(PILLAR[2], PILLAR[2], 1.1, 40), new MeshStandardMaterial({ metalness: .4, roughness: .5 })); this.pillar.position.set(PILLAR[0], 0, PILLAR[1]); this.group.add(this.pillar);
     for (const n in SHAPES) if (!SHAPES[n].load) this.ready[n] = true;
     this.size();
@@ -61,11 +61,23 @@ export class Sheet {
     for (const n in this.extra) { const l = this.extra[n], o = shown(n), x = of(n); l.visible = o > .01; l.material.opacity = o; l.material.color.copy(x.pal.wire); if (n === 'graph') l.geometry.setDrawRange(0, S.graph.edgesUntil(x.p) * 2); if (n === 'denmark') l.geometry.setDrawRange(0, Math.max(0, Math.floor(S.denmark.done(x.p)) - 1) * 2); }
     const o = shown('flow'); this.pillar.visible = o > .01; this.pillar.scale.y = Math.max(.01, o); this.pillar.material.color.copy(of('flow').pal.pole);
     this.hemi.groundColor.copy(a.pal.shade); if (b) this.hemi.groundColor.lerp(b.pal.shade, t);
-    const fit = (x, n) => n === 'map' ? 100 : Math.min(w / S[n].view[2], h / 3.7), va = S[na].view, vb = b ? S[nb].view : va, e = ease(t), flat = Math.max(na === 'map' ? 1 - e : 0, nb === 'map' ? e : 0);
+    const up = n => S[n].upright || n === 'map' ? 0 : 1, tall = h > w * .95 ? mix(up(na), b ? up(nb) : up(na), ease(t)) : 0; // on an upright screen the shape turns to fill the height
+    const fit = (x, n) => n === 'map' ? 100 : Math.min(w * (tall && up(n) ? 1.04 : .97) / S[n].view[2], h / 3.7), va = S[na].view, vb = b ? S[nb].view : va, e = ease(t), flat = Math.max(na === 'map' ? 1 - e : 0, nb === 'map' ? e : 0);
     const pixels = this.H / (2 * Math.tan(Math.PI / 12) * 12), scale = mix(fit(a, na), b ? fit(b, nb) : 0, b ? e : 0) / pixels * zoom;
-    this.group.scale.setScalar(scale); this.group.rotation.set(mix(va[1], vb[1], e), 0, 0); this.group.rotateY(mix(va[0], vb[0], e) + (turn + (still ? 0 : Math.sin(time * .25) * .08)) * (1 - flat));
+    this.group.scale.setScalar(scale); this.group.rotation.set(mix(va[1], vb[1], e), 0, 0); this.group.rotateY(mix(va[0], vb[0], e) + (turn - tall * .3 + (still ? 0 : Math.sin(time * .25) * .08)) * (1 - flat));
     this.camera.setViewOffset(this.W, this.H, this.W / 2 - cx, this.H / 2 - cy, this.W, this.H);
     this.renderer.render(this.scene, this.camera);
+    if (this.words) this.write(na !== 'wave' || a.shape === 'wave' ? [[labels(na, a.p), b ? 1 - 2.5 * t : 1], [b ? labels(nb, b.p) : [], b ? 2.5 * t - 1.5 : 0]] : []);
+  }
+  write(sets) { // the words of the scene, as elements over the canvas
+    let n = 0; const v = new Vector3();
+    for (const [list, o] of sets) if (o > 0) for (const [text, x, y, z, id] of list) {
+      const e = this.words.children[n] ?? this.words.appendChild(document.createElement('a')); n++;
+      v.set(x, y, z).applyMatrix4(this.group.matrixWorld).project(this.camera);
+      if (e.textContent !== text) e.textContent = text; if (id) e.href = '#' + id; else e.removeAttribute('href');
+      e.style.transform = `translate(-50%, -50%) translate(${((v.x + 1) / 2 * this.W).toFixed(1)}px, ${((1 - v.y) / 2 * this.H).toFixed(1)}px)`; e.style.opacity = Math.min(1, o);
+    }
+    while (this.words.children.length > n) this.words.lastChild.remove();
   }
 }
 

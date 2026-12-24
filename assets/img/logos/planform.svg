@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Planform">
+  <rect width="512" height="512" rx="104" fill="#15251f"/>
+  <path d="M117 197 256 117l139 80v158l-139 80-139-80V197Z" fill="#e8c778"/>
+  <path d="m117 197 139 80 139-80M256 277v158" fill="none" stroke="#15251f" stroke-linecap="round" stroke-linejoin="round" stroke-width="27"/>
+  <path d="m169 226 87 50 87-50M169 326l87 50 87-50" fill="none" stroke="#f8f5ed" stroke-linecap="round" stroke-linejoin="round" stroke-width="18"/>
+</svg>

@@ -15,13 +15,14 @@ My personal page: [luisdecunto.github.io](https://luisdecunto.github.io). Built 
 | `assets/js/theme.js` | light and dark mode |
 | `assets/css/site.css` | layout, the blue colours, and the cut: the slit that opens under a hand |
 | `assets/css/projects.css` | the colours and letters of each project |
+| `assets/css/skins.css` | the look of each project: its scene, how its words are set, its buttons |
 | `assets/data/` | vorticity from a BLOSS benchmark (OpenFOAM), the demo map of Grapheum, and the map of IndfødsRigtig |
 
 Without JavaScript the start page is a plain page, one place below the other. Without WebGL everything works, only the 3D is missing.
 
 ## Add a project
 
-Copy a file in `_projects/`. The front matter needs `title`, `short` (name on the start page), `gist` (a few words for the list of personal projects), `summary`, `group` (`professional` or `personal`), `order`, `period`, `tools`, `image` (for link previews), and for the sheet: `shape` (a name in `SHAPES` at the end of `shapes.js`), `control` (label of the slider) and `note` (what the sheet shows). Several projects can use the same shape. Without a block in `projects.css`, the page of the project is blue. The file name of the project is its name there (`data-project`).
+Copy a file in `_projects/`. The front matter needs `title`, `short` (name on the start page), `line` (one short line, all the text the start page shows), `summary`, `group` (`professional` or `personal`), `order`, `period`, `tools`, `image` (for link previews), and for the sheet: `shape` (a name in `SHAPES` at the end of `shapes.js`; words inside the 3D scene are in `LABELS` above it), `control` (label of the slider) and `note` (what the sheet shows). Several projects can use the same shape. Without a block in `projects.css`, the page of the project is blue. The file name of the project is its name there (`data-project`).
 
 ## Run it locally
 

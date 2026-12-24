@@ -145,26 +145,36 @@ export function mould() {
 }
 const bend = { write(P, C, t, p) { const rows = formed(1 - .4 * p); surface(P, C, HEAT, (u, v, o) => { const i = Math.round(u * NX), j = Math.round(v * NY), q = place(rows, i, j); o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; o[3] = rows[j].k[i] / 11; }); } };
 
-/* Two strips with rows of parallel slits, by turns in the middle and from both edges, pulled along their length.
-   Each band between two rows tilts by the angle q and bends across the strip. The bands stay joined where the sheet is
-   not cut: with a deflection of d tan(q) / 2 to each side, neighbours meet at height 0, and the strip grows by 1 / cos(q).
-   Antisymmetric mode: all bands tilt the same way, the two lips of a slit part up and down.
-   Symmetric mode: the tilt alternates, both lips of a slit go to the same side. (Yang, Dias and Holmes, 2018) */
+/* Two strips with staggered slits, one slit wide, pulled along their length. Around each slit the sheet folds into flat
+   panels. The geometry is that of the two-half kirigami cell: lengths in units of the slit length, nx and ny are the slit
+   length over the distance between slits, across and along the strip. A half cell runs from the uncut bridge C C' over the
+   panels C A N and C N M to the slit N N'. Its place follows from the stretch and from u, the way along its arc (0 is flat).
+   Symmetric: the two halves of a cell are mirror images. Antisymmetric: one of them is turned over. */
+const cell = (() => {
+  const nx = 2.4, ny = 2.6, lx = 1 / nx, ly = 1 / ny, phi = Math.atan2(2 * nx, ny), le = Math.hypot(lx / 2, ly), lu = 2 * ly / Math.sin(phi);
+  const R = Math.sqrt(lu * lu + 1 - 2 * lu * Math.cos(phi)), bs = Math.atan2(lu * Math.sin(phi), 1 - lu * Math.cos(phi)), most = R / 2 - ly;
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); }, add = (a, b, s = 1) => a.map((x, i) => x + s * b[i]);
+  const turn = (k, t, v) => { k = unit(k); const c = cross(k, v), d = dot(k, v); return v.map((x, i) => x * Math.cos(t) + c[i] * Math.sin(t) + k[i] * d * (1 - Math.cos(t))); };
+  return (dt, u) => { // the points of one half, seen from the middle of its slit: x along the slit, y along the strip, z up
+    const w0 = Math.asin(Math.min(1, 2 * (ly + dt) / R)) - bs, w = w0 * (1 - u * u), s2 = Math.sin(phi) ** 2, b1 = lu * Math.sin(w) - Math.sin(phi + w), a0 = (lu * Math.cos(w) - Math.cos(phi + w)) * Math.sin(phi);
+    const xi = Math.sqrt(Math.max(0, a0 * a0 + b1 * b1 * s2 - 4 * s2 * (ly + dt) ** 2)), al = Math.abs(u) < 1e-6 ? 0 : Math.sign(u) * Math.acos(clamp((a0 * Math.cos(phi) + xi) / (-b1 * s2), -1, 1));
+    const m = [-Math.cos(phi), Math.sin(phi), 0], a = turn(m, al, [1, 0, 0]), n = unit(cross(a, m)), r = v => turn(n, w, v);
+    const C = [lx / 2, 0, 0], A = add(C, r(a), .5), Np = add(A, r(m), le), E = add(Np, turn(r(m), -al, r(a)), lx / 2), M = [0, ly, 0];
+    const L = Math.hypot(Np[1], Np[2]), yh = [0, -Np[1] / L, -Np[2] / L], zh = cross([1, 0, 0], yh), see = v => { const d = [v[0], v[1] - Np[1], v[2] - Np[2]]; return [d[0], dot(d, yh), dot(d, zh)]; };
+    return { C: see(C), A: see(A), N: see(Np), E: see(E), M: see(M), step: 2 * (ly + dt), most };
+  };
+})();
 const kirigami = {
   write(P, C, t, p) {
-    const bands = 10, nx = 6, nz = 48, d = .37, wide = 1.36, link = .17, q = .84 * smooth(p), D = d * Math.tan(q) / 2, step = d / Math.cos(q); let c = 0;
-    const share = z => clamp((Math.abs(z) - link) / (wide / 2 - 2 * link)), w = z => { const x = share(z); return 2 * x * x * (3 - 2 * x) - 1; }; // -1 in the middle, 1 at the edges
-    for (const strip of [-1, 1]) for (let b = 0; b < bands; b++) {
-      const side = b % 2 ? -1 : 1, tilt = strip < 0 || b % 2 ? 1 : -1, X = (b - (bands - 1) / 2) * step;
-      const put = (m, i, j) => {
-        const u = (i / nx - .5) * d, z = (j / nz - .5) * wide, e = side * w(z) * D;
-        corner(P, c, m, X + u * Math.cos(q) + e * Math.sin(q), tilt * (u * Math.sin(q) - e * Math.cos(q)), strip * .86 + z);
-      };
-      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++, c++) {
-        put(0, i, j); put(1, i, j + 1); put(2, i + 1, j + 1); put(3, i + 1, j);
-        const x = share(((j + .5) / nz - .5) * wide); paint(C, c, HEAT, q / .84 * (.12 + .8 * Math.abs(1 - 2 * x) * (x > 0 && x < 1 ? 1 : .55)));
-      }
+    const most = cell(0, 0).most, dt = most * (.03 + .5 * p), u = .8 * Math.sqrt(clamp((p - .12) / .88)), k = .98, rows = 5, n = 6; let c = 0;
+    const flip = v => [-v[0], v[1], v[2]];
+    for (const strip of [1, -1]) for (let r = 0; r < rows; r++) for (const half of [1, -1]) {
+      const h = cell(dt, half < 0 && strip < 0 ? -u : u), at = v => [(half * v[1] + (r - (rows - 1) / 2) * h.step) * k * 1.12, v[2] * k * 1.12, v[0] * k + strip * .84];
+      const panels = [[h.C, flip(h.C), h.M, .12]]; for (const f of [v => v, flip]) panels.push([f(h.C), f(h.A), f(h.N), .3], [f(h.C), f(h.N), f(h.M), .56], [f(h.A), f(h.E), f(h.N), .78]);
+      for (const [a, b, d, tone] of panels) { const [x, y, z] = [at(a), at(b), at(d)];
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++, c++) { [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]].forEach(([e, f], m) => { const g = e / n, q = f / n; corner(P, c, m, ...x.map((_, o) => x[o] + g * (y[o] + q * (z[o] - y[o]) - x[o]))); }); paint(C, c, HEAT, tone); } }
     }
+    for (; c < N; c++) collapse(P, C, c);
   },
 };
 
@@ -328,21 +338,36 @@ const map = { write: (P, C, t) => lay(P, C, t, cards, 1) };
 export const five = [];
 const table = { write: (P, C, t) => lay(P, C, t, five, 2.2) };
 
-// view: turn around the vertical, tilt, and the width of the shape in the units used here
+/* Words in the scene: [text, x, y, z] in the units of the shape. They move with it. */
+const LABELS = {
+  flow: () => [['Stream', -2.75, .5, 0], ['Whirls', 1.7, .75, 0]],
+  graph: p => [[String(Math.round(graph.year(p))), -1.9, 1.3, -1.2]],
+  denmark: p => { if (!dk) return []; const i = Math.min(40, Math.max(0, Math.floor(denmark.done(p)))); return [[dk.names[i], dk.at[i][0], .62, dk.at[i][1]]]; },
+  bend: p => { const a = place(formed(1), 0, 0), b = place(formed(1 - .4 * p), NX - 6, NY); return [['Mould', a[0] + .5, a[1] + .2, a[2]], ['Panel', b[0], b[1] - .3, b[2]]]; },
+  kirigami: () => [['Symmetric', 1.5, -.3, 1.8], ['Antisymmetric', -.9, .45, -1.8]],
+  cone: p => [['Push', 0, -.75 * (.08 + .5 * p) * 1.95 - .25, .1]],
+  crack: p => [['Highest stress', mix(-1.7, 1.3, p) + .1, .3, -.55]],
+  tube: p => { const b = Math.max(.02, p * PI), R = 5.4 / b, mid = R * (1 - Math.cos(b / 2)) / 2; return p < .15 ? [] : [['Stretched', 0, -.1, mid + .75], ['Compressed', 0, .1, mid - .95]]; },
+  court: () => ['PG', 'SG', 'SF', 'PF', 'C'].map((n, i) => [n, RIM[0] + SPOTS[i][0] * M, .2, SPOTS[i][1] * M]),
+  five: () => five.map(q => [q.name, q.x, .1, q.z + .72, q.id]),
+};
+export const labels = (name, p) => LABELS[name]?.(p) ?? [];
+
+// view: turn around the vertical, tilt, and the width of the shape in the units used here. upright: does not turn on a tall screen
 export const SHAPES = {
   wave: { ...wave, view: [-.45, .62, 5.9] },
   flow: { ...flow, view: [-.35, .72, 5.6], speed: .22, loop: true },
   graph: { ...graph, start: 0.72, view: [-.4, .5, 4.9], speed: .1 },
   home: { ...home, start: 0.6, view: [-.5, .78, 5.2], speed: .16 },
-  bend: { ...bend, start: 0.35, view: [-.5, .42, 5.2], speed: .16 },
-  kirigami: { ...kirigami, start: .62, view: [-.5, .62, 6], speed: .14 },
+  bend: { ...bend, upright: true, start: 0.35, view: [-.5, .42, 5.2], speed: .16 },
+  kirigami: { ...kirigami, start: .6, view: [-.5, .7, 5.7], speed: .14 },
   cone: { ...cone, start: 0.45, view: [1.2, .62, 4.6], speed: .16 },
-  crack: { ...crack, start: 0.35, view: [-.25, .86, 5.2], speed: .14 },
-  denmark: { ...denmark, start: .3, view: [-.2, .8, 4.6], speed: .1 },
+  crack: { ...crack, upright: true, start: 0.35, view: [-.25, .86, 5.2], speed: .14 },
+  denmark: { ...denmark, upright: true, start: .3, view: [-.2, .8, 4.6], speed: .1 },
   court: { ...court, start: .1, view: [-.55, .5, 4.7], speed: .26, loop: true },
-  steps: { ...steps, start: 1, view: [-.55, .55, 5.6] },
+  steps: { ...steps, upright: true, start: 1, view: [-.55, .55, 5.6] },
   plane: { ...plane, view: [-.7, .5, 4.6] },
-  five: { ...table, view: [-.35, .75, 5.2] },
+  five: { ...table, upright: true, view: [-.2, .85, 5.5] },
   map: { ...map, view: [0, Math.PI / 2, 1] },
   tube: { ...tube, start: 0.55, view: [-.4, .75, 5.6], speed: .16 },
 };

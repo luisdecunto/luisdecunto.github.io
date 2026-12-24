@@ -49,12 +49,12 @@
 
 /* Draft Five: a printed programme on a wooden desk; in the dark, the lights are out */
 :root[data-project="draft-five"] {
-  --desk: #7a4f25; --desk-2: #4d2f16; --world: #fff8e8; --world-2: #ecd9b4; --on-desk: #fff8e8; --bg: #fff8e8; --ink: #2d251b; --muted: #6b5d49; --line: #dccaa6; --main: #a84a20; --on-main: #fff8e8; --tint: #8f4a21; --wire: #8f4a21; --shade: #d9bf98; --pole: #2d251b;
+  --desk: #7a4f25; --desk-2: #4d2f16;  --on-desk: #fff8e8; --bg: #fff8e8; --ink: #2d251b; --muted: #6b5d49; --line: #dccaa6; --main: #a84a20; --on-main: #fff8e8; --tint: #8f4a21; --wire: #8f4a21; --shade: #d9bf98; --pole: #2d251b;
   --heat: #fff3d6 #e3b77c #cf7a3d #a84a20 #2d1b0c; --kind: #0c3444 #8f4a21 #6b5d49 #c98a1a #7a2e1a #cbb894; --pale: 0;
   --title: Georgia, "Times New Roman", serif; --title-weight: 700; --text: Georgia, "Times New Roman", serif;
 }
 :root[data-project="draft-five"][data-theme="dark"] {
-  --desk: #1d120a; --desk-2: #0f0905; --world: #241910; --world-2: #120b06; --on-desk: #fff8e8; --bg: #241910; --ink: #fff8e8; --muted: #cbb894; --line: #4e3c27; --main: #e59a61; --on-main: #2d1b0c; --tint: #e59a61; --wire: #e59a61; --pole: #ead9bd;
+  --desk: #1d120a; --desk-2: #0f0905;  --on-desk: #fff8e8; --bg: #241910; --ink: #fff8e8; --muted: #cbb894; --line: #4e3c27; --main: #e59a61; --on-main: #2d1b0c; --tint: #e59a61; --wire: #e59a61; --pole: #ead9bd;
   --heat: #4a3520 #7a5028 #a8642f #ead9bd #fff8e8; --kind: #8fc4d8 #f0b47c #cbb894 #ffd27a #e0785a #6b5d49; --pale: .85;
 }
 :root[data-project="draft-five"] .frame { background: var(--bg); border: 1px solid var(--line); outline: 4px double var(--line); outline-offset: -11px; box-shadow: 0 14px 40px #1d0f0459; margin: .5rem .6rem; padding: 1.75rem clamp(1.5rem, 5vw, 3.25rem); flex-basis: min(calc(100vw - 1.2rem), 52rem); }
@@ -70,14 +70,10 @@
   --desk: #0f1d2e; --desk-2: #17344d; --bg: #0f1d2e; --ink: #eaf4fa; --muted: #a8bfd0; --line: #2b4761; --main: #9fd6ea; --on-main: #0f1d2e; --tint: #9fd6ea; --wire: #86a9c4; --pole: #eaf4fa;
 }
 
-/* Kirigami: the light and the water of the film */
-:root[data-project="kirigami"] {
-  --desk: #f1f7f9; --desk-2: #c9dfe7; --bg: #f1f7f9; --ink: #0a1b23; --muted: #45606b; --line: #c3d8df; --main: #17627a; --on-main: #ffffff; --tint: #17627a; --wire: #5f8a99; --pole: #0a1b23;
-  --heat: #a9cbd6 #86b8c7 #5094a9 #17627a #062a36;
-}
-:root[data-project="kirigami"][data-theme="dark"] {
+/* Kirigami: the light and the water of the film, dark in both modes */
+:root[data-project="kirigami"], :root[data-project="kirigami"][data-theme="dark"] {
   --desk: #030607; --desk-2: #0c2a36; --bg: #030607; --ink: #eefaff; --muted: #9dbac5; --line: #1d3a45; --main: #b4e4f2; --on-main: #03141b; --tint: #b4e4f2; --wire: #7db4c4; --pole: #eefaff;
-  --heat: #33606f #4f8798 #86bccb #c8ebf4 #ffffff;
+  --heat: #1f5566 #3f8aa1 #7fc0d3 #c8ebf4 #ffffff; --pale: .8;
 }
 
 /* Thin shells: the curvature maps of the thesis */
@@ -100,7 +96,7 @@
 
 /* Nuclear fuel tubes: steel grey, and the colours of the tube simulation */
 :root[data-project="nuclear"] {
-  --desk: #f2f3f5; --desk-2: #dbe0e6; --bg: #f2f3f5; --ink: #15181f; --muted: #505762; --line: #cdd3da; --main: #1f36c7; --on-main: #ffffff; --tint: #1f36c7; --wire: #858e9a; --pole: #15181f;
+  --desk: #1b2d46; --desk-2: #8397b0; --bg: #f2f3f5; --ink: #15181f; --muted: #505762; --line: #cdd3da; --main: #1f36c7; --on-main: #ffffff; --tint: #1f36c7; --wire: #858e9a; --pole: #15181f; --on-desk: #ffffff;
   --sign: #1b22d0 #1c7fe8 #20c4c6 #58d860 #e6dc3a;
 }
 :root[data-project="nuclear"][data-theme="dark"] {

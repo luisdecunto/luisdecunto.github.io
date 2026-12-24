@@ -18,7 +18,7 @@ links:
     url: https://github.com/luisdecunto/BOSS/blob/HEAD/report/report.pdf
 ---
 <figure>
-  <video autoplay muted loop playsinline poster="/assets/img/bloss/flag.webp" src="/assets/img/bloss/flag.mp4"></video>
+  <video muted playsinline preload="metadata" poster="/assets/img/bloss/flag.webp" src="/assets/img/bloss/flag.mp4"></video>
   <figcaption>A flag in a flow, calculated.</figcaption>
 </figure>
 
@@ -28,11 +28,11 @@ links:
 
 <div class="pair">
 <figure>
-  <video autoplay muted loop playsinline poster="/assets/img/bloss/dambreak.webp" src="/assets/img/bloss/dambreak.mp4"></video>
+  <video muted playsinline preload="metadata" poster="/assets/img/bloss/dambreak.webp" src="/assets/img/bloss/dambreak.mp4"></video>
   <figcaption>A dam breaks. Orange: measured.</figcaption>
 </figure>
 <figure>
-  <video autoplay muted loop playsinline poster="/assets/img/bloss/impact.webp" src="/assets/img/bloss/impact.mp4"></video>
+  <video muted playsinline preload="metadata" poster="/assets/img/bloss/impact.webp" src="/assets/img/bloss/impact.mp4"></video>
   <figcaption>Metal hits a wall. Dashed: measured.</figcaption>
 </figure>
 </div>

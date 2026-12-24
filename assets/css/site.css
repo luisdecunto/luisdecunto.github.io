@@ -176,7 +176,7 @@ html:not(.spatial) .place :is(.control, .note, .stage) { display: none; }
   .place .portrait { width: 64px; height: 64px; margin-bottom: .6rem; }
   .place p { line-height: 1.42; } .place .sum { font-size: 1.12rem; }
   .facts div { grid-template-columns: 1fr; padding: .25rem 0; }
-  #map a { font-size: .84rem; }
+  #map a { font-size: .82rem; letter-spacing: -.01em; }
   .spatial #ways { padding: 0 1rem; } #ways a { font-size: .95rem; gap: .35rem; } #ways svg { width: 15px; height: 15px; }
   .top { padding: 0 1rem; } #ways #to-up { left: 1rem; }
   .name { font-size: .98rem; }

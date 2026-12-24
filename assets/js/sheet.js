@@ -41,8 +41,8 @@ export class Sheet {
     try { await SHAPES[name].load(DATA); const l = { graph: shapes.lines, denmark: shapes.route }[name]; if (l) this.extra[name] = this.wires(l); this.ready[name] = true; } catch {} // without its data the sheet stays a plain one
   }
   size() { this.W = root.clientWidth; this.H = innerHeight; this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); this.renderer.setSize(this.W, this.H, false); this.camera.aspect = this.W / this.H; }
-  // a, b: { shape, p, pal }. t: from a to b. box: centre and size in pixels. still: no movement of its own
-  draw(a, b, t, box, time, dt, { zoom = 1, turn = 0, still = false } = {}) {
+  // a, b: { shape, p, pal }. t: from a to b. box: centre and size in pixels. nothing moves by itself
+  draw(a, b, t, box, time, dt, { zoom = 1, turn = 0 } = {}) {
     const [cx, cy, w, h] = box, name = x => this.ready[x.shape] ? x.shape : 'wave', na = name(a), nb = b && name(b), S = SHAPES;
     const [PA, CA] = this.A, [PB, CB] = this.B, { pos, col } = this;
     use(a.pal.look); S[na].write(PA, CA, time, a.p);
@@ -63,10 +63,10 @@ export class Sheet {
     const up = n => S[n].upright || n === 'map' ? 0 : 1, tall = h > w * .95 ? mix(up(na), b ? up(nb) : up(na), ease(t)) : 0; // on an upright screen the shape turns to fill the height
     const fit = (x, n) => n === 'map' ? 100 : Math.min(w * (tall && up(n) ? 1.04 : .97) / S[n].view[2], h / 3.7), va = S[na].view, vb = b ? S[nb].view : va, e = ease(t), flat = Math.max(na === 'map' ? 1 - e : 0, nb === 'map' ? e : 0);
     const pixels = this.H / (2 * Math.tan(Math.PI / 12) * 12), scale = mix(fit(a, na), b ? fit(b, nb) : 0, b ? e : 0) / pixels * zoom;
-    this.group.scale.setScalar(scale); this.group.rotation.set(mix(va[1], vb[1], e), 0, 0); this.group.rotateY(mix(va[0], vb[0], e) + (turn - tall * .3 + (still ? 0 : Math.sin(time * .25) * .08)) * (1 - flat));
+    this.group.scale.setScalar(scale); this.group.rotation.set(mix(va[1], vb[1], e), 0, 0); this.group.rotateY(mix(va[0], vb[0], e) + (turn - tall * .3) * (1 - flat));
     this.camera.setViewOffset(this.W, this.H, this.W / 2 - cx, this.H / 2 - cy, this.W, this.H);
     this.renderer.render(this.scene, this.camera);
-    if (this.words) this.write(na !== 'wave' || a.shape === 'wave' ? [[labels(na, a.p), b ? 1 - 2.5 * t : 1], [b?.shape === nb ? labels(nb, b.p) : [], b ? 2.5 * t - 1.5 : 0]] : []);
+    if (this.words) this.write(na !== 'wave' || a.shape === 'wave' ? [[a.quiet ? [] : labels(na, a.p), b ? 1 - 2.5 * t : 1], [b?.shape === nb && !b.quiet ? labels(nb, b.p) : [], b ? 2.5 * t - 1.5 : 0]] : []);
   }
   ray(x, y) { // the line under a finger, in the units of the shape
     const r = new Raycaster(); r.setFromCamera(new Vector2(x / this.W * 2 - 1, 1 - y / this.H * 2), this.camera);
@@ -101,10 +101,11 @@ export class Cut {
 /* ---------- what one page hands to the next ---------- */
 export const hand = { give(x) { try { sessionStorage.setItem('sheet', JSON.stringify({ at: Date.now(), ...x })); } catch {} }, take() { try { const x = JSON.parse(sessionStorage.getItem('sheet')); sessionStorage.removeItem('sheet'); return x && Date.now() - x.at < 6000 ? x : null; } catch { return null; } } };
 
-/* One value per shape: it plays by itself until somebody moves the slider. */
+/* One value per shape. It rests until somebody moves the slider, or touches the shape: then it goes through its range once. */
 export class Play {
-  constructor(shape, still) { this.shape = shape; this.auto = !still; this.p = SHAPES[shape].start ?? 0; this.phase = this.at(this.p); }
-  at(x) { return SHAPES[this.shape].loop ? x : Math.acos(1 - 2 * x) / Math.PI / 2; }
-  run(dt) { const s = SHAPES[this.shape]; if (!this.auto || !s.speed) return; this.phase += dt * s.speed * (s.loop ? 1 : .5); this.p = s.loop ? this.phase % 1 : .5 - .5 * Math.cos(this.phase * 2 * Math.PI); }
-  set(p) { this.auto = false; this.p = p; }
+  constructor(shape) { this.shape = shape; this.left = 0; this.p = SHAPES[shape].start ?? 0; this.phase = 0; }
+  get busy() { return this.left > 0; }
+  once() { const s = SHAPES[this.shape]; if (!s.speed || this.left > 0) return; this.phase = s.loop ? this.p : Math.acos(1 - 2 * this.p) / Math.PI / 2; this.left = s.loop ? 2 : 1; }
+  run(dt) { if (this.left <= 0) return; const s = SHAPES[this.shape], d = Math.min(this.left, dt * s.speed * (s.loop ? 1.3 : 1.5)); this.phase += d; this.left -= d; this.p = s.loop ? this.phase % 1 : .5 - .5 * Math.cos(this.phase * 2 * Math.PI); }
+  set(p) { this.left = 0; this.p = p; }
 }

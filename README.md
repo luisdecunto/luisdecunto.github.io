@@ -12,7 +12,7 @@ My personal page: [luisdecunto.github.io](https://luisdecunto.github.io). Built 
 | `assets/js/page.js` | the page of a project: its parts side by side, pull down or pinch out to leave |
 | `assets/js/sheet.js` | the 3D sheet between two shapes, its colours, and the slider |
 | `assets/js/shapes.js` | the shapes of the sheet, one function each |
-| `assets/js/toys.js` | the materials to touch on the first page; another one comes up at every visit |
+| `assets/js/toys.js` | the materials to touch: a random one on the first page (no instructions there), all six in the Lab |
 | `assets/js/theme.js` | light and dark mode |
 | `assets/css/site.css` | layout, the blue colours, and the cut: the slit that opens under a hand |
 | `assets/css/projects.css` | the colours and letters of each project |

@@ -15,7 +15,7 @@ image: /assets/img/xfem/xfem3.jpg
 redirect_from: /projects/3_xfem_hydraulic_fracturing/
 ---
 <figure>
-  <video autoplay muted loop playsinline src="/assets/img/xfem/xfem.mp4"></video>
+  <video muted playsinline preload="metadata" src="/assets/img/xfem/xfem.mp4"></video>
   <figcaption>The mesh stays. The crack runs through it.</figcaption>
 </figure>
 

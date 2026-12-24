@@ -41,6 +41,14 @@ world: true
     </div>
   </section>
 
+  <section class="place" id="lab" data-name="Lab" data-shape="six">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>Lab</h2>
+      <p>Six materials to play with.</p>
+    </div>
+  </section>
+
   <section class="place" id="contact" data-up="home" data-name="Contact" data-shape="plane">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
@@ -62,8 +70,56 @@ world: true
   </section>
 {% endfor %}{% endfor %}
 
+  <section class="place" id="lab-wave" data-up="lab" data-name="Plate" data-shape="wave">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>Plate</h2>
+      <p class="sum">Tap it, stroke it, or hold it and wait for the pattern.</p>
+    </div>
+  </section>
+
+  <section class="place" id="lab-ball" data-up="lab" data-name="Ball" data-shape="ball">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>Ball</h2>
+      <p class="sum">Press it briefly. Then press it too long.</p>
+    </div>
+  </section>
+
+  <section class="place" id="lab-dome" data-up="lab" data-name="Dome" data-shape="dome">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>Dome</h2>
+      <p class="sum">Press the top until it gives.</p>
+    </div>
+  </section>
+
+  <section class="place" id="lab-pool" data-up="lab" data-name="Cornstarch" data-shape="pool">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>Cornstarch</h2>
+      <p class="sum">Hit it fast. Then press slowly.</p>
+    </div>
+  </section>
+
+  <section class="place" id="lab-heap" data-up="lab" data-name="Sand" data-shape="heap">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>Sand</h2>
+      <p class="sum">Dig, and see where the slope holds.</p>
+    </div>
+  </section>
+
+  <section class="place" id="lab-thread" data-up="lab" data-name="Drop" data-shape="thread">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>Drop</h2>
+      <p class="sum">Hold to pull it apart. Three fluids take turns.</p>
+    </div>
+  </section>
+
   <nav id="map" aria-label="Everything at a glance">
-    <a data-to="work" href="#work">Work</a><a data-to="home" href="#home">Luis</a><a data-to="personal" href="#personal">Personal</a><a data-to="contact" href="#contact">Contact</a>
+    <a data-to="work" href="#work">Work</a><a data-to="home" href="#home">Luis</a><a data-to="personal" href="#personal">Personal</a><a data-to="contact" href="#contact">Contact</a><a data-to="lab" href="#lab">Lab</a><a data-to="lab-wave" href="#lab-wave">Plate</a><a data-to="lab-ball" href="#lab-ball">Ball</a><a data-to="lab-dome" href="#lab-dome">Dome</a><a data-to="lab-pool" href="#lab-pool">Cornstarch</a><a data-to="lab-heap" href="#lab-heap">Sand</a><a data-to="lab-thread" href="#lab-thread">Drop</a>
     {% for p in list %}<a data-to="{{ p.slug }}" href="#{{ p.slug }}">{{ p.short | default: p.title }}</a>{% endfor %}
   </nav>
 

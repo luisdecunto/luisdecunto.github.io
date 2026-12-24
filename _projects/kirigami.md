@@ -15,5 +15,5 @@ image: /assets/img/kirigami.webp
 redirect_from: /projects/2_kirigami/
 ---
 <figure class="film">
-  <video autoplay muted loop playsinline poster="/assets/img/kirigami.webp" src="/assets/img/kirigami.mp4"></video>
+  <video muted playsinline preload="metadata" poster="/assets/img/kirigami.webp" src="/assets/img/kirigami.mp4"></video>
 </figure>

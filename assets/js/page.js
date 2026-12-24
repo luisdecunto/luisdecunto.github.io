@@ -16,7 +16,8 @@ for (const n of [...text.childNodes]) {
 }
 add(); part.append($('.first .facts'), ...document.querySelectorAll('.first > .links, .first > .about')); // the last part: when, where, how
 text.remove(); root.classList.add('framed');
-const films = new IntersectionObserver(l => l.forEach(e => { if (!calm.matches) e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }), { threshold: .3 }); document.querySelectorAll('video').forEach(v => films.observe(v));
+const films = new IntersectionObserver(l => l.forEach(e => { const v = e.target; if (!e.isIntersecting) { v.pause(); v.seen = false; } else if (!calm.matches && !v.seen) { v.seen = true; v.currentTime = 0; v.play().catch(() => {}); } }), { threshold: .5 }); // a film runs once when its part comes up, and again at a touch
+document.querySelectorAll('video').forEach(v => { films.observe(v); v.addEventListener('click', () => { if (v.ended) v.currentTime = 0; v.paused ? v.play() : v.pause(); }); });
 const frames = [...strip.children], dots = $('.dots');
 frames.forEach((f, i) => { f.id = 'part-' + (i + 1); const b = Object.assign(document.createElement('button'), { type: 'button', className: 'dot' }); b.setAttribute('aria-label', `Part ${i + 1} of ${frames.length}` + (f.querySelector('h1, h2') ? ': ' + f.querySelector('h1, h2').textContent : '')); b.append(document.createElement('i')); b.addEventListener('click', () => to(i)); dots.append(b); });
 const now = () => frames.reduce((m, f, i) => Math.abs(f.offsetLeft + f.offsetWidth / 2 - strip.scrollLeft - strip.clientWidth / 2) < Math.abs(frames[m].offsetLeft + frames[m].offsetWidth / 2 - strip.scrollLeft - strip.clientWidth / 2) ? i : m, 0);
@@ -43,24 +44,25 @@ out.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey ||
 addEventListener('pageshow', e => { if (e.persisted) { away = false; far = 0; shade(); hand.take(); } });
 
 /* ---------- the sheet ---------- */
-const box = $('.stage'), input = $('.control input'), cut = new Cut(input), play = new Play(box.dataset.shape, calm.matches);
+const box = $('.stage'), input = $('.control input'), cut = new Cut(input), play = new Play(box.dataset.shape);
 input.addEventListener('input', () => play.set(input.value / 1000));
-let sheet, pal, before = 0, time = 0, came = 1, from, turn = 0, grab, poke;
+let sheet, pal, before = 0, came = 1, from, turn = 0, grab, poke;
 const toy = calm.matches ? null : TOYS[play.shape];
 if (toy) { box.addEventListener('pointerdown', e => { poke = sheet && toy.down(sheet.ray(e.clientX, e.clientY)); }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (poke) toy.up(); poke = false; }); }
+if (!toy) box.addEventListener('click', () => play.once());
 box.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; grab = [e.clientX, turn]; box.setPointerCapture(e.pointerId); }); box.addEventListener('pointermove', e => { if (grab && !poke) turn = grab[1] + (e.clientX - grab[0]) * .008; }); for (const n of ['pointerup', 'pointercancel']) box.addEventListener(n, () => { grab = null; });
 function frame(ms) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, (ms - before) / 1000 || 0); before = ms; const still = calm.matches; if (!still) { time += dt; play.run(dt); toy?.step(dt); }
-  if (play.auto) input.value = play.p * 1000; cut.show(play.p);
+  requestAnimationFrame(frame); const dt = Math.min(.05, (ms - before) / 1000 || 0); before = ms; play.run(dt); toy?.step(dt);
+  if (!input.matches(':active')) input.value = play.p * 1000; cut.show(play.p);
   if (away && far < 1) { far = Math.min(1, far + dt / .45); shade(); }
   if (!sheet) return; const r = box.getBoundingClientRect(), hide = r.right < 0 || r.left > innerWidth; sheet.renderer.domElement.style.visibility = hide ? 'hidden' : ''; if (sheet.words) sheet.words.style.visibility = hide ? 'hidden' : ''; if (hide) return;
   let b = [r.left + r.width / 2, r.top + r.height / 2, box.offsetWidth, box.offsetHeight]; if (came < 1) { came = Math.min(1, came + dt / .9); b = b.map((x, i) => mix(from[i], x, ease(came))); }
-  sheet.draw({ shape: play.shape, p: play.p, pal }, null, 0, b, time, dt, { still, turn });
-  if (away === true && far === 1) { away = 'gone'; hand.give({ slug: root.dataset.project, box: b, p: play.p, phase: play.phase, auto: play.auto }); location.href = out.href; }
+  sheet.draw({ shape: play.shape, p: play.p, pal }, null, 0, b, 0, dt, { turn });
+  if (away === true && far === 1) { away = 'gone'; hand.give({ slug: root.dataset.project, box: b, p: play.p }); location.href = out.href; }
 }
 (async () => {
   try { sheet = new Sheet($('#gl')); } catch { root.classList.add('no-gl'); }
-  const x = hand.take(); if (x?.slug === root.dataset.project) { Object.assign(play, { p: x.p, phase: x.phase, auto: x.auto }); from = x.box; came = 0; }
+  const x = hand.take(); if (x?.slug === root.dataset.project) { play.p = x.p; from = x.box; came = 0; }
   const colour = () => { root.style.transition = 'none'; pal = palette(root.dataset.project); root.style.transition = ''; }; colour(); document.addEventListener('theme', colour);
   if (sheet) { await sheet.load(play.shape); new ResizeObserver(() => sheet.size()).observe(root); addEventListener('resize', () => sheet.size()); }
   requestAnimationFrame(frame);

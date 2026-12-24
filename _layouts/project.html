@@ -14,6 +14,7 @@ layout: default
       <div class="stage" data-shape="{{ page.shape }}" aria-hidden="true"></div>
       <div class="under">
         {% include slider.html id=page.slug label=page.control %}
+        {% if page.try %}<p class="muted">{{ page.try }}</p>{% endif %}
       </div>
       <dl class="facts">
         <div><dt>When</dt><dd>{{ page.period }}</dd></div>

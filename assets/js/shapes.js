@@ -40,14 +40,25 @@ export function push(x, z, depth) {
     vel[j * NW + i] -= depth * Math.exp(-((i - ci) ** 2 + (j - cj) ** 2) / (r * r));
 }
 export const deep = (x, z) => -h[Math.round((z / W + .5) * NY) * NW + Math.round((x / L + .5) * NX)] || 0;
-export function step() {
+export function step(damp = .99) {
   for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
     const k = j * NW + i, c = h[k];
-    vel[k] = (vel[k] + .16 * ((i ? h[k - 1] : c) + (i < NX ? h[k + 1] : c) + (j ? h[k - NW] : c) + (j < NY ? h[k + NW] : c) - 4 * c) - .0025 * c) * .99;
+    vel[k] = (vel[k] + .16 * ((i ? h[k - 1] : c) + (i < NX ? h[k + 1] : c) + (j ? h[k - NW] : c) + (j < NY ? h[k + NW] : c) - 4 * c) - .0025 * c) * damp;
   }
   for (let k = 0; k < h.length; k++) h[k] += vel[k];
 }
-const wave = { write: (P, C) => surface(P, C, HEAT, (u, v, o, k) => { o[0] = (u - .5) * L; o[1] = h[k]; o[2] = (v - .5) * W; o[3] = Math.abs(h[k]) * 3.4; }) };
+const felt = new Float32Array(h.length); // how much each point has moved lately: it draws the figure of the vibration
+export function shake(x, z, much) { const ci = (x / L + .5) * NX, cj = (z / W + .5) * NY; for (let j = Math.max(0, cj - 9 | 0); j <= Math.min(NY, cj + 9); j++) for (let i = Math.max(0, ci - 9 | 0); i <= Math.min(NX, ci + 9); i++) vel[j * NW + i] += much * Math.exp(-((i - ci) ** 2 + (j - cj) ** 2) / 16); }
+let mean = 0;
+export function feel() { let sum = 0; for (let k = 0; k < h.length; k++) { felt[k] += (h[k] * h[k] - felt[k]) * .035; sum += felt[k]; } mean = sum / h.length; return Math.sqrt(mean); } // the average swing
+export function flatten() { h.fill(0); vel.fill(0); felt.fill(0); mean = 0; }
+/* The resonances of the plate: beat (radians per step) and strength at a point. A held finger can only wake the ones that move under it. */
+export function resonance(x, z, lo, hi) {
+  const i = Math.round((x / L + .5) * NX), j = Math.round((z / W + .5) * NY); let best = null;
+  for (let m = 0; m < 24; m++) for (let n = 0; n < 16; n++) { const w = Math.sqrt(.16 * (4 - 2 * Math.cos(PI * m / NW) - 2 * Math.cos(PI * n / (NY + 1))) + .0025); if (w < lo || w > hi || !m || !n) continue; const much = Math.abs(Math.cos(PI * m * (i + .5) / NW) * Math.cos(PI * n * (j + .5) / (NY + 1))); if (!best || much > best.much) best = { w, much }; }
+  return best;
+}
+const wave = { write: (P, C) => surface(P, C, HEAT, (u, v, o, k) => { o[0] = (u - .5) * L; o[1] = h[k]; o[2] = (v - .5) * W; o[3] = mean > 1e-10 ? Math.min(.85, Math.sqrt(felt[k] / mean) / 2.6) * Math.min(1, Math.sqrt(mean) / .014) : 0; }) };
 
 /* Whirls behind a pillar: vorticity from an OpenFOAM run of BLOSS, 24 moments of one cycle. */
 let frames;
@@ -296,10 +307,11 @@ const steps = {
   },
 };
 
-/* Contact: a paper plane. */
+/* Contact: a paper plane. A touch sends it through a roll. */
+export const PLANE = { turn: 0 };
 const plane = {
   write(P, C, t) {
-    const nose = [2.1, .1, 0], bob = Math.sin(t * 1.3) * .08, roll = Math.sin(t * .8) * .16; let c = 0;
+    const nose = [2.1, .1, 0], w = PLANE.turn, bob = .5 * Math.sin(w * PI) ** 2, roll = 2 * PI * smooth(w); let c = 0;
     for (const s of [-1, 1]) for (const [m, a, b, tone] of [[20, [-1.7, .34, 1.55 * s], [-1.7, .3, .13 * s], .1], [10, [-1.7, .3, .13 * s], [-1.7, -.62, 0], .5]])
       for (let j = 0; j < m; j++) for (let i = 0; i < NX; i++, c++) {
         [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]].forEach(([u, v], k) => {
@@ -313,16 +325,19 @@ const plane = {
 
 /* The map: one card per place, a small picture of its shape seen from above, made of the same cells. */
 export const cards = [];
-export const CARD = 318; // cells of one card
+export const CARD = 270; // cells of one card: 21 pages on the map, 5760 cells in the sheet
 export function picture(name, p, look, wide, cells = CARD) { // wide: width through height of the card
   const m = Math.max(4, Math.floor(Math.sqrt(cells / wide))), n = Math.floor(cells / m), P = new Float32Array(N * 12), C = new Float32Array(N * 3), out = { n, m, colour: new Float32Array(n * m * 3), high: new Float32Array(n * m).fill(-9) };
   use(look); SHAPES[name].write(P, C, 0, p);
   let x0 = 9, x1 = -9, z0 = 9, z1 = -9; const q = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) { const k = i * 12; for (let d = 0; d < 3; d++) q[i * 3 + d] = (P[k + d] + P[k + 6 + d]) / 2; if (Math.abs(P[k] - P[k + 6]) + Math.abs(P[k + 2] - P[k + 8]) + Math.abs(P[k + 1] - P[k + 7]) < 1e-5) { q[i * 3 + 1] = -99; continue; } x0 = Math.min(x0, q[i * 3]); x1 = Math.max(x1, q[i * 3]); z0 = Math.min(z0, q[i * 3 + 2]); z1 = Math.max(z1, q[i * 3 + 2]); }
+  for (let i = 0; i < N; i++) { const k = i * 12; for (let d = 0; d < 3; d++) q[i * 3 + d] = (P[k + d] + P[k + 6 + d]) / 2; if (SHAPES[name].side) { const y = q[i * 3 + 1]; q[i * 3 + 1] = q[i * 3 + 2]; q[i * 3 + 2] = -y; } if (Math.abs(P[k] - P[k + 6]) + Math.abs(P[k + 2] - P[k + 8]) + Math.abs(P[k + 1] - P[k + 7]) < 1e-5) { q[i * 3 + 1] = -99; continue; } x0 = Math.min(x0, q[i * 3]); x1 = Math.max(x1, q[i * 3]); z0 = Math.min(z0, q[i * 3 + 2]); z1 = Math.max(z1, q[i * 3 + 2]); }
   const size = Math.max((x1 - x0) / n, (z1 - z0) / m) * 1.001, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   for (let i = 0; i < N; i++) {
     const y = q[i * 3 + 1]; if (y < -50) continue; const u = Math.floor((q[i * 3] - cx) / size + n / 2), v = Math.floor((q[i * 3 + 2] - cz) / size + m / 2); if (u < 0 || v < 0 || u >= n || v >= m) continue;
     const c = v * n + u; if (y > out.high[c]) { out.high[c] = y; for (let d = 0; d < 3; d++) out.colour[c * 3 + d] = C[i * 3 + d]; }
+  }
+  if (SHAPES[name].side) for (let u = 0; u < n; u++) { // seen from the side the rows lie apart: close the gaps
+    let last = -1; for (let v = 0; v < m; v++) { const c = v * n + u; if (out.high[c] < -8) continue; if (last >= 0) for (let w = last + 1; w < v; w++) { out.high[w * n + u] = out.high[c]; for (let d = 0; d < 3; d++) out.colour[(w * n + u) * 3 + d] = out.colour[c * 3 + d]; } last = v; }
   }
   return out;
 }
@@ -331,7 +346,7 @@ const lay = (P, C, t, list, high) => {
   for (const [k, a] of list.entries()) {
     const { n, m, colour, high: h } = a.picture, d = Math.min(a.w / n, a.h / m), s = d * .47;
     for (let v = 0; v < m; v++) for (let u = 0; u < n; u++, c++) {
-      const i = v * n + u, x = a.x + (u + .5 - n / 2) * d, z = a.z + (v + .5 - m / 2) * d, r = h[i] < -5 ? 0 : s, y = Math.max(-.2, h[i] * .12) * high + .03 * Math.sin(u * .4 + v * .3 + t + k);
+      const i = v * n + u, x = a.x + (u + .5 - n / 2) * d, z = a.z + (v + .5 - m / 2) * d, r = h[i] < -5 ? 0 : s, y = Math.max(-.2, h[i] * .12) * high + .03 * Math.sin(u * .4 + v * .3 + k);
       corner(P, c, 0, x - r, y, z - r); corner(P, c, 1, x - r, y, z + r); corner(P, c, 2, x + r, y, z + r); corner(P, c, 3, x + r, y, z - r);
       for (let q = 0; q < 3; q++) C[c * 3 + q] = colour[i * 3 + q];
     }
@@ -342,6 +357,8 @@ const map = { write: (P, C, t) => lay(P, C, t, cards, 1) };
 /* Personal: the pictures of its projects, laid out on a table. The page fills the list. */
 export const five = [];
 const table = { write: (P, C, t) => lay(P, C, t, five, 2.2) };
+export const six = []; // the same for the materials of the lab
+const bench = { write: (P, C, t) => lay(P, C, t, six, 2.2) };
 
 /* Words in the scene: [text, x, y, z] in the units of the shape. They move with it. */
 const LABELS = {
@@ -354,6 +371,7 @@ const LABELS = {
   crack: p => [['Highest stress', mix(-1.7, 1.3, p) + .1, .3, -.55]],
   tube: p => { const b = Math.max(.02, p * PI), R = 5.4 / b, mid = R * (1 - Math.cos(b / 2)) / 2; return p < .15 ? [] : [['Stretched', 0, -.1, mid + .75], ['Compressed', 0, .1, mid - .95]]; },
   court: () => ['PG', 'SG', 'SF', 'PF', 'C'].map((n, i) => [n, RIM[0] + SPOTS[i][0] * M, .2, SPOTS[i][1] * M]),
+  six: () => six.map(q => [q.name, q.x, .1, q.z + .66, q.id]),
   five: () => five.map(q => [q.name, q.x, .1, q.z + .72, q.id]),
 };
 export const labels = (name, p) => (SHAPES[name].say ? SHAPES[name].say() : LABELS[name]?.(p)) ?? [];
@@ -372,6 +390,7 @@ export const SHAPES = {
   court: { ...court, start: .1, view: [-.55, .5, 4.7], speed: .26, loop: true },
   steps: { ...steps, upright: true, start: 1, view: [-.55, .55, 5.6] },
   plane: { ...plane, view: [-.7, .5, 4.6] },
+  six: { ...bench, upright: true, view: [-.2, .85, 5.5] },
   five: { ...table, upright: true, view: [-.2, .85, 5.5] },
   map: { ...map, view: [0, Math.PI / 2, 1] },
   tube: { ...tube, start: 0.55, view: [-.4, .75, 5.6], speed: .16 },

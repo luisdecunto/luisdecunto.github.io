@@ -1,7 +1,7 @@
 // The start page as a tree. Side by side: work, Luis, personal. Below work and personal: their projects, side by side.
 // Below a project: its own page. So down is deeper, up is back, and sideways is the next one.
 import { Sheet, Cut, Play, palette, tint, hand, ease, mix } from './sheet.js';
-import { SHAPES, cards, five, picture, push, step } from './shapes.js';
+import { SHAPES, cards, five, six, picture } from './shapes.js';
 import { TOYS, another } from './toys.js';
 
 const root = document.documentElement, $ = s => document.querySelector(s), world = $('#world'), calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -9,13 +9,13 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 /* ---------- places ---------- */
 const places = [...document.querySelectorAll('.place')].map(el => {
-  const d = el.dataset, input = el.querySelector('input'), o = { el, id: el.id, parent: d.up || '', name: d.name, project: d.project || '', shape: d.shape, href: d.href, stage: el.querySelector('.stage'), play: new Play(d.shape, calm.matches), input };
+  const d = el.dataset, input = el.querySelector('input'), o = { el, id: el.id, parent: d.up || '', name: d.name, project: d.project || '', shape: d.shape, href: d.href, stage: el.querySelector('.stage'), play: new Play(d.shape), input };
   if (d.p) o.play.p = o.lit = +d.p;
   if (input) { o.cut = new Cut(input); input.addEventListener('input', () => o.play.set(input.value / 1000)); }
   return o;
 });
 for (const d of document.querySelectorAll('.cv details')) d.addEventListener('toggle', () => { if (d.open) find('work').lit = +d.dataset.p; }); // the open line lights its step
-const map = { el: $('#map'), id: 'map', name: 'Everything', project: '', shape: 'map', stage: $('#map'), play: new Play('map', true) };
+const map = { el: $('#map'), id: 'map', name: 'Everything', project: '', shape: 'map', stage: $('#map'), play: new Play('map') };
 const find = id => id === 'map' ? map : places.find(p => p.id === id), row = p => places.filter(q => q.parent === p.parent), seen = {}; // seen: the project last looked at in each branch
 // sideways goes round and round; down at the very end leads back to the beginning
 const next = (p, dx, dy) => { if (p === map) return null; const r = row(p); return dx ? r.length > 1 ? r[(r.indexOf(p) + dx + r.length) % r.length] : null : dy < 0 ? find(p.parent) ?? null : seen[p.id] ?? places.find(q => q.parent === p.id) ?? (p.href ? null : find('home')); };
@@ -30,6 +30,7 @@ const quiet = () => !b && !held && !entering;
 function settle() { if (!b) return; if (t > .5 || goal === 1 && !held) { a = b; } b = null; t = v = goal = 0; arrived(); }
 function arrived() {
   if (a !== map && a.id !== 'home' && last.id === 'home') { const h = find('home'); h.shape = another(h.shape); layout(); } // the next time something else lies there
+  for (const p of places) if (p !== a && p.id.startsWith('lab-') && p === last) TOYS[p.shape].reset();
   if (a !== map) { last = a; if (a.parent) seen[a.parent] = a; }
   for (const p of [...places, map]) p.el.inert = p !== a;
   try { history.replaceState(null, '', '#' + a.id); } catch {}
@@ -39,7 +40,7 @@ function arrived() {
 function ways(p) { // the names of what lies up, down and to the sides
   for (const [k, dx, dy] of [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]]) {
     const e = $('#to-' + k), n = next(p, dx, dy), into = k === 'down' && p.href; e.hidden = !n && !into; if (e.hidden) continue;
-    e.href = into || '#' + n.id; e.classList.toggle('enter', !!into); e.querySelector('span').textContent = into ? 'Open' : k !== 'down' ? n.name : n.id === 'home' ? 'Back to start' : p.id === 'home' ? n.name : 'Projects';
+    e.href = into || '#' + n.id; e.classList.toggle('enter', !!into); e.querySelector('span').textContent = into ? 'Open' : k !== 'down' ? n.name : p.id === 'lab' ? 'Materials' : n.id === 'home' ? 'Back to start' : p.id === 'home' ? n.name : 'Projects';
     if (k === 'up' && row(p).length > 1) e.querySelector('span').append(Object.assign(document.createElement('small'), { textContent: `${row(p).indexOf(p) + 1} of ${row(p).length}` }));
   }
 }
@@ -64,29 +65,32 @@ function paint() {
   for (const n in scenes) { const o = (a.project === n ? 1 - ease(t) : 0) + (b?.project === n ? ease(t) : 0); scenes[n].style.opacity = o; scenes[n].style.visibility = o ? 'visible' : 'hidden'; }
   root.style.setProperty('--go', b || enter ? Math.min(1, Math.sin(t * Math.PI) * 1.6 + enter * 3).toFixed(3) : a === map ? 1 : 0);
 }
-const drawn = (p, wide) => { if (p.shape === 'five') return five[0]?.picture ?? p.card ?? (p.card = picture('plane', 0, p.pal.look, wide)); const ok = !SHAPES[p.shape].load || sheet?.ready[p.shape], key = [p.pal.v['--heat'], wide.toFixed(2), ok].join(); if (p.key !== key) { p.key = key; p.card = picture(ok ? p.shape : 'wave', p.shape === 'steps' ? 1 : SHAPES[p.shape].start ?? 0, p.pal.look, wide); } return p.card; };
+const drawn = (p, wide) => { const first = { five: 'bloss', six: 'lab-dome' }[p.shape]; if (first) p = find(first); /* the two tables show one of their own */ const ok = !SHAPES[p.shape].load || sheet?.ready[p.shape], key = [p.shape, p.pal.v['--heat'], wide.toFixed(2), ok].join(); if (p.key !== key) { p.key = key; p.card = picture(ok ? p.shape : 'wave', p.shape === 'steps' ? 1 : SHAPES[p.shape].start ?? 0, p.pal.look, wide); } return p.card; };
 function layout() { // the cards of the map, and their names
-  const W = root.clientWidth, H = innerHeight, top = 70, wide = W > 820, col = Math.min(W * .29, 250), gap = wide ? 90 : (W - 3 * col) / 4, rh = (H - top - 20) / 6, ch = rh - 32;
-  const own = places.filter(q => q.parent === 'personal'), sign = own.map(q => q.pal.v['--heat'] + !!sheet?.ready[q.shape]).join();
-  if (five.sign !== sign) { five.sign = sign; five.length = 0; own.forEach((q, i) => { const low = i > 2; five.push({ x: low ? (i - 3.5) * 1.75 : (i - 1) * 1.65, z: low ? .72 : -.72, w: 1.45, h: 1.15, name: q.name, id: q.id, picture: picture(!SHAPES[q.shape].load || sheet?.ready[q.shape] ? q.shape : 'wave', SHAPES[q.shape].start ?? 0, q.pal.look, 1.26, 1150) }); }); }
+  const W = root.clientWidth, H = innerHeight, top = 70, wide = W > 820, n = row(places[0]).length, col = Math.min(W * (wide ? .2 : .215), 230), gap = wide ? 60 : (W - n * col) / (n + 1), rh = (H - top - 20) / 7, ch = rh - 32;
+  for (const [list, parent, wide] of [[five, 'personal', 1.65], [six, 'lab', 1.65]]) { // the pictures on the two tables
+    const own = places.filter(q => q.parent === parent), sign = own.map(q => q.pal.v['--heat'] + !!sheet?.ready[q.shape]).join(); if (list.sign === sign) continue;
+    list.sign = sign; list.length = 0; own.forEach((q, i) => { const low = i > 2, n = low ? own.length - 3 : 3; list.push({ x: ((low ? i - 3 : i) - (n - 1) / 2) * wide, z: low ? .72 : -.72, w: 1.45, h: 1.15, name: q.name, id: q.id, picture: picture(!SHAPES[q.shape].load || sheet?.ready[q.shape] ? q.shape : 'steps', SHAPES[q.shape].start ?? 0, q.pal.look, 1.26, Math.floor(5760 / own.length)) }); });
+  }
   cards.length = 0;
-  const set = (p, c, r) => { const cx = W / 2 + (c - 1) * (col + gap), cy = top + rh * r + ch / 2; cards.push({ x: (cx - W / 2) / 100, z: (cy - H / 2) / 100, w: col / 100, h: ch / 100, picture: drawn(p, col / ch) }); Object.assign($(`#map [data-to="${p.id}"]`).style, { left: cx - col / 2 + 'px', top: cy - ch / 2 + 'px', width: col + 'px', height: ch + 24 + 'px' }); };
+  const set = (p, c, r) => { const cx = W / 2 + (c - (n - 1) / 2) * (col + gap), cy = top + rh * r + ch / 2; cards.push({ x: (cx - W / 2) / 100, z: (cy - H / 2) / 100, w: col / 100, h: ch / 100, picture: drawn(p, col / ch) }); Object.assign($(`#map [data-to="${p.id}"]`).style, { left: cx - col / 2 + 'px', top: cy - ch / 2 + 'px', width: col + 'px', height: ch + 24 + 'px' }); };
   row(places[0]).forEach((p, c) => { set(p, c, 0); places.filter(q => q.parent === p.id).forEach((q, r) => set(q, c, r + 1)); });
 }
 
 /* ---------- hands ---------- */
-const touch = new Map(); let start, axis, onSlider, poke, trail = [], pinch, waves = 0;
+const touch = new Map(); let start, axis, onSlider, poke, over, trail = [], pinch, waves = 0;
 const span = () => { const [p, q] = [...touch.values()]; return Math.hypot(p.x - q.x, p.y - q.y); };
 world.addEventListener('pointerdown', e => {
   if (entering || e.button) return; const slide = !!e.target.closest('input'); if (slide && touch.size) return; // a slider keeps its sideways moves, up and down belong to the page
   if (b && !held) settle();
-  const toy = !calm.matches && sheet && TOYS[a.shape]; if (toy && !touch.size && !e.target.closest('a')) poke = toy.down(sheet.ray(e.clientX, e.clientY)) && toy;
+  const toy = !calm.matches && sheet && TOYS[a.shape]; if (toy && !touch.size && !e.target.closest('a')) poke = toy.down(sheet.ray(e.clientX, e.clientY)) ? toy : null;
   touch.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (touch.size === 2) { if (b && !pinch) { b = null; t = 0; } pinch = { from: span(), mid: [...touch.values()].reduce((m, q) => [m[0] + q.x / 2, m[1] + q.y / 2], [0, 0]) }; axis = null; held = true; }
   else if (touch.size === 1) { start = [e.clientX, e.clientY]; axis = null; trail = [[e.timeStamp, 0]]; onSlider = slide; }
 });
 addEventListener('pointermove', e => {
   const toy = !calm.matches && sheet && TOYS[a.shape]; if (toy && e.timeStamp - waves > 20) { waves = e.timeStamp; toy.move(sheet.ray(e.clientX, e.clientY), touch.size > 0); }
+  if (e.pointerType === 'mouse' && !touch.size && !toy && !b && !calm.matches && a !== map && e.target.closest?.('.stage')) { if (!over) a.play.once(); over = true; } else if (e.pointerType === 'mouse') over = false; // passing over it is enough for a mouse
   const p = touch.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
   if (pinch) {
     if (touch.size < 2) return; const r = span() / pinch.from;
@@ -108,7 +112,7 @@ function up(e) {
   poke?.up(); poke = null;
   if (!touch.delete(e.pointerId)) return;
   if (pinch) { if (touch.size) return; pinch = null; held = false; touch.clear(); if (enter > .28) return walkIn(); enter = 0; if (b) { goal = t > .3 ? 1 : 0; stiff = 70; } paint(); return; }
-  if (!axis) return; axis = null; held = false; world.classList.remove('drag'); root.style.setProperty('--slack', '0px');
+  if (!axis) { if (e.type === 'pointerup' && !b && !TOYS[a.shape] && e.target.closest?.('.stage')) a.play.once(); return; } axis = null; held = false; world.classList.remove('drag'); root.style.setProperty('--slack', '0px');
   addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => removeEventListener('click', stop, true), 60);
   if (enter) { const q = (trail.at(-1)[1] - trail[0][1]) / Math.max(1, trail.at(-1)[0] - trail[0][0]); if (e.type === 'pointerup' && (enter > .2 || q < -.35)) return walkIn(); enter = 0; paint(); return; }
   if (!b) return; const [t0, d0] = trail[0], [t1, d1] = trail.at(-1), speed = (d1 - d0) / Math.max(1, t1 - t0) * -(dir[0] || dir[1]);
@@ -145,19 +149,21 @@ addEventListener('pageshow', e => { if (e.persisted) { entering = false; enter =
 addEventListener('hashchange', () => { const p = find(location.hash.slice(1)); if (p && p !== a && !b) go(p); });
 
 /* ---------- the loop ---------- */
-let before = 0, time = 0, came = 1, from;
+let before = 0, came = 1, from, awake = 0; const wake = () => { awake = performance.now() + 1200; };
+for (const n of ['pointermove', 'pointerdown', 'pointerup', 'keydown', 'wheel', 'resize', 'focusin']) addEventListener(n, wake, { passive: true });
 const boxOf = p => p === map ? [root.clientWidth / 2, innerHeight / 2, root.clientWidth, innerHeight] : [p.el.offsetLeft + p.stage.offsetLeft + p.stage.offsetWidth / 2, p.stage.offsetTop + p.stage.offsetHeight / 2 + p.el.offsetTop, p.stage.offsetWidth, p.stage.offsetHeight];
 const where = () => { const m = boxOf(a); if (!b) return m; const n = boxOf(b), e = ease(t), r = m.map((x, i) => mix(x, n[i], e)); const s = Math.sin(t * Math.PI); r[0] -= dir[0] * s * root.clientWidth * .1; r[1] -= dir[1] * s * innerHeight * .1; return r; };
 function frame(ms) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, (ms - before) / 1000 || 0); before = ms; const still = calm.matches; if (!still) time += dt;
+  requestAnimationFrame(frame); const dt = Math.min(.05, (ms - before) / 1000 || 0); before = ms; const still = calm.matches;
+  if (!(b || held || entering || enter || came < 1 || poke || ms < awake || [a, b].some(p => p && (p.play.busy || TOYS[p.shape]?.busy || p.lit !== undefined && Math.abs(p.lit - p.play.p) > .002)))) return; // nothing moves, nothing is drawn
   if (b && !held) { v += (stiff * (goal - t) - 2 * Math.sqrt(stiff) * v) * dt; t = clamp(t + v * dt); if (Math.abs(goal - t) < .004) { t = goal; if (goal) settle(); else { b = null; t = v = 0; arrived(); } } paint(); }
-  if (entering) { enter = Math.min(1, enter + dt / .6); paint(); if (enter === 1 && entering !== 'gone') { entering = 'gone'; const w = where(); hand.give({ slug: a.project, box: [w[0], w[1], w[2] * 1.45, w[3] * 1.45], p: a.play.p, phase: a.play.phase, auto: a.play.auto }); location.href = a.href; } }
-  for (const p of [a, b]) if (p) { if (!still && !p.input?.matches(':active')) p.play.run(dt); if (p.lit !== undefined) p.play.p = still ? p.lit : mix(p.play.p, p.lit, .12); if (p.input) { if (p.play.auto) p.input.value = p.play.p * 1000; p.cut.show(p.play.p); } }
+  if (entering) { enter = Math.min(1, enter + dt / .6); paint(); if (enter === 1 && entering !== 'gone') { entering = 'gone'; const w = where(); hand.give({ slug: a.project, box: [w[0], w[1], w[2] * 1.45, w[3] * 1.45], p: a.play.p }); location.href = a.href; } }
+  for (const p of [a, b]) if (p) { p.play.run(dt); if (p.lit !== undefined) p.play.p = still ? p.lit : mix(p.play.p, p.lit, .12); if (p.input) { if (!p.input.matches(':active')) p.input.value = p.play.p * 1000; p.cut.show(p.play.p); } }
   if (!sheet) return;
   if (!still) for (const p of [a, b]) if (p && TOYS[p.shape]) TOYS[p.shape].step(dt);
   let box = where(); if (came < 1) { came = Math.min(1, came + dt / .9); box = box.map((x, i) => mix(from[i], x, ease(came))); }
-  const as = p => ({ shape: p.shape, p: p.play.p, pal: p.pal });
-  sheet.draw(as(a), b && as(b), t, box, time, dt, { zoom: 1 + ease(enter) * .45, still });
+  const as = p => ({ shape: p.shape, p: p.play.p, pal: p.pal, quiet: p.id === 'home' });
+  sheet.draw(as(a), b && as(b), t, box, 0, dt, { zoom: 1 + ease(enter) * .45 });
 }
 
 async function begin() {
@@ -165,9 +171,9 @@ async function begin() {
   if (!calm.matches) find('home').shape = another();
   try { sheet = new Sheet($('#gl')); } catch { root.classList.add('no-gl'); }
   colour(); arrived();
-  const x = hand.take(); if (x && sheet && a.project === x.slug) { Object.assign(a.play, { p: x.p, phase: x.phase, auto: x.auto }); from = x.box; came = 0; }
-  if (sheet) { await sheet.load(a.shape); Promise.all(places.map(p => sheet.load(p.shape))).then(layout); if (calm.matches) { push(.6, .2, .3); for (let i = 0; i < 45; i++) step(); } else push(.6, .2, .1); }
-  root.classList.add('up'); document.addEventListener('theme', colour); new ResizeObserver(() => { sheet?.size(); layout(); paint(); }).observe(root); addEventListener('resize', () => { sheet?.size(); layout(); paint(); });
-  requestAnimationFrame(frame);
+  const x = hand.take(); if (x && sheet && a.project === x.slug) { a.play.p = x.p; from = x.box; came = 0; }
+  if (sheet) { await sheet.load(a.shape); Promise.all(places.map(p => sheet.load(p.shape))).then(() => { layout(); wake(); }); }
+  root.classList.add('up'); document.addEventListener('theme', () => { colour(); wake(); }); new ResizeObserver(() => { sheet?.size(); layout(); paint(); wake(); }).observe(root); addEventListener('resize', () => { sheet?.size(); layout(); paint(); });
+  wake(); requestAnimationFrame(frame);
 }
 begin();

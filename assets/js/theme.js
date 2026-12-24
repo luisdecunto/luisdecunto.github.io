@@ -6,14 +6,14 @@ const show = () => {
   button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
   document.dispatchEvent(new Event('theme'));
 };
+new MutationObserver(show).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 button.hidden = false;
 button.addEventListener('click', () => {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
   try { localStorage.setItem('theme', root.dataset.theme); } catch {}
-  show();
 });
 system.addEventListener('change', () => {
   let saved; try { saved = localStorage.getItem('theme'); } catch {}
-  if (!saved) { root.dataset.theme = system.matches ? 'dark' : 'light'; show(); }
+  if (!saved) root.dataset.theme = system.matches ? 'dark' : 'light';
 });
 show();

@@ -10,18 +10,18 @@ order: 3
 period: 2020 – 2021
 where: Aarhus University
 tools: ABAQUS, MATLAB, Python, differential geometry
-image: /assets/img/thin_shells/dcone_gc.png
+image: /assets/img/thin_shells/dcone_gc.webp
 redirect_from: /projects/4_thin_shells_thesis/
 ---
 When a thin shell is compressed, bending and stretching concentrate in small regions. The thesis links the geometry of the deformed shell with this localization of energy, in two cases: a developable cone (D-cone) and a constrained cylinder under compression.
 
 <div class="pair">
 <figure>
-  <img src="/assets/img/thin_shells/dcone_gc.png" alt="Gaussian curvature of the D-cone">
+  <img src="/assets/img/thin_shells/dcone_gc.webp" alt="Gaussian curvature of the D-cone">
   <figcaption>Gaussian curvature of the D-cone.</figcaption>
 </figure>
 <figure>
-  <img src="/assets/img/thin_shells/shapes.png" alt="Deformed shapes of the D-cone and the cylinder" loading="lazy">
+  <img src="/assets/img/thin_shells/shapes.webp" alt="Deformed shapes of the D-cone and the cylinder" loading="lazy">
   <figcaption>The two cases.</figcaption>
 </figure>
 <figure>

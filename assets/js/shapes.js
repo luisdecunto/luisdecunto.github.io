@@ -54,7 +54,7 @@ const wave = { write: (P, C) => surface(P, C, HEAT, (u, v, o, k) => { o[0] = (u 
 let frames;
 const flow = {
   async load(base) {
-    const img = new Image(); img.src = base + 'vortices.png'; await img.decode();
+    const img = await createImageBitmap(await (await fetch(base + 'vortices.png')).blob());
     const g = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }).getContext('2d', { willReadFrequently: true });
     g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, img.width, img.height).data;
     frames = Array.from({ length: 24 }, (_, n) => Float32Array.from({ length: NW * (NY + 1) }, (_, k) => d[(((n / 6 | 0) * 61 + (k / NW | 0)) * img.width + n % 6 * 97 + k % NW) * 4] / 255 - .53));

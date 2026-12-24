@@ -1,0 +1,111 @@
+/* Each project page takes the colours, letters and details of its project. site.css says what the variables are for. */
+@font-face { font-family: "Familjen Grotesk"; font-weight: 600; font-display: swap; src: url(../fonts/familjen-grotesk-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url(../fonts/inter-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 700; font-display: swap; src: url(../fonts/inter-latin-700-normal.woff2) format("woff2"); }
+
+/* BLOSS: white, petrol and orange, as on its website */
+:root[data-project="bloss"] {
+  --desk: #ffffff; --desk-2: #eef5f6; --bg: #ffffff; --ink: #0c2730; --muted: #4a5f66; --line: #c9d8dc; --main: #0b6e7f; --on-main: #ffffff; --tint: #c93f12; --wire: #7fa3ab; --pole: #0c2730;
+  --heat: #dfe9eb #9cc6cd #0b6e7f #ff7a3d #c93f12; --sign: #0b6e7f #6fb0bc #e9f0f1 #ff9a66 #c93f12; --pale: 0;
+}
+:root[data-project="bloss"][data-theme="dark"] {
+  --desk: #0c2730; --desk-2: #143a46; --bg: #0c2730; --ink: #f2f8f8; --muted: #b5d0d5; --line: #2f5964; --main: #ff8a52; --on-main: #0c2730; --tint: #ff8a52; --wire: #8fd0d8; --pole: #f2f8f8;
+  --sign: #1d8ea2 #3f7d8a #35545c #d9794a #ffa071;
+}
+:root[data-project="bloss"] .prose h2 { border-top: 4px solid var(--tint); padding-top: .6em; }
+
+/* Grapheum: the Fjord theme of the app */
+:root[data-project="grapheum"] {
+  --desk: #f7fafd; --desk-2: #e6eef8; --bg: #ffffff; --ink: #132a3e; --muted: #5b6f82; --line: #dbe5ee; --main: #1d5bb8; --on-main: #ffffff; --tint: #1d5bb8; --wire: #8fa6bd; --pole: #132a3e;
+  --heat: #a8c9f3 #6fa6ec #3987e5 #1c5cab #0d366b; --kind: #216fd0 #cc5026 #00867e #ae7900 #ba4485 #9aa8b5;
+  --title: "Familjen Grotesk", Figtree, sans-serif; --title-weight: 600; --round: 12px;
+}
+:root[data-project="grapheum"][data-theme="dark"] {
+  --desk: #0f1c2b; --desk-2: #15283d; --bg: #132236; --ink: #e6eef7; --muted: #9fb2c6; --line: #2b3d52; --main: #6cb4ff; --on-main: #0f1c2b; --tint: #6cb4ff; --wire: #5f7891; --pole: #e6eef7;
+  --kind: #67b2ff #ff916a #40d2c2 #f3c24c #fb8abe #6f8295;
+}
+
+/* Planform: paper, dark green and wooden doors */
+:root[data-project="planform"] {
+  --desk: #f7f5ee; --desk-2: #e3ede1; --bg: #f7f5ee; --ink: #171814; --muted: #5f625a; --line: #d5d1c6; --main: #1f6355; --on-main: #ffffff; --tint: #1f6355; --wire: #a9a58f; --shade: #d8d0be; --pole: #171814;
+  --heat: #f4f1e8 #dfe6d8 #9b6236 #7a3f17 #4f2a10; --kind: #1f6355 #7a3f17 #a9c9ba #d8a24a #9fc7c6 #d5d1c6; --pale: 0;
+  --title: "Avenir Next", "Helvetica Neue", Figtree, Arial, sans-serif; --title-weight: 600; --round: 10px;
+}
+:root[data-project="planform"][data-theme="dark"] {
+  --desk: #14201c; --desk-2: #1d3029; --bg: #14201c; --ink: #f3f1e9; --muted: #b3b9ad; --line: #33443c; --main: #8fcbb7; --on-main: #14201c; --tint: #8fcbb7; --wire: #6c8378; --pole: #f3f1e9;
+  --heat: #33483f #48645a #7a9a8c #d9d6c8 #b9743f; --kind: #8fcbb7 #b9743f #a9c9ba #d8a24a #4d8a8c #5a6b62; --pale: .75;
+}
+
+/* IndfødsRigtig: the grey map, the navy title and the red route */
+:root[data-project="indfoedsrigtig"] {
+  --desk: #f5f5f3; --desk-2: #e6eaf1; --bg: #f5f5f3; --ink: #1e2b45; --muted: #565a67; --line: #dcdfe5; --main: #1d4ed8; --on-main: #ffffff; --tint: #b3212e; --wire: #c0392b; --pole: #1e2b45;
+  --heat: #d1d5db #b3bfd2 #8595b5 #4a69a0 #c0392b; --pale: 0;
+  --title: Inter, "Segoe UI", sans-serif; --title-weight: 700; --text: Inter, "Segoe UI", sans-serif; --round: 12px;
+}
+:root[data-project="indfoedsrigtig"][data-theme="dark"] {
+  --desk: #111113; --desk-2: #1b202b; --bg: #111113; --ink: #e8e9ed; --muted: #9ea3b0; --line: #2e2e32; --main: #7ea6ff; --on-main: #111113; --tint: #e05c4e; --wire: #e05c4e; --pole: #e8e9ed;
+  --heat: #454c5a #5a6a88 #7d93bd #a9bfe8 #e05c4e;
+}
+:root[data-project="indfoedsrigtig"] h1::after { content: ""; display: block; width: 7rem; margin-top: 1rem; border-top: 4px dashed var(--wire); }
+
+/* Draft Five: a printed programme on a wooden desk; in the dark, the lights are out */
+:root[data-project="draft-five"] {
+  --desk: #7a4f25; --desk-2: #4d2f16; --on-desk: #fff8e8; --bg: #fff8e8; --ink: #2d251b; --muted: #6b5d49; --line: #dccaa6; --main: #a84a20; --on-main: #fff8e8; --tint: #8f4a21; --wire: #8f4a21; --shade: #d9bf98; --pole: #2d251b;
+  --heat: #fff3d6 #e3b77c #cf7a3d #a84a20 #2d1b0c; --kind: #0c3444 #8f4a21 #6b5d49 #c98a1a #7a2e1a #cbb894; --pale: 0;
+  --title: Georgia, "Times New Roman", serif; --title-weight: 700; --text: Georgia, "Times New Roman", serif; --round: 3px;
+}
+:root[data-project="draft-five"][data-theme="dark"] {
+  --desk: #1d120a; --desk-2: #0f0905; --on-desk: #fff8e8; --bg: #241910; --ink: #fff8e8; --muted: #cbb894; --line: #4e3c27; --main: #e59a61; --on-main: #2d1b0c; --tint: #e59a61; --wire: #e59a61; --pole: #ead9bd;
+  --heat: #4a3520 #7a5028 #a8642f #ead9bd #fff8e8; --kind: #8fc4d8 #f0b47c #cbb894 #ffd27a #e0785a #6b5d49; --pale: .85;
+}
+:root[data-project="draft-five"] .project { background: var(--bg); margin-top: 1.5rem; padding: 2rem clamp(1.25rem, 5vw, 4rem) 3rem; border: 1px solid var(--line); outline: 5px double var(--line); outline-offset: -14px; box-shadow: 0 14px 40px #1d0f0459; }
+:root[data-project="draft-five"] .facts, :root[data-project="draft-five"] .note, :root[data-project="draft-five"] .control label { font-family: "Courier New", ui-monospace, monospace; }
+:root[data-project="draft-five"] .site-footer { border-color: #fff8e833; }
+:root[data-project="draft-five"] .site-footer .go.line { color: var(--on-desk); border-color: #fff8e880; }
+
+/* Thermoforming: the light blue tool with its curvature map */
+:root[data-project="thermoforming"] {
+  --desk: #eef7fa; --desk-2: #cfe6ef; --bg: #eef7fa; --ink: #14263d; --muted: #465a70; --line: #bcd6e0; --main: #1f3f6b; --on-main: #ffffff; --tint: #1f3f6b; --wire: #5f7f9d; --pole: #14263d;
+  --heat: #3346c4 #27a9dc #58c98a #f2cf3f #cf3a22;
+}
+:root[data-project="thermoforming"][data-theme="dark"] {
+  --desk: #0f1d2e; --desk-2: #17344d; --bg: #0f1d2e; --ink: #eaf4fa; --muted: #a8bfd0; --line: #2b4761; --main: #9fd6ea; --on-main: #0f1d2e; --tint: #9fd6ea; --wire: #86a9c4; --pole: #eaf4fa;
+}
+:root[data-project="thermoforming"] { --round: 6px; }
+
+/* Kirigami: the light and the water of the film */
+:root[data-project="kirigami"] {
+  --desk: #f1f7f9; --desk-2: #c9dfe7; --bg: #f1f7f9; --ink: #0a1b23; --muted: #45606b; --line: #c3d8df; --main: #17627a; --on-main: #ffffff; --tint: #17627a; --wire: #5f8a99; --pole: #0a1b23;
+  --heat: #a9cbd6 #86b8c7 #5094a9 #17627a #062a36;
+}
+:root[data-project="kirigami"][data-theme="dark"] {
+  --desk: #030607; --desk-2: #0c2a36; --bg: #030607; --ink: #eefaff; --muted: #9dbac5; --line: #1d3a45; --main: #b4e4f2; --on-main: #03141b; --tint: #b4e4f2; --wire: #7db4c4; --pole: #eefaff;
+  --heat: #33606f #4f8798 #86bccb #c8ebf4 #ffffff;
+}
+
+/* Thin shells: the curvature maps of the thesis */
+:root[data-project="thin-shells"] {
+  --desk: #ffffff; --desk-2: #edf5e4; --bg: #ffffff; --ink: #1a1f2e; --muted: #505868; --line: #d9e0d0; --main: #23408e; --on-main: #ffffff; --tint: #b3261e; --wire: #7f8b78; --pole: #1a1f2e;
+  --heat: #9ed36a #4fc7b0 #2f6fd6 #f0a030 #c8201c;
+}
+:root[data-project="thin-shells"][data-theme="dark"] {
+  --desk: #12161f; --desk-2: #1b2a2a; --bg: #12161f; --ink: #f0f4ee; --muted: #a9b3ae; --line: #2f3a40; --main: #a8d96c; --on-main: #12161f; --tint: #f0a030; --wire: #8d9a86; --pole: #f0f4ee;
+}
+
+/* XFEM: the stress field around the crack */
+:root[data-project="xfem"] {
+  --desk: #f8faf4; --desk-2: #e2eed5; --bg: #f8faf4; --ink: #182013; --muted: #515c49; --line: #d3dec7; --main: #2f7a1f; --on-main: #ffffff; --tint: #2f7a1f; --wire: #869678; --pole: #182013;
+  --heat: #6fae3c #b0bf38 #ecc52c #ee8420 #b8241c;
+}
+:root[data-project="xfem"][data-theme="dark"] {
+  --desk: #10160d; --desk-2: #1c2a14; --bg: #10160d; --ink: #f2f7ec; --muted: #adbaa0; --line: #303d27; --main: #a8dc6e; --on-main: #10160d; --tint: #ecc52c; --wire: #8b9c7c; --pole: #f2f7ec;
+}
+
+/* Nuclear fuel tubes: steel grey, and the colours of the tube simulation */
+:root[data-project="nuclear"] {
+  --desk: #f2f3f5; --desk-2: #dbe0e6; --bg: #f2f3f5; --ink: #15181f; --muted: #505762; --line: #cdd3da; --main: #1f36c7; --on-main: #ffffff; --tint: #1f36c7; --wire: #858e9a; --pole: #15181f;
+  --sign: #1b22d0 #1c7fe8 #20c4c6 #58d860 #e6dc3a; --round: 4px;
+}
+:root[data-project="nuclear"][data-theme="dark"] {
+  --desk: #050507; --desk-2: #101838; --bg: #050507; --ink: #f0f3ff; --muted: #a7afc6; --line: #272d45; --main: #6fd6dc; --on-main: #050507; --tint: #6fd6dc; --wire: #7f89a6; --pole: #f0f3ff;
+}

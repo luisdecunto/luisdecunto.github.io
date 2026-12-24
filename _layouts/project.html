@@ -1,10 +1,21 @@
 ---
 layout: default
 ---
+{% if page.group == 'personal' %}{% assign part = 'personal' %}{% assign part_name = 'Personal projects' %}{% else %}{% assign part = 'work' %}{% assign part_name = 'Professional work' %}{% endif %}
+<canvas id="gl" aria-hidden="true"></canvas>
 <article class="wrapper project">
-  <p class="back">{% if page.group == 'personal' %}<a href="{{ '/#personal' | relative_url }}">Personal projects</a>{% else %}<a href="{{ '/#work' | relative_url }}">Professional work</a>{% endif %}</p>
+  <p class="back"><a class="home" href="{{ '/#' | append: part | relative_url }}">{{ part_name }}</a></p>
   <h1>{{ page.title }}</h1>
   <p class="lead">{{ page.summary }}</p>
+  <div class="show single">
+    <div class="tabs" hidden></div>
+    <div class="view">
+      <div class="stage" aria-hidden="true"></div>
+      {% include control.html id="slider" %}
+      <p class="note muted"></p>
+    </div>
+    <div class="panel" hidden data-slug="{{ page.slug }}" data-short="{{ page.title | escape }}" data-period="" data-shape="{{ page.shape }}" data-control="{{ page.control | escape }}" data-note="{{ page.note | escape }}"></div>
+  </div>
   <dl class="facts">
     <div><dt>When</dt><dd>{{ page.period }}</dd></div>
     {% if page.where %}<div><dt>Where</dt><dd>{{ page.where }}</dd></div>{% endif %}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light"{% if page.shape %} data-project="{{ page.slug }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,16 +17,17 @@
   </script>
   <link rel="preload" href="{{ '/assets/fonts/outfit-latin-300-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/projects.css' | relative_url }}">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrapper">
-      <a class="site-title" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+      <a class="site-title home" href="{{ '/' | relative_url }}">{{ site.title }}</a>
       <nav aria-label="Main">
-        <a href="{{ '/#work' | relative_url }}">Work</a>
-        <a class="wide" href="{{ '/#experience' | relative_url }}">Experience</a>
-        <a href="{{ '/#personal' | relative_url }}">Personal<span class="wide"> projects</span></a>
+        <a class="home" href="{{ '/#work' | relative_url }}">Work</a>
+        <a class="wide home" href="{{ '/#experience' | relative_url }}">Experience</a>
+        <a class="home" href="{{ '/#personal' | relative_url }}">Personal<span class="wide"> projects</span></a>
         <a class="wide" href="#contact">Contact</a>
       </nav>
       <button id="theme" type="button" hidden>
@@ -50,6 +51,6 @@
     </div>
   </footer>
   <script type="module" src="{{ '/assets/js/theme.js' | relative_url }}"></script>
-  {% if page.sheet %}<script type="module" src="{{ '/assets/js/sheet.js' | relative_url }}"></script>{% endif %}
+  {% if page.sheet or page.shape %}<script type="module" src="{{ '/assets/js/sheet.js' | relative_url }}"></script>{% endif %}
 </body>
 </html>

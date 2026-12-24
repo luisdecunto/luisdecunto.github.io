@@ -17,3 +17,4 @@ system.addEventListener('change', () => {
   if (!saved) root.dataset.theme = system.matches ? 'dark' : 'light';
 });
 show();
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) for (const v of document.querySelectorAll('video[autoplay]')) { v.removeAttribute('autoplay'); v.pause(); }

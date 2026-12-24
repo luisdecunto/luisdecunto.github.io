@@ -6,17 +6,16 @@ const node = new Float32Array(NW * (NY + 1) * 3), val = new Float32Array(NW * (N
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 
-// Shades of blue: HEAT goes from little to much, SIGN from negative to positive, KIND holds groups.
+// HEAT goes from little to much, SIGN from negative to positive, KIND holds groups.
 const rgb = h => [1, 3, 5].map(i => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
 const ramp = stops => { const s = stops.map(rgb), out = new Float32Array(768);
   for (let i = 0; i < 256; i++) { const x = i / 255 * (s.length - 1), k = Math.min(s.length - 2, x | 0); for (let c = 0; c < 3; c++) out[i * 3 + c] = mix(s[k][c], s[k + 1][c], x - k); }
   return out; };
-let HEAT, SIGN, KIND, PALE; // PALE: the place of a light blue in HEAT, for lines and walls
-export function colours(dark) { // more is darker on the light page, and brighter on the dark one
-  const blues = dark ? ['#3a5d86', '#3f78b3', '#559ae0', '#8fc4f7', '#eaf5ff'] : ['#d3e1f0', '#a3c4e6', '#5c97d6', '#1f5fa8', '#0a2c57'];
-  HEAT = ramp(blues); PALE = dark ? .8 : 0;
-  SIGN = ramp(dark ? ['#1d3f68', '#2f6cad', '#5c9fe0', '#a9d2f8', '#f2f9ff'] : ['#0a2c57', '#1f5fa8', '#5c97d6', '#a3c4e6', '#e6eff9']);
-  KIND = (dark ? ['#eaf5ff', '#8fc4f7', '#4a90d9', '#5ed0e0', '#2f6cad', '#6d87a5'] : ['#0a2c57', '#1f5fa8', '#5c97d6', '#1f93a8', '#8db6e2', '#aebdce']).map(rgb);
+// They come from the style sheet (--heat, --sign, --kind, --pale), so that each project has its own.
+let HEAT, SIGN, KIND, PALE;
+export function colours(css) {
+  const list = name => css(name).split(/[\s,]+/).filter(Boolean);
+  HEAT = ramp(list('--heat')); SIGN = ramp(list('--sign')); KIND = list('--kind').map(rgb); PALE = +css('--pale'); // PALE: the place of a light tone in HEAT, for lines and walls
 }
 const paint = (C, i, map, x) => { const k = (clamp(x) * 255 | 0) * 3; C[i * 3] = map[k]; C[i * 3 + 1] = map[k + 1]; C[i * 3 + 2] = map[k + 2]; };
 const paintKind = (C, i, k) => { C[i * 3] = KIND[k][0]; C[i * 3 + 1] = KIND[k][1]; C[i * 3 + 2] = KIND[k][2]; };
@@ -148,23 +147,26 @@ export function mould() {
 }
 const bend = { write(P, C, t, p) { const rows = formed(1 - .4 * p); surface(P, C, HEAT, (u, v, o) => { const i = Math.round(u * NX), j = Math.round(v * NY), q = place(rows, i, j); o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; o[3] = rows[j].k[i] / 11; }); } };
 
-/* Cuts along the diagonals of 8 x 5 squares: four flaps in each one fold up. */
+/* Two strips with rows of parallel slits, by turns in the middle and from both edges, pulled along their length.
+   Each band between two rows tilts by the angle q and bends across the strip. The bands stay joined where the sheet is
+   not cut: with a deflection of d tan(q) / 2 to each side, neighbours meet at height 0, and the strip grows by 1 / cos(q).
+   Antisymmetric mode: all bands tilt the same way, the two lips of a slit part up and down.
+   Symmetric mode: the tilt alternates, both lips of a slit go to the same side. (Yang, Dias and Holmes, 2018) */
 const kirigami = {
   write(P, C, t, p) {
-    const s = L / 8, half = s / 2, rim = .035; let c = 0;
-    for (let r = 0; r < 5; r++) for (let q = 0; q < 8; q++) {
-      const cx = (q - 3.5) * s, cz = (r - 2) * s, fold = 1.35 * smooth(p * 1.9 - Math.hypot(q - 3.5, (r - 2) * 1.3) * .2);
-      for (let e = 0; e < 4; e++) {
-        const nx = [0, 1, 0, -1][e], nz = [1, 0, -1, 0][e], put = (m, along, inward, y) => corner(P, c, m, cx - nx * (half - inward) - nz * along, y, cz - nz * (half - inward) + nx * along);
-        for (let i = 0; i < 11; i++, c++) { const a = i / 5.5 - 1, b = (i + 1) / 5.5 - 1; put(0, a * half, 0, 0); put(1, a * (half - rim), rim, 0); put(2, b * (half - rim), rim, 0); put(3, b * half, 0, 0); paint(C, c, HEAT, 0); }
-        const reach = half - rim;
-        for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++, c++) {
-          [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]].forEach(([a, b], m) => { const d = b / 5; put(m, (a / 2.5 - 1) * reach * (1 - d) * .97, rim + d * reach * Math.cos(fold), d * reach * Math.sin(fold)); });
-          paint(C, c, HEAT, fold / 1.35 * .62 * (.4 + .6 * (4 - j) / 4));
-        }
+    const bands = 10, nx = 6, nz = 48, d = .37, wide = 1.36, link = .17, q = .84 * smooth(p), D = d * Math.tan(q) / 2, step = d / Math.cos(q); let c = 0;
+    const share = z => clamp((Math.abs(z) - link) / (wide / 2 - 2 * link)), w = z => { const x = share(z); return 2 * x * x * (3 - 2 * x) - 1; }; // -1 in the middle, 1 at the edges
+    for (const strip of [-1, 1]) for (let b = 0; b < bands; b++) {
+      const side = b % 2 ? -1 : 1, tilt = strip < 0 || b % 2 ? 1 : -1, X = (b - (bands - 1) / 2) * step;
+      const put = (m, i, j) => {
+        const u = (i / nx - .5) * d, z = (j / nz - .5) * wide, e = side * w(z) * D;
+        corner(P, c, m, X + u * Math.cos(q) + e * Math.sin(q), tilt * (u * Math.sin(q) - e * Math.cos(q)), strip * .86 + z);
+      };
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++, c++) {
+        put(0, i, j); put(1, i, j + 1); put(2, i + 1, j + 1); put(3, i + 1, j);
+        const x = share(((j + .5) / nz - .5) * wide); paint(C, c, HEAT, q / .84 * (.12 + .8 * Math.abs(1 - 2 * x) * (x > 0 && x < 1 ? 1 : .55)));
       }
     }
-    for (; c < N; c++) collapse(P, C, c);
   },
 };
 
@@ -273,7 +275,7 @@ export const SHAPES = {
   graph: { ...graph, start: 0.72, view: [-.4, .5, 4.9], speed: .1 },
   home: { ...home, start: 0.6, view: [-.5, .78, 5.2], speed: .16 },
   bend: { ...bend, start: 0.35, view: [-.5, .42, 5.2], speed: .16 },
-  kirigami: { ...kirigami, start: 0.6, view: [-.4, .72, 5.6], speed: .14 },
+  kirigami: { ...kirigami, start: .62, view: [-.5, .62, 6], speed: .14 },
   cone: { ...cone, start: 0.45, view: [1.2, .62, 4.6], speed: .16 },
   crack: { ...crack, start: 0.35, view: [-.25, .86, 5.2], speed: .14 },
   denmark: { ...denmark, start: .3, view: [-.2, .8, 4.6], speed: .1 },

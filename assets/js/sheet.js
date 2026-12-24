@@ -1,12 +1,12 @@
-import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, BufferGeometry, BufferAttribute, MeshStandardMaterial, LineSegments, LineBasicMaterial, CylinderGeometry, HemisphereLight, DirectionalLight, Raycaster, Vector2, Vector3, Plane, DoubleSide } from './vendor/three.module.min.js';
+import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, BufferGeometry, BufferAttribute, MeshStandardMaterial, Color, LineSegments, LineBasicMaterial, CylinderGeometry, HemisphereLight, DirectionalLight, Raycaster, Vector2, Vector3, Plane, DoubleSide } from './vendor/three.module.min.js';
 import { N, SHAPES, PILLAR, colours, push, step, mould } from './shapes.js';
 import * as shapes from './shapes.js';
 
 const $ = s => document.querySelector(s), DATA = new URL('../data/', import.meta.url).href;
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), canvas = $('#gl'), heroBox = $('#hero-box');
-const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)'), canvas = $('#gl'), heroBox = $('#hero-box');
+const css = name => getComputedStyle(root).getPropertyValue(name).trim();
 
-/* ---------- the two lists of projects, professional and personal ---------- */
+/* ---------- the lists of projects: two on the start page, one entry on the page of a project ---------- */
 let shape = 'wave', dirty = true, here = null; // here: the list whose stage holds the sheet, null on the start page
 const phaseOf = (name, x) => SHAPES[name].loop ? x : Math.acos(1 - 2 * x) / Math.PI / 2;
 
@@ -46,7 +46,7 @@ class Show {
 }
 
 /* ---------- the scene ---------- */
-let renderer; try { renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true }); } catch { document.documentElement.classList.add('no-gl'); }
+let k = 1, renderer; try { renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true }); } catch { document.documentElement.classList.add('no-gl'); }
 const scene = new Scene(), camera = new PerspectiveCamera(30, 1, .1, 100), group = new Group(); camera.position.z = 12; scene.add(group);
 const P = new Float32Array(N * 12), C = new Float32Array(N * 3), from = new Float32Array(N * 12), fromC = new Float32Array(N * 3), now = new Float32Array(N * 12), nowC = new Float32Array(N * 3), colour = new Float32Array(N * 12);
 const geometry = new BufferGeometry(), index = new Uint32Array(N * 6);
@@ -58,21 +58,23 @@ const wires = (array, name) => { const g = new BufferGeometry(); g.setAttribute(
 const extra = { bend: wires(mould(), 'bend') };
 const pillar = new Mesh(new CylinderGeometry(PILLAR[2], PILLAR[2], 1.1, 40), new MeshStandardMaterial({ metalness: .4, roughness: .5 })); pillar.position.set(PILLAR[0], 0, PILLAR[1]); pillar.scale.y = .001; group.add(pillar);
 
+const wire = new Color(), ink = new Color(); let soft = false, painted = false;
 function recolour() {
-  const dark = document.documentElement.dataset.theme === 'dark'; colours(dark);
-  hemi.intensity = dark ? 2 : 2.1; sun.intensity = 2;
-  for (const l of Object.values(extra)) l.material.color.set(css('--wire'));
-  pillar.material.color.set(css('--ink')); dirty = true;
+  const dark = root.dataset.theme === 'dark'; colours(css);
+  hemi.intensity = dark ? 2 : 2.1; sun.intensity = 2; hemi.groundColor.set(css('--shade'));
+  wire.set(css('--wire')); ink.set(css('--pole'));
+  if (painted && k === 1 && !calm.matches) { from.set(now); fromC.set(nowC); k = 0; soft = true; } // the same shape, from the old colours to the new ones
+  dirty = true;
 }
 document.addEventListener('theme', recolour);
 
-const loads = {}; let k = 1, view = [...SHAPES.wave.view], wanted = '';
-const load = name => loads[name] ??= Promise.resolve(SHAPES[name].load?.(DATA)).then(() => { const l = { graph: shapes.lines, denmark: shapes.route }[name]; if (l) { extra[name] = wires(l, name); recolour(); } });
+const loads = {}; let view = [...SHAPES.wave.view], wanted = '';
+const load = name => loads[name] ??= Promise.resolve(SHAPES[name].load?.(DATA)).then(() => { const l = { graph: shapes.lines, denmark: shapes.route }[name]; if (l) { extra[name] = wires(l, name); extra[name].material.color.set(css('--wire')); } });
 async function morph(name) {
   wanted = name; if (name === shape) return;
   try { await load(name); } catch { return; } // without its data the sheet keeps the last shape
   if (wanted !== name) return;
-  from.set(now); fromC.set(nowC); shape = name; k = calm.matches ? 1 : 0; if (here?.auto) here.restart(); dirty = true;
+  from.set(now); fromC.set(nowC); shape = name; soft = false; k = calm.matches ? 1 : 0; if (here?.auto) here.restart(); dirty = true;
 }
 
 /* ---------- pointer: waves on the start page ---------- */
@@ -93,13 +95,13 @@ function frame(ms) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (ms - before) / 1000 || 0); before = ms;
   // the sheet goes from the start page to the first stage while the page scrolls; the second stage takes it over once the first is far away
-  const far = r => Math.abs(r.top + r.height / 2 - H / 2), boxes = shows.map(x => x.stage.getBoundingClientRect()), n = far(boxes[1]) < far(boxes[0]) ? 1 : 0;
-  const a = heroBox.getBoundingClientRect(), b = boxes[n], m = n ? 1 : ease((H * .9 - b.top) / (H * .55));
+  const far = r => Math.abs(r.top + r.height / 2 - H / 2), boxes = shows.map(x => x.stage.getBoundingClientRect()), n = boxes[1] && far(boxes[1]) < far(boxes[0]) ? 1 : 0;
+  const b = boxes[n], a = heroBox ? heroBox.getBoundingClientRect() : b, m = n || !heroBox ? 1 : ease((H * .9 - b.top) / (H * .55));
   const out = m === 1 && (b.bottom < -80 || b.top > H + 80); canvas.style.visibility = out ? 'hidden' : ''; if (out) return;
-  const next = m > .35 ? shows[n] : null;
+  const next = came < 1 ? here : m > .35 ? shows[n] : null;
   if (next !== here) { here = next; morph(here ? here.shape : 'wave'); }
   let p = here?.shape === shape ? held = here.p : held; const turn = here ? here.turn : [0, 0];
-  if (seen !== a.top) { seen = a.top; dirty = true; }
+  if (seen !== a.top + b.top) { seen = a.top + b.top; dirty = true; }
   if (calm.matches && !dirty) return;
   dirty = false;
 
@@ -114,27 +116,58 @@ function frame(ms) {
 
   SHAPES[shape].write(P, C, time, p);
   for (let i = 0; i < N; i++) {
-    const e = k === 1 ? 1 : ease(k * 1.6 - (i % 96) / 96 * .6), j = i * 12, c = i * 3, lift = k === 1 ? 0 : Math.sin(e * Math.PI) * .5 * (((i * 7919) % 101) / 101);
+    const e = k === 1 ? 1 : ease(soft ? k * 1.6 : k * 1.6 - (i % 96) / 96 * .6), j = i * 12, c = i * 3, lift = k === 1 || soft ? 0 : Math.sin(e * Math.PI) * .5 * (((i * 7919) % 101) / 101);
     for (let q = 0; q < 12; q++) now[j + q] = e === 1 ? P[j + q] : mix(from[j + q], P[j + q], e) + (q % 3 === 1 ? lift : 0);
     for (let q = 0; q < 3; q++) { const v = nowC[c + q] = mix(fromC[c + q], C[c + q], e); colour[j + q] = colour[j + 3 + q] = colour[j + 6 + q] = colour[j + 9 + q] = v; }
   }
   geometry.attributes.position.needsUpdate = geometry.attributes.color.needsUpdate = true;
-  for (const [name, l] of Object.entries(extra)) { const goal = name === shape ? ease(k * 2 - 1) : 0; l.material.opacity = calm.matches ? goal : mix(l.material.opacity, goal, .12); l.visible = l.material.opacity > .01; }
+  for (const [name, l] of Object.entries(extra)) { const goal = name === shape ? (soft ? 1 : ease(k * 2 - 1)) : 0; l.material.color.lerp(wire, calm.matches ? 1 : .08); l.material.opacity = calm.matches ? goal : mix(l.material.opacity, goal, .12); l.visible = l.material.opacity > .01; }
   if (shape === 'graph') extra.graph.geometry.setDrawRange(0, SHAPES.graph.edgesUntil(p) * 2);
   if (shape === 'denmark') extra.denmark.geometry.setDrawRange(0, Math.max(0, Math.floor(SHAPES.denmark.done(p)) - 1) * 2);
-  const tall = shape === 'flow' ? ease(k * 2 - 1) : 0; pillar.scale.y = Math.max(.001, calm.matches ? tall : mix(pillar.scale.y, tall, .15)); pillar.visible = pillar.scale.y > .02;
+  pillar.material.color.lerp(ink, calm.matches ? 1 : .08); const tall = shape === 'flow' ? (soft ? 1 : ease(k * 2 - 1)) : 0; pillar.scale.y = Math.max(.001, calm.matches ? tall : mix(pillar.scale.y, tall, .15)); pillar.visible = pillar.scale.y > .02;
 
   // put the sheet in the box of the start page or of the stage, and keep it there while the page scrolls
-  const cx = mix(a.left + a.width / 2, b.left + b.width / 2, m), cy = mix(a.top + a.height / 2, b.top + b.height / 2, m), w = mix(a.width, b.width, m), h = mix(a.height, b.height, m);
+  let cx = mix(a.left + a.width / 2, b.left + b.width / 2, m), cy = mix(a.top + a.height / 2, b.top + b.height / 2, m), w = mix(a.width, b.width, m), h = mix(a.height, b.height, m);
+  if (came < 1) { came = Math.min(1, came + dt / .9); const e = ease(came), o = arrival.box; cx = mix(o[0], cx, e); cy = mix(o[1], cy, e); w = mix(o[2], w, e); h = mix(o[3], h, e); } // from where the last page left it
+  place = [cx, cy, w, h];
   const goal = SHAPES[shape].view, slow = calm.matches ? 1 : 1 - Math.exp(-dt * 4); for (let i = 0; i < 3; i++) view[i] = mix(view[i], goal[i], slow);
   const pixels = H / (2 * Math.tan(Math.PI / 12) * camera.position.z), scale = Math.min(w / view[2], h / mix(3.3, 3.95, m)) / pixels;
   group.scale.setScalar(scale); group.rotation.set(view[1] + turn[1], 0, 0); group.rotateY(view[0] + turn[0] + (calm.matches ? 0 : Math.sin(time * .25) * .08));
   camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
-  renderer.render(scene, camera);
+  renderer.render(scene, camera); painted = true;
 }
+
+/* ---------- from page to page: the colours blend and the sheet stays ---------- */
+let arrival, came = 1, place;
+try { arrival = JSON.parse(sessionStorage.getItem('sheet')); sessionStorage.removeItem('sheet'); } catch {}
+if (arrival && Date.now() - arrival.at > 6000) arrival = null;
+const own = root.dataset.project; // the project of this page, if any
+function leave(e) {
+  const a = e.target.closest('a'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.target || calm.matches || !painted || a.origin !== location.origin) return;
+  const slug = a.pathname.match(/\/projects\/([\w-]+)\//)?.[1], home = own && a.classList.contains('home');
+  if (slug === own || !(slug || home)) return;
+  const show = here ?? shows[0], from = show.panels[show.active].dataset.slug;
+  if (slug && canvas.style.visibility === 'hidden') return;
+  e.preventDefault();
+  if (slug) root.dataset.project = slug; else delete root.dataset.project;
+  root.classList.add('leaving'); document.dispatchEvent(new Event('theme'));
+  setTimeout(() => {
+    if (slug ? from === slug : canvas.style.visibility !== 'hidden') try { sessionStorage.setItem('sheet', JSON.stringify({ at: Date.now(), slug: slug ?? own, box: place, p: show.p, phase: show.phase, auto: show.auto, turn: show.turn })); } catch {}
+    location.href = a.href;
+  }, 650);
+}
+document.addEventListener('click', leave);
+addEventListener('pageshow', e => { if (!e.persisted) return; if (own) root.dataset.project = own; else delete root.dataset.project; root.classList.remove('leaving'); document.dispatchEvent(new Event('theme')); });
+
 const shows = [...document.querySelectorAll('.show')].map(el => new Show(el));
-if (renderer) {
-  recolour(); size(); SHAPES.wave.write(P, C, 0, 0); now.set(P); nowC.set(C); if (!calm.matches) push(.6, .2, .16); else { push(.6, .2, .3); for (let i = 0; i < 45; i++) step(); }
-  new ResizeObserver(size).observe(document.documentElement); addEventListener('resize', size);
+async function start() {
+  recolour(); size();
+  const show = arrival && shows.find(x => x.panels.some(el => el.dataset.slug === arrival.slug)), first = show ?? (heroBox ? null : shows[0]);
+  if (show) { show.choose(show.panels.findIndex(el => el.dataset.slug === arrival.slug)); Object.assign(show, { p: arrival.p, phase: arrival.phase, turn: arrival.turn, auto: arrival.auto }); show.showAuto(); came = 0; if (heroBox) (location.hash.length > 1 && document.getElementById(location.hash.slice(1)) || show.el).scrollIntoView({ behavior: 'instant' }); }
+  if (first) try { await load(first.shape); shape = wanted = first.shape; here = first; view = [...SHAPES[shape].view]; held = first.p; for (const l of Object.values(extra)) l.material.opacity = l.name === shape ? 1 : 0; pillar.scale.y = shape === 'flow' ? 1 : .001; } catch { came = 1; }
+  if (calm.matches) { push(.6, .2, .3); for (let i = 0; i < 45; i++) step(); } else push(.6, .2, .16);
+  SHAPES[shape].write(P, C, 0, held); now.set(P); nowC.set(C); wire.set(css('--wire')); ink.set(css('--pole')); pillar.material.color.copy(ink); for (const l of Object.values(extra)) l.material.color.copy(wire);
+  new ResizeObserver(size).observe(root); addEventListener('resize', size);
   requestAnimationFrame(frame);
 }
+if (renderer) start();

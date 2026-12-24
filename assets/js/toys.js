@@ -1,6 +1,6 @@
 // The first shape of the start page: a material to touch. Another one comes up at every visit, and after every trip to another page.
 // Each toy has step(dt), down(ray), hold(ray, dt), up(), and say(): the words in the scene. A ray is [origin, direction] in the units of the shape.
-import { SHAPES, NX, NY, sheetOf, push, deep, step as swing } from './shapes.js';
+import { SHAPES, HOOP, RIM, NX, NY, sheetOf, push, deep, step as swing } from './shapes.js';
 
 const NW = NX + 1, NODES = NW * (NY + 1), PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), field = () => new Float32Array(NODES);
 const flat = ([o, d], y = 0) => { const s = (y - o[1]) / d[1]; return s > 0 ? [o[0] + d[0] * s, o[2] + d[2] * s] : null; };
@@ -126,11 +126,67 @@ const heap = {
   say() { return this.used ? [] : [['Dig in', 0, .95, 0]]; },
 };
 
-export const TOYS = { wave, ball, dome, pool, heap };
-Object.assign(SHAPES, { ball, dome, pool, heap }); Object.assign(SHAPES.wave, { say: wave.say });
+/* 6. A drop between two plates, pulled apart: extensional flow. The neck gets thinner by the laws of the textbook:
+   water with the power 2/3 of the time that is left, a viscous liquid like honey at a constant rate, a polymer solution
+   exponentially, because its stretched chains hold on. The volume stays, so what the neck loses goes to the plates. */
+const RP = .62, H0 = .42, V0 = RP * RP * H0, FLUIDS = ['Water', 'Honey', 'Polymer solution'];
+const inside = (a, q, H) => { let v = 0; for (let i = 0; i < 24; i++) { const r = a + (RP - a) * Math.abs((i + .5) / 12 - 1) ** q; v += r * r; } return v / 24 * H; };
+const solve = (f, lo, hi) => { for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; f(m) > V0 ? lo = m : hi = m; } return (lo + hi) / 2; }; // f gets smaller from lo to hi
+const thread = {
+  view: [-.3, .16, 3.9],
+  reset() { this.kind = Math.random() * 3 | 0; this.fresh(); this.pulls = 0; },
+  fresh() { this.H = H0; this.a = RP; this.q = 2; this.gone = 0; this.free = false; this.finger = false; this.wait = 0; this.age = 0; this.back = false; },
+  down(ray) { const [o, d] = ray, s = -(o[0] * d[0] + o[2] * d[2]) / (d[0] ** 2 + d[2] ** 2), x = o[0] + d[0] * s, y = o[1] + d[1] * s; if (Math.abs(x) > 1.3 || Math.abs(y) > 1.9 || this.back) return false; if (this.gone) { this.back = true; return true; } this.finger = true; this.pulls++; return true; },
+  move() {}, up() { this.finger = false; },
+  step(dt) {
+    if (this.back) { this.H += (H0 - this.H) * Math.min(1, dt * 7); if (this.H < H0 * 1.04) { this.kind = (this.kind + 1) % 3; this.fresh(); } return; }
+    if (this.gone) { this.gone = Math.min(1, this.gone + dt * 3.5); this.wait += dt; if (this.wait > 2.4) this.back = true; return; }
+    if (this.finger) this.H = Math.min(2.6, this.H + dt * (.5 + this.H * .75));
+    if (this.H > 1.05) this.free = true; // longer than it can stand: from here on surface tension does the work
+    if (this.free) { this.age += dt; const a = Math.max(.01, this.a); this.a -= dt * [.17 / Math.sqrt(a), .13, a > .16 ? .5 : a / 1.1][this.kind]; }
+    else this.a = RP * solve(m => inside(RP * (1 - m), 2, this.H), 0, 1) * -1 + RP;
+    if (this.a < .012) { this.a = 0; this.gone = .01; }
+    this.q = this.free ? solve(m => inside(this.a, m, this.H), .4, 90) : 2;
+  },
+  write(P, C, t) {
+    const { H, a, q, gone, kind } = this, cap = Math.min(H / 2, V0 * .75 / (RP * RP)), late = clamp((.16 - a) / .16);
+    const liquid = s => { // radius at s, 0 at the upper plate, 1 at the lower one
+      const e = Math.abs(2 * s - 1); let r = a + (RP - a) * e ** q;
+      if (kind === 0) r = r * (1 - .45 * late * bell((e - .32) ** 2, .16)) + late * .1 * bell(e * e, .13); // water pinches at two places and leaves a small drop
+      if (kind === 2 && late > .5) r += .035 * (late - .5) * (1 + Math.cos(s * 58 + t * .6)) * (1 - e); // beads on a string
+      if (gone) { const z = Math.min(s, 1 - s) * H / cap, drop = z < 1 ? RP * Math.sqrt(1 - z * z) : kind === 0 ? .1 * Math.sqrt(Math.max(0, 1 - ((s - .5 - gone * .3) * H / .1) ** 2)) : 0; r = r * (1 - gone) + drop * gone; }
+      return r;
+    };
+    sheetOf(P, C, (u, v, o, k) => {
+      const j = k / NW | 0, f = u * 2 * PI, rod = [[0, .42], [.74, .42], [.74, .36], [.74, .02], [.74, 0], [RP, 0]]; let r, y, tone;
+      if (j < 6) { [r, y] = rod[j]; y = H / 2 + y; tone = .72; } else if (j > 54) { [r, y] = rod[60 - j]; y = -H / 2 - y; tone = .72; }
+      else { const s = (j - 6) / 48; r = liquid(s); if (r < .004) r = gone ? 0 : .004; y = H / 2 - s * H; tone = [.12, .42, .26][kind] + .3 * late * (1 - Math.min(1, r / RP)); }
+      o[0] = r * Math.cos(f); o[1] = y; o[2] = r * Math.sin(f); o[3] = tone;
+    });
+  },
+  say() { const q = s => [[s, 0, this.H / 2 + .72, 0]]; return this.back ? [] : this.gone ? q('Snap') : this.kind === 2 && this.age > 2.2 ? q('It does not let go') : this.finger || this.free ? q(FLUIDS[this.kind]) : q(this.pulls ? 'Pull again: ' + FLUIDS[this.kind].toLowerCase() : 'Hold to pull'); },
+};
+
+/* Draft Five: hold to aim, let go to shoot. The dots show where the ball would come down. */
+const hoop = {
+  reset() { this.on = 0; this.spot = 1; this.aim = null; this.fly = null; this.streak = 0; this.word = ''; },
+  down(ray) { const p = flat(ray); if (!p || p[0] < -1.7 || p[0] > 1.9 || Math.abs(p[1]) > 1.8 || this.fly) return false; this.on = 5; this.aim = 0; this.word = ''; return true; },
+  move() {}, up() { if (this.aim === null) return; const c = this.power(); this.aim = null; this.fly = { c, t: 0, good: Math.abs(c - 1) < .085 }; },
+  power() { return .72 + .56 * (.5 - .5 * Math.cos(this.aim * 2.1)); }, // 1 reaches the ring
+  step(dt) {
+    if (this.on > 0 && this.aim === null && !this.fly) this.on -= dt; if (this.aim !== null) this.aim += dt;
+    if (this.fly) { const f = this.fly, was = f.t; f.t += dt / .95; if (was < 1 && f.t >= 1) { this.streak = f.good ? this.streak + 1 : 0; this.word = f.good ? this.streak > 1 ? this.streak + ' in a row' : 'In!' : f.c < 1 ? 'Short' : 'Long'; } if (f.t > 1.7) { if (f.good) this.spot = (this.spot + 1) % 5; this.fly = null; this.on = 5; } }
+  },
+};
+HOOP.game = hoop;
+SHAPES.court.say = () => hoop.on > 0 || hoop.fly || hoop.aim !== null ? [[hoop.word || (hoop.aim !== null ? Math.abs(hoop.power() - 1) < .085 ? 'Now!' : 'Wait' : 'Hold to aim'), RIM[0] - .9, 1.55, 0]] : [['Hold to shoot', -.5, 1.35, 0]];
+
+const HOME = { wave, ball, dome, pool, heap, thread };
+export const TOYS = { ...HOME, court: hoop };
+Object.assign(SHAPES, { ball, dome, pool, heap, thread }); Object.assign(SHAPES.wave, { say: wave.say });
 for (const n in TOYS) TOYS[n].reset();
 let bag = [];
 export function another(not) { // every toy once, in a random order, before one comes again
-  if (!bag.length) { bag = Object.keys(TOYS).sort(() => Math.random() - .5); try { const last = localStorage.getItem('toy'); if (bag[0] === (not ?? last)) bag.push(bag.shift()); } catch {} }
+  if (!bag.length) { bag = Object.keys(HOME).sort(() => Math.random() - .5); try { const last = localStorage.getItem('toy'); if (bag[0] === (not ?? last)) bag.push(bag.shift()); } catch {} }
   const n = bag.shift(); TOYS[n].reset(); try { localStorage.setItem('toy', n); } catch {} return n;
 }

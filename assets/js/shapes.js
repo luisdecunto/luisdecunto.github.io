@@ -253,7 +253,8 @@ function ball(P, C, c, x, y, z, r, lat, lon, heat) {
 }
 
 /* Draft Five: half a court with the five positions, and a shot. Metres times .23, only the ball and the ring are larger. */
-const M = .23, RIM = [1.35, 3.05 * M], BR = .13;
+export const M = .23, RIM = [1.35, 3.05 * M], BR = .13;
+export const HOOP = { game: null }; // the game in toys.js, while somebody plays
 const SPOTS = [[-8.4, 0], [-5.4, 5.2], [-1.5, -6.1], [-2.6, 3], [-1.2, -1.6]]; // PG SG SF PF C, metres from the ring
 const court = {
   write(P, C, t, p) {
@@ -266,11 +267,13 @@ const court = {
       const spot = SPOTS.findIndex(([a, b]) => Math.hypot(x - a, z - b) < .62);
       if (spot >= 0) paintKind(C, c, spot); else paint(C, c, HEAT, line ? PALE : key ? .42 : .27);
     }
-    const s = SPOTS[1], a = [RIM[0] + s[0] * M, .45, s[1] * M], fly = clamp(p / .62), fall = clamp((p - .62) / .16), hop = clamp((p - .78) / .22);
-    const path = f => [mix(a[0], RIM[0], f), mix(a[1], RIM[1] + .04, f) + 4 * .62 * f * (1 - f), mix(a[2], 0, f)];
+    const g = HOOP.game?.on > 0 || HOOP.game?.fly || HOOP.game?.aim != null ? HOOP.game : null, s = SPOTS[g ? g.spot : 1], a = [RIM[0] + s[0] * M, .45, s[1] * M], fly = clamp(p / .62), fall = clamp((p - .62) / .16), hop = clamp((p - .78) / .22);
+    const far = g ? g.fly ? g.fly.c : g.aim !== null ? g.power() : 1 : 1, end = [mix(a[0], RIM[0], far), mix(a[2], 0, far)];
+    const path = f => [mix(a[0], end[0], f), mix(a[1], RIM[1] + .04, f) + 4 * .62 * f * (1 - f), mix(a[2], end[1], f)];
     let [x, y, z] = path(fly); if (fall > 0) y = mix(RIM[1] + .04, BR, fall * fall); if (hop > 0) { y = BR + .26 * 4 * hop * (1 - hop) * (1 - hop); x -= hop * .25; }
+    if (g) { const q = g.fly ? g.fly.t : 0; [x, y, z] = path(Math.min(1, q)); if (q > 1) { const e = q - 1; if (g.fly.good) y = Math.max(BR, RIM[1] - 2.6 * e * e); else { const out = g.fly.c < 1 ? -1 : .5; x += out * e * .9; y = Math.max(BR, RIM[1] + .5 * e - 2.6 * e * e); z += (s[1] > 0 ? .5 : -.5) * e; } } }
     const roll = p * 14; c = ball(P, C, c, x, y, z, BR, 20, 40, (e, f) => { f += roll; return Math.abs(Math.cos(e)) < .09 || Math.abs(Math.sin(f)) < .1 || Math.abs(Math.abs(Math.cos(e)) - .62 - .25 * Math.abs(Math.sin(f))) < .05 ? (PALE ? .1 : .95) : (PALE ? 1 : .55); });
-    for (let k = 1; k <= 14; k++) { const f = k / 15 * .97, q = path(f); c = ball(P, C, c, ...q, f < fly ? .024 : 0, 4, 6, () => PALE ? 1 : .75); } // where the ball has been
+    for (let k = 1; k <= 14; k++) { const f = k / 15 * .97, q = path(f); c = ball(P, C, c, ...q, (g ? g.aim !== null || g.fly?.t > f : f < fly) ? .024 : 0, 4, 6, () => PALE ? 1 : .75); } // where the ball has been
     for (let i = 0; i < 28; i++) for (let j = 0; j < 5; j++, c++) [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]].forEach(([u, v], m) => { const f = u / 14 * PI, g = v / 2.5 * PI, d = .165 + .014 * Math.cos(g); corner(P, c, m, RIM[0] + d * Math.cos(f), RIM[1] + .014 * Math.sin(g), d * Math.sin(f)); paint(C, c, HEAT, .62); });
     const slab = (x, y0, y1, z0, z1, n, m, h) => { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++, c++) { const Y = v => mix(y0, y1, v / m), Q = u => mix(z0, z1, u / n); corner(P, c, 0, x, Y(j), Q(i)); corner(P, c, 1, x, Y(j), Q(i + 1)); corner(P, c, 2, x, Y(j + 1), Q(i + 1)); corner(P, c, 3, x, Y(j + 1), Q(i)); paint(C, c, HEAT, h); } };
     slab(RIM[0] + .2, 2.9 * M, 4 * M, -.9 * M, .9 * M, 10, 6, PALE); slab(RIM[0] + .22, 0, 2.95 * M, -.03, .03, 1, 10, PALE);

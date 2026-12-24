@@ -1,5 +1,6 @@
 // The page of a project: the inside of a place. Its parts lie side by side; pinch out to leave.
 import { Sheet, Cut, Play, palette, hand, ease, mix } from './sheet.js';
+import { TOYS } from './toys.js';
 
 const root = document.documentElement, $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)'), strip = $('.frames'), out = $('.out');
 
@@ -44,10 +45,12 @@ addEventListener('pageshow', e => { if (e.persisted) { away = false; far = 0; sh
 /* ---------- the sheet ---------- */
 const box = $('.stage'), input = $('.control input'), cut = new Cut(input), play = new Play(box.dataset.shape, calm.matches);
 input.addEventListener('input', () => play.set(input.value / 1000));
-let sheet, pal, before = 0, time = 0, came = 1, from, turn = 0, grab;
-box.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; grab = [e.clientX, turn]; box.setPointerCapture(e.pointerId); }); box.addEventListener('pointermove', e => { if (grab) turn = grab[1] + (e.clientX - grab[0]) * .008; }); for (const n of ['pointerup', 'pointercancel']) box.addEventListener(n, () => { grab = null; });
+let sheet, pal, before = 0, time = 0, came = 1, from, turn = 0, grab, poke;
+const toy = calm.matches ? null : TOYS[play.shape];
+if (toy) { box.addEventListener('pointerdown', e => { poke = sheet && toy.down(sheet.ray(e.clientX, e.clientY)); }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (poke) toy.up(); poke = false; }); }
+box.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; grab = [e.clientX, turn]; box.setPointerCapture(e.pointerId); }); box.addEventListener('pointermove', e => { if (grab && !poke) turn = grab[1] + (e.clientX - grab[0]) * .008; }); for (const n of ['pointerup', 'pointercancel']) box.addEventListener(n, () => { grab = null; });
 function frame(ms) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, (ms - before) / 1000 || 0); before = ms; const still = calm.matches; if (!still) { time += dt; play.run(dt); }
+  requestAnimationFrame(frame); const dt = Math.min(.05, (ms - before) / 1000 || 0); before = ms; const still = calm.matches; if (!still) { time += dt; play.run(dt); toy?.step(dt); }
   if (play.auto) input.value = play.p * 1000; cut.show(play.p);
   if (away && far < 1) { far = Math.min(1, far + dt / .45); shade(); }
   if (!sheet) return; const r = box.getBoundingClientRect(), hide = r.right < 0 || r.left > innerWidth; sheet.renderer.domElement.style.visibility = hide ? 'hidden' : ''; if (sheet.words) sheet.words.style.visibility = hide ? 'hidden' : ''; if (hide) return;

@@ -13,7 +13,6 @@ My personal page: [luisdecunto.github.io](https://luisdecunto.github.io). Built 
 | `assets/js/theme.js` | light and dark mode |
 | `assets/css/site.css` | styles; the colours of both modes are at the top |
 | `assets/data/` | vorticity from a BLOSS benchmark (OpenFOAM), the demo map of Grapheum, and the map of IndfødsRigtig |
-| `assets/pdf/CV_DeCunto_Luis.pdf` | CV of February 2026, not linked at the moment |
 
 ## Add a project
 

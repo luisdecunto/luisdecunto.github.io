@@ -4,7 +4,7 @@ title: Blog
 permalink: /blog/
 ---
 
-Technical articles on machine learning, numerical methods, and engineering.
+Notes on simulation, numerical methods and machine learning.
 
 {%- for post in site.posts %}
 ## [{{ post.title }}]({{ post.url | relative_url }})
@@ -12,5 +12,4 @@ Technical articles on machine learning, numerical methods, and engineering.
 
 {{ post.description }}
 
----
-{%- endfor %}
+{% endfor %}

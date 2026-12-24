@@ -10,6 +10,9 @@ order: 13
 period: 2026
 tools: React, Node.js, PostgreSQL, Android
 image: /assets/img/indfoedsrigtig/start.webp
+links:
+  - label: Play at indfoedsrigtig.dk
+    url: https://www.indfoedsrigtig.dk/
 ---
 The Danish citizenship test asks about democracy, history, the economy and culture. IndfødsRigtig (a play on *indfødsret*, citizenship, and *rigtig*, right) turns the studying into a game in Danish.
 

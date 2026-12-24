@@ -38,10 +38,11 @@ export function push(x, z, depth) {
   for (let j = Math.max(0, cj - 9 | 0); j <= Math.min(NY, cj + 9); j++) for (let i = Math.max(0, ci - 9 | 0); i <= Math.min(NX, ci + 9); i++)
     vel[j * NW + i] -= depth * Math.exp(-((i - ci) ** 2 + (j - cj) ** 2) / (r * r));
 }
+export const deep = (x, z) => -h[Math.round((z / W + .5) * NY) * NW + Math.round((x / L + .5) * NX)] || 0;
 export function step() {
   for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
     const k = j * NW + i, c = h[k];
-    vel[k] = (vel[k] + .16 * ((i ? h[k - 1] : c) + (i < NX ? h[k + 1] : c) + (j ? h[k - NW] : c) + (j < NY ? h[k + NW] : c) - 4 * c) - .0006 * c) * .99;
+    vel[k] = (vel[k] + .16 * ((i ? h[k - 1] : c) + (i < NX ? h[k + 1] : c) + (j ? h[k - NW] : c) + (j < NY ? h[k + NW] : c) - 4 * c) - .0025 * c) * .99;
   }
   for (let k = 0; k < h.length; k++) h[k] += vel[k];
 }
@@ -339,7 +340,9 @@ export const five = [];
 const table = { write: (P, C, t) => lay(P, C, t, five, 2.2) };
 
 /* Words in the scene: [text, x, y, z] in the units of the shape. They move with it. */
+export const hint = { poke: true }; // the invitation on the first sheet, until somebody takes it
 const LABELS = {
+  wave: () => hint.poke ? [['Poke it', 0, .3, 0]] : [],
   flow: () => [['Stream', -2.75, .5, 0], ['Whirls', 1.7, .75, 0]],
   graph: p => [[String(Math.round(graph.year(p))), -1.9, 1.3, -1.2]],
   denmark: p => { if (!dk) return []; const i = Math.min(40, Math.max(0, Math.floor(denmark.done(p)))); return [[dk.names[i], dk.at[i][0], .62, dk.at[i][1]]]; },

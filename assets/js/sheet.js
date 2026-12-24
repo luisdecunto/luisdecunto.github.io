@@ -1,5 +1,5 @@
 // The 3D sheet. It draws one shape, or anything between two shapes, into a box of the page.
-import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, BufferGeometry, BufferAttribute, MeshStandardMaterial, Color, LineSegments, LineBasicMaterial, CylinderGeometry, HemisphereLight, DirectionalLight, DoubleSide, Vector3 } from './vendor/three.module.min.js';
+import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, BufferGeometry, BufferAttribute, MeshStandardMaterial, Color, LineSegments, LineBasicMaterial, CylinderGeometry, HemisphereLight, DirectionalLight, DoubleSide, Vector2, Vector3, Raycaster, Plane } from './vendor/three.module.min.js';
 import { N, NX, SHAPES, PILLAR, labels, look, use, step, mould } from './shapes.js';
 import * as shapes from './shapes.js';
 
@@ -67,7 +67,13 @@ export class Sheet {
     this.group.scale.setScalar(scale); this.group.rotation.set(mix(va[1], vb[1], e), 0, 0); this.group.rotateY(mix(va[0], vb[0], e) + (turn - tall * .3 + (still ? 0 : Math.sin(time * .25) * .08)) * (1 - flat));
     this.camera.setViewOffset(this.W, this.H, this.W / 2 - cx, this.H / 2 - cy, this.W, this.H);
     this.renderer.render(this.scene, this.camera);
-    if (this.words) this.write(na !== 'wave' || a.shape === 'wave' ? [[labels(na, a.p), b ? 1 - 2.5 * t : 1], [b ? labels(nb, b.p) : [], b ? 2.5 * t - 1.5 : 0]] : []);
+    if (this.words) this.write(na !== 'wave' || a.shape === 'wave' ? [[labels(na, a.p), b ? 1 - 2.5 * t : 1], [b?.shape === nb ? labels(nb, b.p) : [], b ? 2.5 * t - 1.5 : 0]] : []);
+  }
+  hit(x, y) { // the point of the flat sheet under a finger, or null beside it
+    const ray = new Raycaster(), p = new Vector3(), up = new Vector3(0, 1, 0).applyQuaternion(this.group.quaternion);
+    ray.setFromCamera(new Vector2(x / this.W * 2 - 1, 1 - y / this.H * 2), this.camera);
+    if (!ray.ray.intersectPlane(new Plane().setFromNormalAndCoplanarPoint(up, this.group.position), p)) return null;
+    this.group.worldToLocal(p); return Math.abs(p.x) < 2.6 && Math.abs(p.z) < 1.65 ? p : null;
   }
   write(sets) { // the words of the scene, as elements over the canvas
     let n = 0; const v = new Vector3();

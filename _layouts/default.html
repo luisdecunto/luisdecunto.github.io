@@ -1,41 +1,54 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
-  <meta name="description" content="{{ page.description | default: site.description }}">
-
-  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  {% assign description = page.summary | default: page.description | default: site.description | strip | strip_newlines %}
+  <meta name="description" content="{{ description | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <meta property="og:title" content="{{ page.title | default: site.title | escape }}">
+  <meta property="og:description" content="{{ description | escape }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:image" content="{{ page.image | default: '/assets/img/profile_pic.jpg' | absolute_url }}">
+  <script>
+    (function (r) { var t; try { t = localStorage.getItem('theme'); } catch (e) {}
+      r.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })(document.documentElement);
+  </script>
+  <link rel="preload" href="{{ '/assets/fonts/outfit-latin-300-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrapper">
       <a class="site-title" href="{{ '/' | relative_url }}">{{ site.title }}</a>
-      <nav class="site-nav">
-        <a href="{{ '/about/' | relative_url }}">About</a>
-        <a href="{{ '/projects/' | relative_url }}">Projects</a>
-        <a href="{{ '/blog/' | relative_url }}">Blog</a>
+      <nav aria-label="Main">
+        <a href="{{ '/#projects' | relative_url }}">Projects</a>
+        <a href="{{ '/#experience' | relative_url }}">Experience</a>
+        <a href="#contact">Contact</a>
       </nav>
+      <button id="theme" type="button" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+      </button>
     </div>
   </header>
 
-  <main class="page-content">
-    <div class="wrapper">
-      {{ content }}
-    </div>
+  <main id="main">
+    {{ content }}
   </main>
 
-  <footer class="footer">
+  <footer id="contact" class="site-footer">
     <div class="wrapper">
-      <p>&copy; {{ 'now' | date: "%Y" }} {{ site.author.name }}. All rights reserved.</p>
-      <p>
-        <a href="https://github.com/{{ site.github_username }}">GitHub</a> |
-        <a href="https://linkedin.com/in/{{ site.linkedin_username }}">LinkedIn</a> |
-        <a href="mailto:{{ site.author.email }}">Email</a>
+      <h2>Contact</h2>
+      <p class="links">
+        <a class="go" href="mailto:{{ site.author.email }}">{{ site.author.email }}</a>
+        <a class="go line" href="https://linkedin.com/in/{{ site.linkedin_username }}">LinkedIn</a>
+        <a class="go line" href="https://github.com/{{ site.github_username }}">GitHub</a>
       </p>
     </div>
   </footer>
+  <script type="module" src="{{ '/assets/js/theme.js' | relative_url }}"></script>
+  {% if page.sheet %}<script type="module" src="{{ '/assets/js/sheet.js' | relative_url }}"></script>{% endif %}
 </body>
 </html>

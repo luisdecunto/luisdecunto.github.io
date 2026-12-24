@@ -28,6 +28,7 @@ function surface(P, C, map, fn) {
     paint(C, c, map, (val[a] + val[a + 1] + val[a + NW] + val[a + NW + 1]) / 4);
   }
 }
+export const sheetOf = (P, C, fn) => surface(P, C, HEAT, fn);
 const corner = (P, c, m, x, y, z) => { const k = c * 12 + m * 3; P[k] = x; P[k + 1] = y; P[k + 2] = z; };
 const collapse = (P, C, c, x = 0, y = 0, z = 0) => { for (let m = 0; m < 4; m++) corner(P, c, m, x, y, z); paint(C, c, HEAT, 0); };
 
@@ -340,9 +341,7 @@ export const five = [];
 const table = { write: (P, C, t) => lay(P, C, t, five, 2.2) };
 
 /* Words in the scene: [text, x, y, z] in the units of the shape. They move with it. */
-export const hint = { poke: true }; // the invitation on the first sheet, until somebody takes it
 const LABELS = {
-  wave: () => hint.poke ? [['Poke it', 0, .3, 0]] : [],
   flow: () => [['Stream', -2.75, .5, 0], ['Whirls', 1.7, .75, 0]],
   graph: p => [[String(Math.round(graph.year(p))), -1.9, 1.3, -1.2]],
   denmark: p => { if (!dk) return []; const i = Math.min(40, Math.max(0, Math.floor(denmark.done(p)))); return [[dk.names[i], dk.at[i][0], .62, dk.at[i][1]]]; },
@@ -354,7 +353,7 @@ const LABELS = {
   court: () => ['PG', 'SG', 'SF', 'PF', 'C'].map((n, i) => [n, RIM[0] + SPOTS[i][0] * M, .2, SPOTS[i][1] * M]),
   five: () => five.map(q => [q.name, q.x, .1, q.z + .72, q.id]),
 };
-export const labels = (name, p) => LABELS[name]?.(p) ?? [];
+export const labels = (name, p) => (SHAPES[name].say ? SHAPES[name].say() : LABELS[name]?.(p)) ?? [];
 
 // view: turn around the vertical, tilt, and the width of the shape in the units used here. upright: does not turn on a tall screen
 export const SHAPES = {

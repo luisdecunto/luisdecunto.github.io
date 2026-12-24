@@ -1,7 +1,8 @@
 // The start page as a tree. Side by side: work, Luis, personal. Below work and personal: their projects, side by side.
 // Below a project: its own page. So down is deeper, up is back, and sideways is the next one.
 import { Sheet, Cut, Play, palette, tint, hand, ease, mix } from './sheet.js';
-import { SHAPES, cards, five, picture, deep, hint, push, step } from './shapes.js';
+import { SHAPES, cards, five, picture, push, step } from './shapes.js';
+import { TOYS, another } from './toys.js';
 
 const root = document.documentElement, $ = s => document.querySelector(s), world = $('#world'), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -28,6 +29,7 @@ let a = places.find(p => p.id === 'home'), b = null, t = 0, v = 0, goal = 0, sti
 const quiet = () => !b && !held && !entering;
 function settle() { if (!b) return; if (t > .5 || goal === 1 && !held) { a = b; } b = null; t = v = goal = 0; arrived(); }
 function arrived() {
+  if (a !== map && a.id !== 'home' && last.id === 'home') { const h = find('home'); h.shape = another(h.shape); layout(); } // the next time something else lies there
   if (a !== map) { last = a; if (a.parent) seen[a.parent] = a; }
   for (const p of [...places, map]) p.el.inert = p !== a;
   try { history.replaceState(null, '', '#' + a.id); } catch {}
@@ -78,13 +80,13 @@ const span = () => { const [p, q] = [...touch.values()]; return Math.hypot(p.x -
 world.addEventListener('pointerdown', e => {
   if (entering || e.button) return; const slide = !!e.target.closest('input'); if (slide && touch.size) return; // a slider keeps its sideways moves, up and down belong to the page
   if (b && !held) settle();
-  if (a.shape === 'wave' && sheet && !calm.matches && !touch.size && !e.target.closest('a')) { poke = sheet.hit(e.clientX, e.clientY); if (poke) { push(poke.x, poke.z, .17); hint.poke = false; drop = 5; } } // a poke: the sheet gives way, and swings back when the finger leaves
+  const toy = !calm.matches && sheet && TOYS[a.shape]; if (toy && !touch.size && !e.target.closest('a')) poke = toy.down(sheet.ray(e.clientX, e.clientY)) && toy;
   touch.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (touch.size === 2) { if (b && !pinch) { b = null; t = 0; } pinch = { from: span(), mid: [...touch.values()].reduce((m, q) => [m[0] + q.x / 2, m[1] + q.y / 2], [0, 0]) }; axis = null; held = true; }
   else if (touch.size === 1) { start = [e.clientX, e.clientY]; axis = null; trail = [[e.timeStamp, 0]]; onSlider = slide; }
 });
 addEventListener('pointermove', e => {
-  if (a.shape === 'wave' && sheet && !calm.matches && e.timeStamp - waves > 20) { waves = e.timeStamp; const h = sheet.hit(e.clientX, e.clientY); if (h) push(h.x, h.z, touch.size ? .045 : .018); if (poke) poke = h; }
+  const toy = !calm.matches && sheet && TOYS[a.shape]; if (toy && e.timeStamp - waves > 20) { waves = e.timeStamp; toy.move(sheet.ray(e.clientX, e.clientY), touch.size > 0); }
   const p = touch.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
   if (pinch) {
     if (touch.size < 2) return; const r = span() / pinch.from;
@@ -93,7 +95,7 @@ addEventListener('pointermove', e => {
     paint(); return;
   }
   const dx = e.clientX - start[0], dy = e.clientY - start[1];
-  if (!axis) { if (Math.hypot(dx, dy) < 9 || a === map) return; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (onSlider && axis === 'x') { touch.delete(e.pointerId); axis = null; return; } held = true; world.setPointerCapture(e.pointerId); world.classList.add('drag'); }
+  if (!axis) { if (Math.hypot(dx, dy) < 9 || a === map) return; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (poke && poke !== TOYS.wave) { poke.up(); poke = null; } if (onSlider && axis === 'x') { touch.delete(e.pointerId); axis = null; return; } held = true; world.setPointerCapture(e.pointerId); world.classList.add('drag'); }
   const d = axis === 'x' ? dx : dy, size = axis === 'x' ? root.clientWidth : innerHeight, s = -Math.sign(d) || 1, to = next(a, axis === 'x' ? s : 0, axis === 'y' ? s : 0);
   trail.push([e.timeStamp, d]); if (trail.length > 5) trail.shift();
   if (axis === 'y' && s > 0 && a.href) { b = null; t = 0; enter = clamp(-d / 520); paint(); return; } // pulling a project up opens it
@@ -103,7 +105,7 @@ addEventListener('pointermove', e => {
   paint();
 });
 function up(e) {
-  poke = null;
+  poke?.up(); poke = null;
   if (!touch.delete(e.pointerId)) return;
   if (pinch) { if (touch.size) return; pinch = null; held = false; touch.clear(); if (enter > .28) return walkIn(); enter = 0; if (b) { goal = t > .3 ? 1 : 0; stiff = 70; } paint(); return; }
   if (!axis) return; axis = null; held = false; world.classList.remove('drag'); root.style.setProperty('--slack', '0px');
@@ -143,7 +145,7 @@ addEventListener('pageshow', e => { if (e.persisted) { entering = false; enter =
 addEventListener('hashchange', () => { const p = find(location.hash.slice(1)); if (p && p !== a && !b) go(p); });
 
 /* ---------- the loop ---------- */
-let before = 0, time = 0, drop = 0, came = 1, from;
+let before = 0, time = 0, came = 1, from;
 const boxOf = p => p === map ? [root.clientWidth / 2, innerHeight / 2, root.clientWidth, innerHeight] : [p.el.offsetLeft + p.stage.offsetLeft + p.stage.offsetWidth / 2, p.stage.offsetTop + p.stage.offsetHeight / 2 + p.el.offsetTop, p.stage.offsetWidth, p.stage.offsetHeight];
 const where = () => { const m = boxOf(a); if (!b) return m; const n = boxOf(b), e = ease(t), r = m.map((x, i) => mix(x, n[i], e)); const s = Math.sin(t * Math.PI); r[0] -= dir[0] * s * root.clientWidth * .1; r[1] -= dir[1] * s * innerHeight * .1; return r; };
 function frame(ms) {
@@ -152,8 +154,7 @@ function frame(ms) {
   if (entering) { enter = Math.min(1, enter + dt / .6); paint(); if (enter === 1 && entering !== 'gone') { entering = 'gone'; const w = where(); hand.give({ slug: a.project, box: [w[0], w[1], w[2] * 1.45, w[3] * 1.45], p: a.play.p, phase: a.play.phase, auto: a.play.auto }); location.href = a.href; } }
   for (const p of [a, b]) if (p) { if (!still && !p.input?.matches(':active')) p.play.run(dt); if (p.lit !== undefined) p.play.p = still ? p.lit : mix(p.play.p, p.lit, .12); if (p.input) { if (p.play.auto) p.input.value = p.play.p * 1000; p.cut.show(p.play.p); } }
   if (!sheet) return;
-  if (!still && (a.shape === 'wave' || b?.shape === 'wave')) { drop -= dt; if (drop < 0) { drop = 1.9; push((Math.random() - .5) * 4.4, (Math.random() - .5) * 2.6, .085); } }
-  if (poke && !axis && !pinch) push(poke.x, poke.z, .03 * clamp(1 - deep(poke.x, poke.z) / .55)); // held down: it gives way up to a point
+  if (!still) for (const p of [a, b]) if (p && TOYS[p.shape]) TOYS[p.shape].step(dt);
   let box = where(); if (came < 1) { came = Math.min(1, came + dt / .9); box = box.map((x, i) => mix(from[i], x, ease(came))); }
   const as = p => ({ shape: p.shape, p: p.play.p, pal: p.pal });
   sheet.draw(as(a), b && as(b), t, box, time, dt, { zoom: 1 + ease(enter) * .45, still });
@@ -161,10 +162,11 @@ function frame(ms) {
 
 async function begin() {
   const h = { projects: 'work', experience: 'work' }[location.hash.slice(1)] ?? location.hash.slice(1); a = find(h) ?? a; if (a === map) last = places.find(p => p.id === 'home');
+  if (!calm.matches) find('home').shape = another();
   try { sheet = new Sheet($('#gl')); } catch { root.classList.add('no-gl'); }
   colour(); arrived();
   const x = hand.take(); if (x && sheet && a.project === x.slug) { Object.assign(a.play, { p: x.p, phase: x.phase, auto: x.auto }); from = x.box; came = 0; }
-  if (sheet) { await sheet.load(a.shape); Promise.all(places.map(p => sheet.load(p.shape))).then(layout); if (calm.matches) { hint.poke = false; push(.6, .2, .3); for (let i = 0; i < 45; i++) step(); } else push(.6, .2, .1); }
+  if (sheet) { await sheet.load(a.shape); Promise.all(places.map(p => sheet.load(p.shape))).then(layout); if (calm.matches) { push(.6, .2, .3); for (let i = 0; i < 45; i++) step(); } else push(.6, .2, .1); }
   root.classList.add('up'); document.addEventListener('theme', colour); new ResizeObserver(() => { sheet?.size(); layout(); paint(); }).observe(root); addEventListener('resize', () => { sheet?.size(); layout(); paint(); });
   requestAnimationFrame(frame);
 }

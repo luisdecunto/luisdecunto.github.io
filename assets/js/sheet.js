@@ -1,6 +1,6 @@
 // The 3D sheet. It draws one shape, or anything between two shapes, into a box of the page.
-import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, BufferGeometry, BufferAttribute, MeshStandardMaterial, Color, LineSegments, LineBasicMaterial, CylinderGeometry, HemisphereLight, DirectionalLight, DoubleSide, Vector2, Vector3, Raycaster, Plane } from './vendor/three.module.min.js';
-import { N, NX, SHAPES, PILLAR, labels, look, use, step, mould } from './shapes.js';
+import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, BufferGeometry, BufferAttribute, MeshStandardMaterial, Color, LineSegments, LineBasicMaterial, CylinderGeometry, HemisphereLight, DirectionalLight, DoubleSide, Vector2, Vector3, Raycaster } from './vendor/three.module.min.js';
+import { N, NX, SHAPES, PILLAR, labels, look, use, mould } from './shapes.js';
 import * as shapes from './shapes.js';
 
 const DATA = new URL('../data/', import.meta.url).href;
@@ -30,7 +30,7 @@ export class Sheet {
     const mesh = new Mesh(g, new MeshStandardMaterial({ vertexColors: true, flatShading: true, side: DoubleSide, metalness: .25, roughness: .55 })); mesh.frustumCulled = false; this.group.add(mesh);
     this.hemi = new HemisphereLight(0xffffff, 0x9fbbe0, 2.05); const sun = new DirectionalLight(0xffffff, 2); sun.position.set(-3, 6, 5); this.scene.add(this.hemi, sun);
     this.A = [new Float32Array(N * 12), new Float32Array(N * 3)]; this.B = [new Float32Array(N * 12), new Float32Array(N * 3)];
-    this.extra = { bend: this.wires(mould()) }; this.ready = {}; this.rest = 0; this.words = document.querySelector('#labels');
+    this.extra = { bend: this.wires(mould()) }; this.ready = {}; this.words = document.querySelector('#labels');
     this.pillar = new Mesh(new CylinderGeometry(PILLAR[2], PILLAR[2], 1.1, 40), new MeshStandardMaterial({ metalness: .4, roughness: .5 })); this.pillar.position.set(PILLAR[0], 0, PILLAR[1]); this.group.add(this.pillar);
     for (const n in SHAPES) if (!SHAPES[n].load) this.ready[n] = true;
     this.size();
@@ -44,7 +44,6 @@ export class Sheet {
   // a, b: { shape, p, pal }. t: from a to b. box: centre and size in pixels. still: no movement of its own
   draw(a, b, t, box, time, dt, { zoom = 1, turn = 0, still = false } = {}) {
     const [cx, cy, w, h] = box, name = x => this.ready[x.shape] ? x.shape : 'wave', na = name(a), nb = b && name(b), S = SHAPES;
-    if (!still && (na === 'wave' || nb === 'wave')) for (this.rest += dt; this.rest > 1 / 60; this.rest -= 1 / 60) step();
     const [PA, CA] = this.A, [PB, CB] = this.B, { pos, col } = this;
     use(a.pal.look); S[na].write(PA, CA, time, a.p);
     if (!b || t <= 0) { pos.set(PA); for (let i = 0; i < N; i++) for (let q = 0; q < 3; q++) { const j = i * 12 + q; col[j] = col[j + 3] = col[j + 6] = col[j + 9] = CA[i * 3 + q]; } }
@@ -69,11 +68,9 @@ export class Sheet {
     this.renderer.render(this.scene, this.camera);
     if (this.words) this.write(na !== 'wave' || a.shape === 'wave' ? [[labels(na, a.p), b ? 1 - 2.5 * t : 1], [b?.shape === nb ? labels(nb, b.p) : [], b ? 2.5 * t - 1.5 : 0]] : []);
   }
-  hit(x, y) { // the point of the flat sheet under a finger, or null beside it
-    const ray = new Raycaster(), p = new Vector3(), up = new Vector3(0, 1, 0).applyQuaternion(this.group.quaternion);
-    ray.setFromCamera(new Vector2(x / this.W * 2 - 1, 1 - y / this.H * 2), this.camera);
-    if (!ray.ray.intersectPlane(new Plane().setFromNormalAndCoplanarPoint(up, this.group.position), p)) return null;
-    this.group.worldToLocal(p); return Math.abs(p.x) < 2.6 && Math.abs(p.z) < 1.65 ? p : null;
+  ray(x, y) { // the line under a finger, in the units of the shape
+    const r = new Raycaster(); r.setFromCamera(new Vector2(x / this.W * 2 - 1, 1 - y / this.H * 2), this.camera);
+    const o = this.group.worldToLocal(r.ray.origin.clone()), e = this.group.worldToLocal(r.ray.origin.clone().add(r.ray.direction)).sub(o).normalize(); return [o.toArray(), e.toArray()];
   }
   write(sets) { // the words of the scene, as elements over the canvas
     let n = 0; const v = new Vector3();

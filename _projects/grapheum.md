@@ -5,8 +5,8 @@ short: Grapheum
 shape: graph
 control: Year
 note: "The demo bibliography on graph neural networks: 224 papers and their citations. Older papers are lower."
-group: recent
-order: 2
+group: personal
+order: 11
 period: 2026
 tools: Python, TypeScript, React, OpenAlex, Cloudflare Workers
 image: /assets/img/grapheum/map.webp

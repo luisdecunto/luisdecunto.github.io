@@ -5,8 +5,8 @@ short: Nuclear fuel tubes
 shape: tube
 control: Bend
 note: "A tube bent to a U. Colour shows where the wall is stretched and where it is compressed, from the geometry alone."
-group: research
-order: 14
+group: professional
+order: 4
 period: 2017 – 2018
 where: CONUAR FAE, Argentina
 tools: FEM

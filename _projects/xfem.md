@@ -5,8 +5,8 @@ short: XFEM fracture
 shape: crack
 control: Crack length
 note: "A plate that opens at a crack. Displacement and stress come from the exact solution near the tip."
-group: research
-order: 13
+group: professional
+order: 5
 period: 2017 – 2018
 where: Instituto Tecnológico de Buenos Aires (ITBA)
 tools: MATLAB, XFEM

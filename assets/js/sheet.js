@@ -61,7 +61,7 @@ function recolour() {
 document.addEventListener('theme', recolour);
 
 const loads = {}; let k = 1, turn = [0, 0], view = [...SHAPES.wave.view], dirty = true, onStage = false, wanted = '';
-const load = name => loads[name] ??= Promise.resolve(SHAPES[name].load?.(DATA)).then(() => { if (name === 'graph') { extra.graph = wires(shapes.lines, 'graph'); recolour(); } });
+const load = name => loads[name] ??= Promise.resolve(SHAPES[name].load?.(DATA)).then(() => { const l = { graph: shapes.lines, denmark: shapes.route }[name]; if (l) { extra[name] = wires(l, name); recolour(); } });
 async function morph(name) {
   wanted = name; if (name === shape) return;
   try { await load(name); } catch { return; } // without its data the sheet keeps the last shape
@@ -117,6 +117,7 @@ function frame(ms) {
   geometry.attributes.position.needsUpdate = geometry.attributes.color.needsUpdate = true;
   for (const [name, l] of Object.entries(extra)) { const goal = name === shape ? ease(k * 2 - 1) : 0; l.material.opacity = calm.matches ? goal : mix(l.material.opacity, goal, .12); l.visible = l.material.opacity > .01; }
   if (shape === 'graph') extra.graph.geometry.setDrawRange(0, SHAPES.graph.edgesUntil(p) * 2);
+  if (shape === 'denmark') extra.denmark.geometry.setDrawRange(0, Math.max(0, Math.floor(SHAPES.denmark.done(p)) - 1) * 2);
   const tall = shape === 'flow' ? ease(k * 2 - 1) : 0; pillar.scale.y = Math.max(.001, calm.matches ? tall : mix(pillar.scale.y, tall, .15)); pillar.visible = pillar.scale.y > .02;
 
   // put the sheet in the box of the start page or of the stage, and keep it there while the page scrolls

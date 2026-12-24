@@ -5,8 +5,8 @@ short: Kirigami
 shape: kirigami
 control: Fold
 note: "Flaps between the cuts fold up. A sketch of the geometry, not a result of the project."
-group: research
-order: 11
+group: professional
+order: 2
 period: 2021 – 2025
 where: Aarhus University
 tools: MATLAB, Python, experimental mechanics

@@ -5,9 +5,9 @@ short: BLOSS
 shape: flow
 control: Moment in the cycle
 note: "Whirls behind a pillar, calculated with OpenFOAM in one of the benchmarks. Height and colour show the rotation of the water."
-group: recent
-order: 1
-period: 2026, in progress
+group: personal
+order: 10
+period: 2026
 tools: Python, OpenFOAM, FEniCSx, GetFEM, code_aster, MFEM, preCICE, LAMMPS, Chrono, Aphros
 image: /assets/img/bloss/flag.webp
 links:

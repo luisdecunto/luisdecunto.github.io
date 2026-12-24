@@ -5,8 +5,8 @@ short: Planform
 shape: home
 control: Wall height
 note: "From a flat plan to a home with walls, doors and windows. An invented home, drawn for this page."
-group: recent
-order: 3
+group: personal
+order: 12
 period: 2026
 tools: TypeScript, React, Three.js, Cloudflare Workers
 image: /assets/img/planform/planform.webp

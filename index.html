@@ -9,10 +9,10 @@ sheet: true
     <img class="portrait" src="{{ '/assets/img/profile_pic.jpg' | relative_url }}" alt="Luis De Cunto" width="96" height="96">
     <h1>Luis De Cunto</h1>
     <p class="role">Industrial PhD student at IFF and Aarhus University</p>
-    <p>I am a mechanical engineer working with simulation, numerical methods and machine learning. I also build web tools, mostly for problems I run into myself.</p>
+    <p>I work on food rheology with simulations and machine learning. I am a mechanical engineer by training, and in my free time I build things: open benchmarks, web tools and games.</p>
     <p class="links">
       <a class="go" href="#projects">Projects</a>
-      <a class="go line" href="{{ '/assets/pdf/CV_DeCunto_Luis.pdf' | relative_url }}">CV (PDF)</a>
+      <a class="go line" href="#experience">Experience</a>
     </p>
   </div>
   <div id="hero-box" aria-hidden="true"></div>
@@ -34,13 +34,13 @@ sheet: true
     </div>
     <div class="panels">
       {% for p in projects %}
-      <article class="panel" data-group="{% if p.group == 'recent' %}Recent{% else %}Research and industry{% endif %}" data-short="{{ p.short | default: p.title | escape }}" data-period="{{ p.period | escape }}" data-shape="{{ p.shape }}" data-control="{{ p.control | escape }}" data-note="{{ p.note | escape }}">
+      <article class="panel" data-group="{% if p.group == 'professional' %}Professional and academic{% else %}Personal projects{% endif %}" data-short="{{ p.short | default: p.title | escape }}" data-period="{{ p.period | escape }}" data-shape="{{ p.shape }}" data-control="{{ p.control | escape }}" data-note="{{ p.note | escape }}">
         <h3>{{ p.title }}</h3>
         <p>{{ p.summary }}</p>
         <p class="muted">{{ p.tools }}</p>
         <p class="links">
           <a class="go" href="{{ p.url | relative_url }}">About this project</a>
-          {% if p.group == 'recent' %}{% for link in p.links limit: 1 %}<a class="go line" href="{{ link.url }}">{{ link.label }}</a>{% endfor %}{% endif %}
+          {% if p.group == 'personal' %}{% for link in p.links limit: 1 %}<a class="go line" href="{{ link.url }}">{{ link.label }}</a>{% endfor %}{% endif %}
         </p>
       </article>
       {% endfor %}
@@ -56,6 +56,7 @@ sheet: true
       <div>
         <h3>Industrial PhD student</h3>
         <p class="muted">IFF and Aarhus University, Denmark</p>
+        <p>Food rheology, simulations and machine learning.</p>
       </div>
     </li>
     <li>

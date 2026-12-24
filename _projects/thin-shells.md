@@ -5,8 +5,8 @@ short: Thin shells
 shape: cone
 control: Push
 note: "A disc pushed into a ring becomes a developable cone. Colour shows the curvature, from a simple formula."
-group: research
-order: 12
+group: professional
+order: 3
 period: 2020 – 2021
 where: Aarhus University
 tools: ABAQUS, MATLAB, Python, differential geometry

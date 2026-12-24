@@ -210,6 +210,62 @@ const tube = {
   },
 };
 
+/* IndfødsRigtig: the regions of Denmark rise one by one along the journey of 41 stops. */
+let dk; export let route;
+const FIRST = [0, 5, 12, 18, 25, 28, 21, 31]; // the stop at which each region begins, in the order of the grid
+const denmark = {
+  async load(base) {
+    dk = await (await fetch(base + 'denmark.json')).json(); dk.w = 4; dk.h = 3.16;
+    const land = (i, j) => i >= 0 && i < NX && j >= 0 && j < NY && dk.grid[j * NX + i] !== '.';
+    dk.cells = []; dk.sides = [];
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) if (land(i, j)) {
+      const r = +dk.grid[j * NX + i]; dk.cells.push([i, j, r]);
+      for (const [a, b, x1, z1, x2, z2] of [[0, 1, i, j + 1, i + 1, j + 1], [1, 0, i + 1, j + 1, i + 1, j], [0, -1, i + 1, j, i, j], [-1, 0, i, j, i, j + 1]]) if (!land(i + a, j + b) || dk.grid[(j + b) * NX + i + a] !== dk.grid[j * NX + i]) dk.sides.push([x1, z1, x2, z2, r]);
+    }
+    dk.at = dk.stops.map(([x, y]) => [(x - .5) * dk.w, (y - .5) * dk.h]);
+    route = new Float32Array(dk.at.slice(1).flatMap((b, i) => [dk.at[i][0], .36, dk.at[i][1], b[0], .36, b[1]]));
+  },
+  done: p => p * 41,
+  write(P, C, t, p) {
+    const at = this.done(p), X = i => (i / NX - .5) * dk.w, Z = j => (j / NY - .5) * dk.h, up = FIRST.map(f => .06 + .22 * smooth((at - f) / 1.5)), tint = FIRST.map(f => .04 + .5 * smooth((at - f) / 1.5) * (.55 + f / 70)); let c = 0;
+    for (const [i, j, r] of dk.cells) { corner(P, c, 0, X(i), up[r], Z(j)); corner(P, c, 1, X(i), up[r], Z(j + 1)); corner(P, c, 2, X(i + 1), up[r], Z(j + 1)); corner(P, c, 3, X(i + 1), up[r], Z(j)); paint(C, c++, HEAT, tint[r]); }
+    dk.at.forEach(([x, z], n) => { c = ball(P, C, c, x, .36, z, .034 * smooth(at - n), 4, 6, () => 1); });
+    for (const [a, b, d, e, r] of dk.sides) { if (c >= N) break; corner(P, c, 0, X(a), 0, Z(b)); corner(P, c, 1, X(d), 0, Z(e)); corner(P, c, 2, X(d), up[r], Z(e)); corner(P, c, 3, X(a), up[r], Z(b)); paint(C, c++, HEAT, tint[r]); }
+    for (; c < N; c++) collapse(P, C, c);
+  },
+};
+function ball(P, C, c, x, y, z, r, lat, lon, heat) {
+  const put = (m, a, b) => { const s = Math.sin(a / lat * PI) * r, f = b / lon * 2 * PI; corner(P, c, m, x + s * Math.cos(f), y + Math.cos(a / lat * PI) * r, z + s * Math.sin(f)); };
+  for (let a = 0; a < lat; a++) for (let b = 0; b < lon; b++, c++) { put(0, a, b); put(1, a + 1, b); put(2, a + 1, b + 1); put(3, a, b + 1); paint(C, c, HEAT, heat((a + .5) / lat * PI, (b + .5) / lon * 2 * PI)); }
+  return c;
+}
+
+/* Draft Five: half a court with the five positions, and a shot. Metres times .23, only the ball and the ring are larger. */
+const M = .23, RIM = [1.35, 3.05 * M], BR = .13;
+const SPOTS = [[-8.4, 0], [-5.4, 5.2], [-1.5, -6.1], [-2.6, 3], [-1.2, -1.6]]; // PG SG SF PF C, metres from the ring
+const court = {
+  write(P, C, t, p) {
+    let c = 0; const G = 58, x0 = RIM[0] - 12.4 * M, x1 = RIM[0] + 1.6 * M, zw = 15 * M;
+    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++, c++) {
+      const X = u => mix(x0, x1, u / G), Z = v => (v / G - .5) * zw;
+      corner(P, c, 0, X(i), 0, Z(j)); corner(P, c, 1, X(i), 0, Z(j + 1)); corner(P, c, 2, X(i + 1), 0, Z(j + 1)); corner(P, c, 3, X(i + 1), 0, Z(j));
+      const x = (X(i + .5) - RIM[0]) / M, z = Z(j + .5) / M, w = .14, r = Math.hypot(x, z), key = x > -4.2 && Math.abs(z) < 2.45;
+      const line = i === 0 || i === G - 1 || j === 0 || j === G - 1 || (x < 0 ? Math.abs(r - 6.75) < w : Math.abs(Math.abs(z) - 6.7) < w) || (x > -4.35 && Math.abs(Math.abs(z) - 2.45) < w) || (Math.abs(x + 4.2) < w && Math.abs(z) < 2.5) || (x < -4.2 && Math.abs(Math.hypot(x + 4.2, z) - 1.8) < w) || Math.hypot(x + 12.4, z) < 1.9 && Math.hypot(x + 12.4, z) > 1.6;
+      const spot = SPOTS.findIndex(([a, b]) => Math.hypot(x - a, z - b) < .62);
+      if (spot >= 0) paintKind(C, c, spot); else paint(C, c, HEAT, line ? 0 : key ? .42 : .27);
+    }
+    const s = SPOTS[1], a = [RIM[0] + s[0] * M, .45, s[1] * M], fly = clamp(p / .62), fall = clamp((p - .62) / .16), hop = clamp((p - .78) / .22);
+    const path = f => [mix(a[0], RIM[0], f), mix(a[1], RIM[1] + .04, f) + 4 * .62 * f * (1 - f), mix(a[2], 0, f)];
+    let [x, y, z] = path(fly); if (fall > 0) y = mix(RIM[1] + .04, BR, fall * fall); if (hop > 0) { y = BR + .26 * 4 * hop * (1 - hop) * (1 - hop); x -= hop * .25; }
+    const roll = p * 14; c = ball(P, C, c, x, y, z, BR, 20, 40, (e, f) => { f += roll; return Math.abs(Math.cos(e)) < .09 || Math.abs(Math.sin(f)) < .1 || Math.abs(Math.abs(Math.cos(e)) - .62 - .25 * Math.abs(Math.sin(f))) < .05 ? .95 : .5; });
+    for (let k = 1; k <= 14; k++) { const f = k / 15 * .97, q = path(f); c = ball(P, C, c, ...q, f < fly ? .024 : 0, 4, 6, () => .5); } // where the ball has been
+    for (let i = 0; i < 28; i++) for (let j = 0; j < 5; j++, c++) [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]].forEach(([u, v], m) => { const f = u / 14 * PI, g = v / 2.5 * PI, d = .165 + .014 * Math.cos(g); corner(P, c, m, RIM[0] + d * Math.cos(f), RIM[1] + .014 * Math.sin(g), d * Math.sin(f)); paint(C, c, HEAT, .62); });
+    const slab = (x, y0, y1, z0, z1, n, m, h) => { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++, c++) { const Y = v => mix(y0, y1, v / m), Q = u => mix(z0, z1, u / n); corner(P, c, 0, x, Y(j), Q(i)); corner(P, c, 1, x, Y(j), Q(i + 1)); corner(P, c, 2, x, Y(j + 1), Q(i + 1)); corner(P, c, 3, x, Y(j + 1), Q(i)); paint(C, c, HEAT, h); } };
+    slab(RIM[0] + .2, 2.9 * M, 4 * M, -.9 * M, .9 * M, 10, 6, 0); slab(RIM[0] + .22, 0, 2.95 * M, -.03, .03, 1, 10, 0);
+    for (; c < N; c++) collapse(P, C, c);
+  },
+};
+
 // view: turn around the vertical, tilt, and the width of the shape in the units used here
 export const SHAPES = {
   wave: { ...wave, view: [-.45, .62, 5.9] },
@@ -220,5 +276,7 @@ export const SHAPES = {
   kirigami: { ...kirigami, start: 0.6, view: [-.4, .72, 5.6], speed: .14 },
   cone: { ...cone, start: 0.45, view: [1.2, .62, 4.6], speed: .16 },
   crack: { ...crack, start: 0.35, view: [-.25, .86, 5.2], speed: .14 },
+  denmark: { ...denmark, start: .3, view: [-.2, .8, 4.6], speed: .1 },
+  court: { ...court, start: .1, view: [-.55, .5, 4.7], speed: .26, loop: true },
   tube: { ...tube, start: 0.55, view: [-.4, .75, 5.6], speed: .16 },
 };

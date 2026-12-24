@@ -2,93 +2,45 @@
 layout: default
 world: true
 ---
-{%- assign list = site.projects | sort: "order" -%}
+{%- assign list = site.projects | sort: "order" -%}{%- assign work = list | where: "group", "professional" -%}{%- assign personal = list | where: "group", "personal" -%}
 <canvas id="gl" aria-hidden="true"></canvas>
 <main id="world">
-  <section class="place" id="home" data-x="0" data-y="0" data-name="Luis" data-shape="wave">
+  <section class="place" id="work" data-name="Work" data-shape="steps" data-p="1">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>Work</h2>
+      <p>I simulate how things deform, flow and break, and use machine learning where a simulation is too slow.</p>
+      <div class="cv">
+        <details name="cv" data-p="1" open><summary><span>2026 – now</span><b>Industrial PhD student</b></summary><p>IFF and Aarhus University. Food rheology, with simulations and machine learning. Since July 2026.</p></details>
+        <details name="cv" data-p="0.75"><summary><span>2021 – 2025</span><b>Research Assistant</b></summary><p>Aarhus University. FEM simulation of thermoforming, a surrogate model to predict springback, and kirigami metamaterials.</p></details>
+        <details name="cv" data-p="0.5"><summary><span>2019 – 2021</span><b>M.Sc. in Mechanical Engineering</b></summary><p>Aarhus University. Thesis on stress localization in thin shells. Alongside: research assistant in simulation and automation, and teaching assistant in mechanics and physics.</p></details>
+        <details name="cv" data-p="0.25"><summary><span>2017 – 2018</span><b>Graduate Trainee</b></summary><p>CONUAR FAE, Argentina. Simulation of cold pilgering and bending of zirconium and titanium alloy tubes, and support for tube production.</p></details>
+        <details name="cv" data-p="0"><summary><span>2011 – 2018</span><b>Mechanical Engineering degree</b></summary><p>ITBA, Buenos Aires. Final project: a hydraulic fracturing model with XFEM, written in MATLAB.</p></details>
+        <details name="cv" data-p="2"><summary><span>Skills</span><b>Python, MATLAB, ABAQUS, COMSOL</b></summary><p>Also ANSYS, SolidWorks, Siemens NX, CATIA, scikit-learn and Gaussian processes. Spanish (native), English (fluent), Italian and Danish (intermediate), German (basic).</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="place" id="home" data-name="Luis" data-shape="wave">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
       <img class="portrait" src="{{ '/assets/img/profile_pic.jpg' | relative_url }}" alt="Luis De Cunto" width="84" height="84" draggable="false">
       <h1>Luis De Cunto</h1>
       <p class="when">Industrial PhD student at IFF and Aarhus University</p>
-      <p>I work on food rheology with simulations and machine learning. I am a mechanical engineer by training, and in my free time I build things: open benchmarks, web tools and games.</p>
-      <p class="ways"><a href="#kirigami"><b>Work</b> to the left</a><a href="#bloss"><b>Own projects</b> to the right</a></p>
-      <p class="hint"><span class="touch">Swipe in any direction. Pinch to see the whole map.</span><span class="mouse">Drag, scroll or use the arrow keys. M shows the whole map.</span></p>
+      <p>Mechanical engineer in Aarhus, Denmark. I work with simulation, food rheology and machine learning.</p>
     </div>
   </section>
 
-{% for group in (0..1) %}{% if group == 0 %}{% assign part = list | where: "group", "professional" %}{% assign side = -1 %}{% else %}{% assign part = list | where: "group", "personal" %}{% assign side = 1 %}{% endif %}{% for p in part %}
-  <section class="place" id="{{ p.slug }}" data-x="{{ forloop.index | times: side }}" data-y="0" data-name="{{ p.short | default: p.title | escape }}" data-project="{{ p.slug }}" data-shape="{{ p.shape }}">
+  <section class="place" id="personal" data-name="Personal" data-shape="five">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
-      <p class="when">{% if group == 0 %}Professional work{% else %}Personal project{% endif %}, {{ p.period }}</p>
-      <h2>{{ p.short | default: p.title }}</h2>
-      <p>{{ p.summary }}</p>
-      {% include slider.html id=p.slug label=p.control %}
-      <p class="note">{{ p.note }}</p>
-      <p class="links"><a class="cut enter" href="{{ p.url | relative_url }}">Go in</a>{% if group == 1 %}{% for link in p.links limit: 1 %}<a class="cut" href="{{ link.url }}">{{ link.label }}</a>{% endfor %}{% endif %}</p>
-    </div>
-  </section>
-{% endfor %}{% endfor %}
-  <section class="place" id="exp-1" data-x="1" data-y="1" data-name="Skills" data-shape="steps" data-p="2">
-    <div class="stage" aria-hidden="true"></div>
-    <div class="words">
-      <h2>Skills</h2>
-      <dl class="facts"><div><dt>Simulation and CAD</dt><dd>ABAQUS, ANSYS, COMSOL, SolidWorks, Siemens NX, CATIA</dd></div><div><dt>Programming</dt><dd>Python, MATLAB</dd></div><div><dt>Machine learning</dt><dd>Scikit-learn, NumPy, Pandas, Gaussian processes</dd></div><div><dt>Languages</dt><dd>Spanish (native), English (fluent), Italian and Danish (intermediate), German (basic)</dd></div></dl>
-    </div>
-  </section>
-  <section class="place" id="exp-2" data-x="0" data-y="1" data-name="Experience" data-shape="steps" data-p="1">
-    <div class="stage" aria-hidden="true"></div>
-    <div class="words">
-      <p class="when">July 2026 – present</p>
-      <h2>Industrial PhD student</h2>
-      <p class="muted">IFF and Aarhus University, Denmark</p>
-      <p>Food rheology, simulations and machine learning.</p>
-      <p class="links"><a class="cut" href="{% link _posts/2026-12-24-machine-learning-from-the-physics-side.md %}">How I got here</a></p>
-    </div>
-  </section>
-  <section class="place" id="exp-3" data-x="-1" data-y="1" data-name="2021 – 2025" data-shape="steps" data-p="0.75">
-    <div class="stage" aria-hidden="true"></div>
-    <div class="words">
-      <p class="when">2021 – 2025</p>
-      <h2>Research Assistant</h2>
-      <p class="muted">Aarhus University, Denmark</p>
-      <p>Applied mechanics and manufacturing: FEM simulation of thermoforming, a surrogate model to predict springback, and kirigami metamaterials.</p>
-      <p class="links"><a class="cut" href="#kirigami">Kirigami</a></p>
-    </div>
-  </section>
-  <section class="place" id="exp-4" data-x="-2" data-y="1" data-name="2019 – 2021" data-shape="steps" data-p="0.5">
-    <div class="stage" aria-hidden="true"></div>
-    <div class="words">
-      <p class="when">2019 – 2021</p>
-      <h2>M.Sc. in Mechanical Engineering</h2>
-      <p class="muted">Aarhus University, Denmark</p>
-      <p>Thesis on stress localization in thin shells. Alongside: Research Assistant in simulation and automation, and Teaching Assistant in vibrations, continuum mechanics, dynamical systems and physics.</p>
-      <p class="links"><a class="cut" href="#thin-shells">The thesis</a></p>
-    </div>
-  </section>
-  <section class="place" id="exp-5" data-x="-3" data-y="1" data-name="2017 – 2018" data-shape="steps" data-p="0.25">
-    <div class="stage" aria-hidden="true"></div>
-    <div class="words">
-      <p class="when">2017 – 2018</p>
-      <h2>Young Graduate Trainee</h2>
-      <p class="muted">CONUAR FAE, Argentina</p>
-      <p>Simulation of cold pilgering and bending of zirconium and titanium alloy tubes, and support for tube production projects.</p>
-      <p class="links"><a class="cut" href="#nuclear">The tubes</a></p>
-    </div>
-  </section>
-  <section class="place" id="exp-6" data-x="-4" data-y="1" data-name="2011 – 2018" data-shape="steps" data-p="0">
-    <div class="stage" aria-hidden="true"></div>
-    <div class="words">
-      <p class="when">2011 – 2018</p>
-      <h2>Mechanical Engineer</h2>
-      <p class="muted">Instituto Tecnológico de Buenos Aires (ITBA), Argentina</p>
-      <p>Final project: a hydraulic fracturing model with XFEM.</p>
-      <p class="links"><a class="cut" href="#xfem">The crack</a></p>
+      <h2>Personal projects</h2>
+      <p>Things I build in my free time, mostly because I wanted to use them myself.</p>
+      <p class="list">{% for p in personal %}<a href="#{{ p.slug }}"><b>{{ p.short }}</b> {{ p.gist }}</a>{% endfor %}</p>
     </div>
   </section>
 
-  <section class="place" id="contact" data-x="0" data-y="-1" data-name="Contact" data-shape="plane">
+  <section class="place" id="contact" data-up="home" data-name="Contact" data-shape="plane">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
       <h2>Contact</h2>
@@ -97,14 +49,30 @@ world: true
     </div>
   </section>
 
-  <nav id="map" aria-label="Map of all places">
-    <a data-to="home" href="#home">Luis</a><a data-to="contact" href="#contact">Contact</a>
+{% for group in (0..1) %}{% if group == 0 %}{% assign part = work %}{% else %}{% assign part = personal %}{% endif %}{% for p in part %}
+  <section class="place" id="{{ p.slug }}" data-up="{% if group == 0 %}work{% else %}personal{% endif %}" data-name="{{ p.short | default: p.title | escape }}" data-project="{{ p.slug }}" data-shape="{{ p.shape }}" data-href="{{ p.url | relative_url }}">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>{{ p.short | default: p.title }}</h2>
+      <p class="when">{% if p.where %}{{ p.where }}, {% endif %}{{ p.period }}</p>
+      <p>{{ p.summary }}</p>
+      {% include slider.html id=p.slug label=p.control %}
+      <p class="note">{{ p.note }}</p>
+      {% if group == 1 %}<p class="links">{% for link in p.links limit: 1 %}<a class="cut" href="{{ link.url }}">{{ link.label }}</a>{% endfor %}</p>{% endif %}
+    </div>
+  </section>
+{% endfor %}{% endfor %}
+
+  <nav id="map" aria-label="Everything at a glance">
+    <a data-to="work" href="#work">Work</a><a data-to="home" href="#home">Luis</a><a data-to="personal" href="#personal">Personal</a><a data-to="contact" href="#contact">Contact</a>
     {% for p in list %}<a data-to="{{ p.slug }}" href="#{{ p.slug }}">{{ p.short | default: p.title }}</a>{% endfor %}
-    <a data-to="exp-6" href="#exp-6">2011</a><a data-to="exp-5" href="#exp-5">2017</a><a data-to="exp-4" href="#exp-4">2019</a><a data-to="exp-3" href="#exp-3">2021</a><a data-to="exp-2" href="#exp-2">PhD</a><a data-to="exp-1" href="#exp-1">Skills</a>
   </nav>
 
-  <nav id="edges" aria-label="Neighbours">
-    <a id="to-up" href="#contact"><span></span></a><a id="to-left" href="#kirigami"><span></span></a><a id="to-right" href="#bloss"><span></span></a><a id="to-down" href="#exp-2"><span></span></a>
+  <nav id="ways" aria-label="Where to go from here">
+    <a id="to-up" href="#work" hidden><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 11l7-7 7 7"/></svg><span></span></a>
+    <a id="to-left" href="#work"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3L5 10l7 7"/></svg><span>Work</span></a>
+    <a id="to-down" href="#work" hidden><span></span><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 5l7 7 7-7"/></svg></a>
+    <a id="to-right" href="#personal"><span>Personal</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3l7 7-7 7"/></svg></a>
   </nav>
   <p id="said" class="unseen" aria-live="polite"></p>
 </main>

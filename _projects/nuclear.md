@@ -1,7 +1,7 @@
 ---
 title: Nuclear Fuel Production
 summary: Simulation of tube manufacturing, to choose tools and process parameters for zirconium and titanium alloy tubes.
-short: Nuclear fuel tubes
+short: Nuclear tubes
 shape: tube
 control: Bend
 note: "A tube bent to a U. Colour shows where the wall is stretched and where it is compressed, from the geometry alone."

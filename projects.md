@@ -1,4 +1,4 @@
 ---
 permalink: /projects/
-redirect_to: /#kirigami
+redirect_to: /#work
 ---

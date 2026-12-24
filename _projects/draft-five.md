@@ -2,6 +2,7 @@
 title: Draft Five
 summary: A basketball game. You draft five players from real NBA seasons and play 82 games with their real box scores.
 short: Draft Five
+gist: a basketball draft game
 shape: court
 control: Shot
 note: "Half a court with the five positions of the draft. The shot is a drawing, not taken from the game."

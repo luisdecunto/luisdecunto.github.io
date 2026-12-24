@@ -2,6 +2,7 @@
 title: Planform
 summary: Turns a picture of a floorplan into an editable 3D model of the home, in the browser.
 short: Planform
+gist: turns a floorplan into a 3D home
 shape: home
 control: Wall height
 note: "From a flat plan to a home with walls, doors and windows. An invented home, drawn for this page."

@@ -59,7 +59,7 @@
 }
 :root[data-project="draft-five"] .frame { background: var(--bg); border: 1px solid var(--line); outline: 4px double var(--line); outline-offset: -11px; box-shadow: 0 14px 40px #1d0f0459; margin: .5rem .6rem; padding: 1.75rem clamp(1.5rem, 5vw, 3.25rem); flex-basis: min(calc(100vw - 1.2rem), 52rem); }
 :root[data-project="draft-five"] .facts, :root[data-project="draft-five"] .note, :root[data-project="draft-five"] .control label { font-family: "Courier New", ui-monospace, monospace; }
-:root[data-project="draft-five"] .low .cut::after, :root[data-project="draft-five"] .dot i, :root[data-project="draft-five"] #theme i, :root[data-project="draft-five"] .rowmap i { background: var(--on-desk); }
+:root[data-project="draft-five"] .dot i { background: var(--on-desk); }
 
 /* Thermoforming: the light blue tool with its curvature map */
 :root[data-project="thermoforming"] {

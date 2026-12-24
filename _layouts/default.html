@@ -22,9 +22,8 @@
 </head>
 <body>
   <header class="top">
-    <a class="name" href="{% if page.world %}#home{% else %}{{ '/' | relative_url }}{% endif %}">{{ site.title }}</a>
-    <a id="where" href="{% if page.world %}#map{% else %}{{ '/#map' | relative_url }}{% endif %}" aria-label="Open the map">{% include where.html here=page.slug %}</a>
-    <button id="theme" type="button" hidden><i></i></button>
+    {% if page.shape %}<a class="name out" href="{{ '/#' | append: page.slug | relative_url }}"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 11l7-7 7 7"/></svg><span>{{ page.short }}</span></a>{% elsif page.world %}{% else %}<a class="name" href="{{ '/' | relative_url }}">{{ site.title }}</a>{% endif %}
+    <button id="theme" type="button" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg></button>
   </header>
   {{ content }}
   <script type="module" src="{{ '/assets/js/theme.js' | relative_url }}"></script>

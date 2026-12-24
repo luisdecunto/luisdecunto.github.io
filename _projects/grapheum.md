@@ -2,6 +2,7 @@
 title: Grapheum
 summary: Turns a bibliography into an interactive citation map, to see how papers connect and which ones are missing.
 short: Grapheum
+gist: maps which papers cite each other
 shape: graph
 control: Year
 note: "The demo bibliography on graph neural networks: 224 papers and their citations. Older papers are lower."

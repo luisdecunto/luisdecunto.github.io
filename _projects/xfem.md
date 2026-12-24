@@ -1,7 +1,7 @@
 ---
 title: XFEM Hydraulic Fracturing
 summary: A MATLAB code that solves the rock, the fluid in the crack and the growth of the crack together.
-short: XFEM fracture
+short: XFEM
 shape: crack
 control: Crack length
 note: "A plate that opens at a crack. Displacement and stress come from the exact solution near the tip."

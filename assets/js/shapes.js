@@ -299,8 +299,8 @@ const plane = {
 /* The map: one card per place, a small picture of its shape seen from above, made of the same cells. */
 export const cards = [];
 export const CARD = 318; // cells of one card
-export function picture(name, p, look, wide) { // wide: width through height of the card
-  const m = Math.max(4, Math.floor(Math.sqrt(CARD / wide))), n = Math.floor(CARD / m), P = new Float32Array(N * 12), C = new Float32Array(N * 3), out = { n, m, colour: new Float32Array(n * m * 3), high: new Float32Array(n * m).fill(-9) };
+export function picture(name, p, look, wide, cells = CARD) { // wide: width through height of the card
+  const m = Math.max(4, Math.floor(Math.sqrt(cells / wide))), n = Math.floor(cells / m), P = new Float32Array(N * 12), C = new Float32Array(N * 3), out = { n, m, colour: new Float32Array(n * m * 3), high: new Float32Array(n * m).fill(-9) };
   use(look); SHAPES[name].write(P, C, 0, p);
   let x0 = 9, x1 = -9, z0 = 9, z1 = -9; const q = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) { const k = i * 12; for (let d = 0; d < 3; d++) q[i * 3 + d] = (P[k + d] + P[k + 6 + d]) / 2; if (Math.abs(P[k] - P[k + 6]) + Math.abs(P[k + 2] - P[k + 8]) + Math.abs(P[k + 1] - P[k + 7]) < 1e-5) { q[i * 3 + 1] = -99; continue; } x0 = Math.min(x0, q[i * 3]); x1 = Math.max(x1, q[i * 3]); z0 = Math.min(z0, q[i * 3 + 2]); z1 = Math.max(z1, q[i * 3 + 2]); }
@@ -311,20 +311,22 @@ export function picture(name, p, look, wide) { // wide: width through height of 
   }
   return out;
 }
-const map = {
-  write(P, C, t) {
-    let c = 0;
-    for (const [k, a] of cards.entries()) {
-      const { n, m, colour, high } = a.picture, s = Math.min(a.w / n, a.h / m) * .47;
-      for (let v = 0; v < m; v++) for (let u = 0; u < n; u++, c++) {
-        const i = v * n + u, x = a.x + (u + .5 - n / 2) * s / .47, z = a.z + (v + .5 - m / 2) * s / .47, r = high[i] < -5 ? 0 : s, y = Math.max(-.2, high[i] * .12) + .03 * Math.sin(u * .4 + v * .3 + t + k);
-        corner(P, c, 0, x - r, y, z - r); corner(P, c, 1, x - r, y, z + r); corner(P, c, 2, x + r, y, z + r); corner(P, c, 3, x + r, y, z - r);
-        for (let d = 0; d < 3; d++) C[c * 3 + d] = colour[i * 3 + d];
-      }
+const lay = (P, C, t, list, high) => {
+  let c = 0;
+  for (const [k, a] of list.entries()) {
+    const { n, m, colour, high: h } = a.picture, d = Math.min(a.w / n, a.h / m), s = d * .47;
+    for (let v = 0; v < m; v++) for (let u = 0; u < n; u++, c++) {
+      const i = v * n + u, x = a.x + (u + .5 - n / 2) * d, z = a.z + (v + .5 - m / 2) * d, r = h[i] < -5 ? 0 : s, y = Math.max(-.2, h[i] * .12) * high + .03 * Math.sin(u * .4 + v * .3 + t + k);
+      corner(P, c, 0, x - r, y, z - r); corner(P, c, 1, x - r, y, z + r); corner(P, c, 2, x + r, y, z + r); corner(P, c, 3, x + r, y, z - r);
+      for (let q = 0; q < 3; q++) C[c * 3 + q] = colour[i * 3 + q];
     }
-    for (; c < N; c++) collapse(P, C, c);
-  },
+  }
+  for (; c < N; c++) collapse(P, C, c);
 };
+const map = { write: (P, C, t) => lay(P, C, t, cards, 1) };
+/* Personal: the pictures of its projects, laid out on a table. The page fills the list. */
+export const five = [];
+const table = { write: (P, C, t) => lay(P, C, t, five, 2.2) };
 
 // view: turn around the vertical, tilt, and the width of the shape in the units used here
 export const SHAPES = {
@@ -340,6 +342,7 @@ export const SHAPES = {
   court: { ...court, start: .1, view: [-.55, .5, 4.7], speed: .26, loop: true },
   steps: { ...steps, start: 1, view: [-.55, .55, 5.6] },
   plane: { ...plane, view: [-.7, .5, 4.6] },
+  five: { ...table, view: [-.35, .75, 5.2] },
   map: { ...map, view: [0, Math.PI / 2, 1] },
   tube: { ...tube, start: 0.55, view: [-.4, .75, 5.6], speed: .16 },
 };

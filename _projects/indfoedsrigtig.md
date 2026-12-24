@@ -2,6 +2,7 @@
 title: IndfødsRigtig
 summary: A study game for the Danish citizenship test, played as a journey through Denmark.
 short: IndfødsRigtig
+gist: a game to study for the Danish citizenship test
 shape: denmark
 control: Journey
 note: "The map of the game, drawn from its own data: 41 stops, from Skagen to Rådhuspladsen in Copenhagen."

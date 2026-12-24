@@ -2,6 +2,7 @@
 title: "BLOSS: Benchmark Library for Open Source Simulation"
 summary: How far can free simulation tools be pushed before they fail? The same kinds of problems, run in nine open source codes and compared with exact solutions and published experiments.
 short: BLOSS
+gist: puts free simulation tools to the test
 shape: flow
 control: Moment in the cycle
 note: "Whirls behind a pillar, calculated with OpenFOAM in one of the benchmarks. Height and colour show the rotation of the water."

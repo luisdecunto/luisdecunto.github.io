@@ -53,14 +53,14 @@ const geometry = new BufferGeometry(), index = new Uint32Array(N * 6);
 for (let i = 0; i < N; i++) index.set([0, 1, 2, 0, 2, 3].map(k => i * 4 + k), i * 6);
 geometry.setAttribute('position', new BufferAttribute(now, 3)); geometry.setAttribute('color', new BufferAttribute(colour, 3)); geometry.setIndex(new BufferAttribute(index, 1));
 const sheet = new Mesh(geometry, new MeshStandardMaterial({ vertexColors: true, flatShading: true, side: DoubleSide, metalness: .25, roughness: .55 })); sheet.frustumCulled = false; group.add(sheet);
-const hemi = new HemisphereLight(0xffffff, 0x8890a0, 1.6), sun = new DirectionalLight(0xffffff, 2.2); sun.position.set(-3, 6, 5); scene.add(hemi, sun);
+const hemi = new HemisphereLight(0xffffff, 0x9fbbe0, 1.6), sun = new DirectionalLight(0xffffff, 2.2); sun.position.set(-3, 6, 5); scene.add(hemi, sun);
 const wires = (array, name) => { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(array, 3)); const l = new LineSegments(g, new LineBasicMaterial({ transparent: true, opacity: 0 })); l.frustumCulled = false; l.name = name; group.add(l); return l; };
 const extra = { bend: wires(mould(), 'bend') };
 const pillar = new Mesh(new CylinderGeometry(PILLAR[2], PILLAR[2], 1.1, 40), new MeshStandardMaterial({ metalness: .4, roughness: .5 })); pillar.position.set(PILLAR[0], 0, PILLAR[1]); pillar.scale.y = .001; group.add(pillar);
 
 function recolour() {
   const dark = document.documentElement.dataset.theme === 'dark'; colours(dark);
-  hemi.intensity = dark ? 1.1 : 1.9; sun.intensity = dark ? 2 : 2.1;
+  hemi.intensity = dark ? 2 : 2.1; sun.intensity = 2;
   for (const l of Object.values(extra)) l.material.color.set(css('--wire'));
   pillar.material.color.set(css('--ink')); dirty = true;
 }

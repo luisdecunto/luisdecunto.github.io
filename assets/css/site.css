@@ -2,21 +2,21 @@
 @font-face { font-family: Figtree; font-weight: 400; font-display: swap; src: url(../fonts/figtree-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: Figtree; font-weight: 600; font-display: swap; src: url(../fonts/figtree-latin-600-normal.woff2) format("woff2"); }
 
-/* Colours: steel and its heat tints (straw, bronze, purple, blue) */
+/* Colours: shades of blue */
 :root {
   color-scheme: light;
-  --bg: #f3f5f8; --card: #ffffff; --ink: #171b26; --muted: #535c6d; --line: #d3d9e2;
-  --main: #2f52b0; --on-main: #ffffff; --tint: #a34d1c; --wire: #7d879a;
+  --bg: #f7f6f2; --bg-hero: #e9eff6; --card: #ffffff; --ink: #0b1b2b; --muted: #4c5a6b; --line: #d5deea;
+  --main: #1f5fa8; --on-main: #ffffff; --tint: #1f5fa8; --wire: #6b84a3;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #11141b; --card: #1a1f29; --ink: #edf0f5; --muted: #a5afc0; --line: #2f3746;
-  --main: #e9c877; --on-main: #171b26; --tint: #e39a63; --wire: #8b96aa;
+  --bg: #0b1b2b; --bg-hero: #112a45; --card: #12273d; --ink: #eef4fb; --muted: #a6b8cc; --line: #25405d;
+  --main: #86baf0; --on-main: #0b1b2b; --tint: #86baf0; --wire: #7395bb;
 }
 
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.6 Figtree, "Segoe UI", system-ui, sans-serif; transition: background-color .4s, color .4s; }
+body { margin: 0; background: linear-gradient(var(--bg) 3.75rem, var(--bg-hero)) fixed; color: var(--ink); font: 400 1.0625rem/1.6 Figtree, "Segoe UI", system-ui, sans-serif; transition: background-color .4s, color .4s; }
 .wrapper { max-width: 1280px; margin: 0 auto; padding-left: clamp(1.25rem, 4vw, 3.5rem); padding-right: clamp(1.25rem, 4vw, 3.5rem); }
 
 h1, h2, h3 { margin: 0; line-height: 1.1; text-wrap: balance; }

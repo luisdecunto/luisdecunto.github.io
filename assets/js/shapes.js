@@ -6,17 +6,17 @@ const node = new Float32Array(NW * (NY + 1) * 3), val = new Float32Array(NW * (N
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 
-// Steel that takes heat tints: grey, straw, bronze, purple, blue. A second map is for values with a sign.
+// Shades of blue: HEAT goes from little to much, SIGN from negative to positive, KIND holds groups.
 const rgb = h => [1, 3, 5].map(i => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
 const ramp = stops => { const s = stops.map(rgb), out = new Float32Array(768);
   for (let i = 0; i < 256; i++) { const x = i / 255 * (s.length - 1), k = Math.min(s.length - 2, x | 0); for (let c = 0; c < 3; c++) out[i * 3 + c] = mix(s[k][c], s[k + 1][c], x - k); }
   return out; };
-let HEAT, SIGN, KIND;
-export function colours(dark) {
-  const steel = dark ? '#8792a3' : '#c3cad4';
-  HEAT = ramp([steel, '#e9c877', '#cf7f3f', '#94467f', '#3a5fc0']);
-  SIGN = ramp(['#2c4fb0', '#6f8fd6', steel, '#e0a45a', '#b4552c']);
-  KIND = [rgb('#3a5fc0'), rgb('#e0b04c'), rgb('#94467f'), rgb('#c9692f'), rgb('#5fa7b5'), rgb(steel)];
+let HEAT, SIGN, KIND, PALE; // PALE: the place of a light blue in HEAT, for lines and walls
+export function colours(dark) { // more is darker on the light page, and brighter on the dark one
+  const blues = dark ? ['#3a5d86', '#3f78b3', '#559ae0', '#8fc4f7', '#eaf5ff'] : ['#d3e1f0', '#a3c4e6', '#5c97d6', '#1f5fa8', '#0a2c57'];
+  HEAT = ramp(blues); PALE = dark ? .8 : 0;
+  SIGN = ramp(dark ? ['#1d3f68', '#2f6cad', '#5c9fe0', '#a9d2f8', '#f2f9ff'] : ['#0a2c57', '#1f5fa8', '#5c97d6', '#a3c4e6', '#e6eff9']);
+  KIND = (dark ? ['#eaf5ff', '#8fc4f7', '#4a90d9', '#5ed0e0', '#2f6cad', '#6d87a5'] : ['#0a2c57', '#1f5fa8', '#5c97d6', '#1f93a8', '#8db6e2', '#aebdce']).map(rgb);
 }
 const paint = (C, i, map, x) => { const k = (clamp(x) * 255 | 0) * 3; C[i * 3] = map[k]; C[i * 3 + 1] = map[k + 1]; C[i * 3 + 2] = map[k + 2]; };
 const paintKind = (C, i, k) => { C[i * 3] = KIND[k][0]; C[i * 3 + 1] = KIND[k][1]; C[i * 3 + 2] = KIND[k][2]; };
@@ -120,8 +120,8 @@ const home = {
     for (const w of walls) {
       const dx = (w.b[1] - w.a[1]) / w.len * T, dz = -(w.b[0] - w.a[0]) / w.len * T, n = Math.max(1, Math.round(w.len / .12)), m = Math.max(1, Math.round((w.y1 - w.y0) * 7));
       const at = (s, side, y, k) => corner(P, c, k, mix(w.a[0], w.b[0], s) + dx * side, y, mix(w.a[1], w.b[1], s) + dz * side), Y = j => mix(w.y0, w.y1, j / m) * up;
-      for (const side of w.kind ? [0] : [-1, 1]) for (let j = 0; j < m; j++) for (let i = 0; i < n && c < N; i++, c++) { at(i / n, side, Y(j), 0); at((i + 1) / n, side, Y(j), 1); at((i + 1) / n, side, Y(j + 1), 2); at(i / n, side, Y(j + 1), 3); w.kind ? paintKind(C, c, 4) : paint(C, c, HEAT, 0); }
-      if (w.y1 === 1 || w.y1 === .38) for (let i = 0; i < n && c < N; i++, c++) { at(i / n, -1, w.y1 * up, 0); at(i / n, 1, w.y1 * up, 1); at((i + 1) / n, 1, w.y1 * up, 2); at((i + 1) / n, -1, w.y1 * up, 3); paint(C, c, HEAT, .5); }
+      for (const side of w.kind ? [0] : [-1, 1]) for (let j = 0; j < m; j++) for (let i = 0; i < n && c < N; i++, c++) { at(i / n, side, Y(j), 0); at((i + 1) / n, side, Y(j), 1); at((i + 1) / n, side, Y(j + 1), 2); at(i / n, side, Y(j + 1), 3); w.kind ? paintKind(C, c, 4) : paint(C, c, HEAT, PALE); }
+      if (w.y1 === 1 || w.y1 === .38) for (let i = 0; i < n && c < N; i++, c++) { at(i / n, -1, w.y1 * up, 0); at(i / n, 1, w.y1 * up, 1); at((i + 1) / n, 1, w.y1 * up, 2); at((i + 1) / n, -1, w.y1 * up, 3); paint(C, c, HEAT, PALE ? 1 : .5); }
     }
     for (; c < N; c++) collapse(P, C, c);
   },
@@ -252,16 +252,16 @@ const court = {
       const x = (X(i + .5) - RIM[0]) / M, z = Z(j + .5) / M, w = .14, r = Math.hypot(x, z), key = x > -4.2 && Math.abs(z) < 2.45;
       const line = i === 0 || i === G - 1 || j === 0 || j === G - 1 || (x < 0 ? Math.abs(r - 6.75) < w : Math.abs(Math.abs(z) - 6.7) < w) || (x > -4.35 && Math.abs(Math.abs(z) - 2.45) < w) || (Math.abs(x + 4.2) < w && Math.abs(z) < 2.5) || (x < -4.2 && Math.abs(Math.hypot(x + 4.2, z) - 1.8) < w) || Math.hypot(x + 12.4, z) < 1.9 && Math.hypot(x + 12.4, z) > 1.6;
       const spot = SPOTS.findIndex(([a, b]) => Math.hypot(x - a, z - b) < .62);
-      if (spot >= 0) paintKind(C, c, spot); else paint(C, c, HEAT, line ? 0 : key ? .42 : .27);
+      if (spot >= 0) paintKind(C, c, spot); else paint(C, c, HEAT, line ? PALE : key ? .42 : .27);
     }
     const s = SPOTS[1], a = [RIM[0] + s[0] * M, .45, s[1] * M], fly = clamp(p / .62), fall = clamp((p - .62) / .16), hop = clamp((p - .78) / .22);
     const path = f => [mix(a[0], RIM[0], f), mix(a[1], RIM[1] + .04, f) + 4 * .62 * f * (1 - f), mix(a[2], 0, f)];
     let [x, y, z] = path(fly); if (fall > 0) y = mix(RIM[1] + .04, BR, fall * fall); if (hop > 0) { y = BR + .26 * 4 * hop * (1 - hop) * (1 - hop); x -= hop * .25; }
-    const roll = p * 14; c = ball(P, C, c, x, y, z, BR, 20, 40, (e, f) => { f += roll; return Math.abs(Math.cos(e)) < .09 || Math.abs(Math.sin(f)) < .1 || Math.abs(Math.abs(Math.cos(e)) - .62 - .25 * Math.abs(Math.sin(f))) < .05 ? .95 : .5; });
-    for (let k = 1; k <= 14; k++) { const f = k / 15 * .97, q = path(f); c = ball(P, C, c, ...q, f < fly ? .024 : 0, 4, 6, () => .5); } // where the ball has been
+    const roll = p * 14; c = ball(P, C, c, x, y, z, BR, 20, 40, (e, f) => { f += roll; return Math.abs(Math.cos(e)) < .09 || Math.abs(Math.sin(f)) < .1 || Math.abs(Math.abs(Math.cos(e)) - .62 - .25 * Math.abs(Math.sin(f))) < .05 ? (PALE ? .1 : .95) : (PALE ? 1 : .55); });
+    for (let k = 1; k <= 14; k++) { const f = k / 15 * .97, q = path(f); c = ball(P, C, c, ...q, f < fly ? .024 : 0, 4, 6, () => PALE ? 1 : .75); } // where the ball has been
     for (let i = 0; i < 28; i++) for (let j = 0; j < 5; j++, c++) [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]].forEach(([u, v], m) => { const f = u / 14 * PI, g = v / 2.5 * PI, d = .165 + .014 * Math.cos(g); corner(P, c, m, RIM[0] + d * Math.cos(f), RIM[1] + .014 * Math.sin(g), d * Math.sin(f)); paint(C, c, HEAT, .62); });
     const slab = (x, y0, y1, z0, z1, n, m, h) => { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++, c++) { const Y = v => mix(y0, y1, v / m), Q = u => mix(z0, z1, u / n); corner(P, c, 0, x, Y(j), Q(i)); corner(P, c, 1, x, Y(j), Q(i + 1)); corner(P, c, 2, x, Y(j + 1), Q(i + 1)); corner(P, c, 3, x, Y(j + 1), Q(i)); paint(C, c, HEAT, h); } };
-    slab(RIM[0] + .2, 2.9 * M, 4 * M, -.9 * M, .9 * M, 10, 6, 0); slab(RIM[0] + .22, 0, 2.95 * M, -.03, .03, 1, 10, 0);
+    slab(RIM[0] + .2, 2.9 * M, 4 * M, -.9 * M, .9 * M, 10, 6, PALE); slab(RIM[0] + .22, 0, 2.95 * M, -.03, .03, 1, 10, PALE);
     for (; c < N; c++) collapse(P, C, c);
   },
 };

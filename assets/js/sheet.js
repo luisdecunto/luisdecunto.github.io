@@ -3,41 +3,47 @@ import { N, SHAPES, PILLAR, colours, push, step, mould } from './shapes.js';
 import * as shapes from './shapes.js';
 
 const $ = s => document.querySelector(s), DATA = new URL('../data/', import.meta.url).href;
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), canvas = $('#gl'), heroBox = $('#hero-box'), stage = $('#stage');
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), canvas = $('#gl'), heroBox = $('#hero-box');
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-/* ---------- the list of projects ---------- */
-const panels = [...document.querySelectorAll('.panel')], tabs = $('#tabs'), slider = $('#slider'), play = $('#play');
-let active = -1, shape = 'wave', auto = true, p = .5, phase = 0;
-$('#projects').classList.add('live');
-panels.forEach((el, i) => {
-  if (el.dataset.group !== panels[i - 1]?.dataset.group) tabs.append(Object.assign(document.createElement('p'), { className: 'group', textContent: el.dataset.group }));
-  const b = Object.assign(document.createElement('button'), { type: 'button', id: 'tab' + i });
-  b.append(Object.assign(document.createElement('span'), { textContent: el.dataset.short }), Object.assign(document.createElement('small'), { textContent: el.dataset.period }));
-  b.addEventListener('click', () => choose(i));
-  tabs.append(b); el.id = 'panel' + i;
-});
-const buttons = [...tabs.querySelectorAll('button')];
-tabs.addEventListener('keydown', e => {
-  const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return;
-  e.preventDefault(); const i = (active + d + panels.length) % panels.length; choose(i); buttons[i].focus();
-});
-function choose(i) {
-  active = i;
-  panels.forEach((el, j) => { el.hidden = j !== i; });
-  buttons.forEach((b, j) => b.setAttribute('aria-pressed', j === i));
-  const b = buttons[i]; if (tabs.scrollWidth > tabs.clientWidth) tabs.scrollTo({ left: b.offsetLeft - 20, behavior: calm.matches ? 'auto' : 'smooth' });
-  $('#control-name').textContent = panels[i].dataset.control; $('#note').textContent = panels[i].dataset.note;
-  auto = !calm.matches; restart(panels[i].dataset.shape); showAuto();
-  if (onStage) morph(panels[i].dataset.shape);
-  dirty = true;
-}
-// start where the shape already shows something
+/* ---------- the two lists of projects, professional and personal ---------- */
+let shape = 'wave', dirty = true, here = null; // here: the list whose stage holds the sheet, null on the start page
 const phaseOf = (name, x) => SHAPES[name].loop ? x : Math.acos(1 - 2 * x) / Math.PI / 2;
-const restart = name => { p = SHAPES[name].start ?? 0; phase = phaseOf(name, p); };
-const showAuto = () => { play.setAttribute('aria-label', auto ? 'Pause' : 'Play'); play.dataset.on = auto; };
-slider.addEventListener('input', () => { auto = false; p = slider.value / 1000; showAuto(); dirty = true; });
-play.addEventListener('click', () => { auto = !auto; if (auto) phase = phaseOf(shape, p); showAuto(); });
+
+class Show {
+  constructor(el) {
+    const $ = s => el.querySelector(s);
+    Object.assign(this, { el, stage: $('.stage'), tabs: $('.tabs'), slider: $('input'), play: $('.play'), label: $('label'), note: $('.note'), panels: [...el.querySelectorAll('.panel')], active: 0, auto: true, p: 0, phase: 0, turn: [0, 0] });
+    el.classList.add('live');
+    this.buttons = this.panels.map((panel, i) => {
+      const b = Object.assign(document.createElement('button'), { type: 'button' });
+      b.append(Object.assign(document.createElement('span'), { textContent: panel.dataset.short }), Object.assign(document.createElement('small'), { textContent: panel.dataset.period }));
+      b.addEventListener('click', () => this.choose(i)); this.tabs.append(b); return b;
+    });
+    this.tabs.addEventListener('keydown', e => {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return;
+      e.preventDefault(); const i = (this.active + d + this.panels.length) % this.panels.length; this.choose(i); this.buttons[i].focus();
+    });
+    this.slider.addEventListener('input', () => { this.auto = false; this.p = this.slider.value / 1000; this.showAuto(); dirty = true; });
+    this.play.addEventListener('click', () => { this.auto = !this.auto; if (this.auto) this.phase = phaseOf(this.shape, this.p); this.showAuto(); });
+    let grab; const stage = this.stage;
+    stage.addEventListener('pointerdown', e => { grab = [e.clientX, e.clientY, ...this.turn]; stage.setPointerCapture(e.pointerId); });
+    stage.addEventListener('pointermove', e => { if (!grab) return; this.turn = [grab[2] + (e.clientX - grab[0]) * .008, Math.max(-.7, Math.min(.7, grab[3] + (e.clientY - grab[1]) * .006))]; dirty = true; });
+    for (const n of ['pointerup', 'pointercancel']) stage.addEventListener(n, () => { grab = null; });
+    this.choose(0);
+  }
+  get shape() { return this.panels[this.active].dataset.shape; }
+  restart() { this.p = SHAPES[this.shape].start ?? 0; this.phase = phaseOf(this.shape, this.p); } // start where the shape already shows something
+  showAuto() { this.play.setAttribute('aria-label', this.auto ? 'Pause' : 'Play'); this.play.dataset.on = this.auto; }
+  choose(i) {
+    this.active = i; this.turn = [0, 0]; this.auto = !calm.matches;
+    this.panels.forEach((el, j) => { el.hidden = j !== i; });
+    this.buttons.forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+    const b = this.buttons[i]; if (this.tabs.scrollWidth > this.tabs.clientWidth) this.tabs.scrollTo({ left: b.offsetLeft - 20, behavior: calm.matches ? 'auto' : 'smooth' });
+    this.label.textContent = this.panels[i].dataset.control; this.note.textContent = this.panels[i].dataset.note;
+    this.restart(); this.showAuto(); if (here === this) morph(this.shape); dirty = true;
+  }
+}
 
 /* ---------- the scene ---------- */
 let renderer; try { renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true }); } catch { document.documentElement.classList.add('no-gl'); }
@@ -60,41 +66,39 @@ function recolour() {
 }
 document.addEventListener('theme', recolour);
 
-const loads = {}; let k = 1, turn = [0, 0], view = [...SHAPES.wave.view], dirty = true, onStage = false, wanted = '';
+const loads = {}; let k = 1, view = [...SHAPES.wave.view], wanted = '';
 const load = name => loads[name] ??= Promise.resolve(SHAPES[name].load?.(DATA)).then(() => { const l = { graph: shapes.lines, denmark: shapes.route }[name]; if (l) { extra[name] = wires(l, name); recolour(); } });
 async function morph(name) {
   wanted = name; if (name === shape) return;
   try { await load(name); } catch { return; } // without its data the sheet keeps the last shape
   if (wanted !== name) return;
-  from.set(now); fromC.set(nowC); shape = name; k = calm.matches ? 1 : 0; if (auto) restart(name); turn = [0, 0]; dirty = true;
+  from.set(now); fromC.set(nowC); shape = name; k = calm.matches ? 1 : 0; if (here?.auto) here.restart(); dirty = true;
 }
 
-/* ---------- pointer: waves on the start page, turning on the stage ---------- */
+/* ---------- pointer: waves on the start page ---------- */
 const ray = new Raycaster(), plane = new Plane(), hit = new Vector3(), mouse = new Vector2();
 let last = 0;
 addEventListener('pointermove', e => {
-  if (shape !== 'wave' || onStage || calm.matches || e.timeStamp - last < 24) return; last = e.timeStamp;
+  if (shape !== 'wave' || here || calm.matches || e.timeStamp - last < 24) return; last = e.timeStamp;
   mouse.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); camera.updateMatrixWorld(); ray.setFromCamera(mouse, camera);
   plane.setFromNormalAndCoplanarPoint(new Vector3(0, 1, 0).applyQuaternion(group.quaternion), group.position);
   if (ray.ray.intersectPlane(plane, hit)) { group.worldToLocal(hit); if (Math.abs(hit.x) < 2.6 && Math.abs(hit.z) < 1.65) push(hit.x, hit.z, .02); }
 }, { passive: true });
-let grab;
-stage.addEventListener('pointerdown', e => { grab = [e.clientX, e.clientY, ...turn]; stage.setPointerCapture(e.pointerId); });
-stage.addEventListener('pointermove', e => { if (!grab) return; turn = [grab[2] + (e.clientX - grab[0]) * .008, Math.max(-.7, Math.min(.7, grab[3] + (e.clientY - grab[1]) * .006))]; dirty = true; });
-for (const n of ['pointerup', 'pointercancel']) stage.addEventListener(n, () => { grab = null; });
 
 /* ---------- drawing ---------- */
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x), mix = (a, b, t) => a + (b - a) * t;
-let W = 0, H = 0, time = 0, before = 0, rest = 0, drop = 0, seen = 1e9;
+let W = 0, H = 0, time = 0, before = 0, rest = 0, drop = 0, seen = 1e9, held = 0;
 function size() { W = document.documentElement.clientWidth; H = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false); camera.aspect = W / H; dirty = true; }
 function frame(ms) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (ms - before) / 1000 || 0); before = ms;
-  const a = heroBox.getBoundingClientRect(), b = stage.getBoundingClientRect();
-  const m = ease((H * .9 - b.top) / (H * .55)), on = m > .35;
-  if (on !== onStage) { onStage = on; morph(on ? panels[active].dataset.shape : 'wave'); }
-  if (b.bottom < -80) { if (canvas.style.visibility !== 'hidden') canvas.style.visibility = 'hidden'; return; } // past the projects
-  canvas.style.visibility = '';
+  // the sheet goes from the start page to the first stage while the page scrolls; the second stage takes it over once the first is far away
+  const far = r => Math.abs(r.top + r.height / 2 - H / 2), boxes = shows.map(x => x.stage.getBoundingClientRect()), n = far(boxes[1]) < far(boxes[0]) ? 1 : 0;
+  const a = heroBox.getBoundingClientRect(), b = boxes[n], m = n ? 1 : ease((H * .9 - b.top) / (H * .55));
+  const out = m === 1 && (b.bottom < -80 || b.top > H + 80); canvas.style.visibility = out ? 'hidden' : ''; if (out) return;
+  const next = m > .35 ? shows[n] : null;
+  if (next !== here) { here = next; morph(here ? here.shape : 'wave'); }
+  let p = here?.shape === shape ? held = here.p : held; const turn = here ? here.turn : [0, 0];
   if (seen !== a.top) { seen = a.top; dirty = true; }
   if (calm.matches && !dirty) return;
   dirty = false;
@@ -104,9 +108,9 @@ function frame(ms) {
     if (shape === 'wave') {
       drop -= dt; if (drop < 0) { drop = 1.7; push((Math.random() - .5) * 4.4, (Math.random() - .5) * 2.6, .085); }
       for (rest += dt; rest > 1 / 60; rest -= 1 / 60) step();
-    } else if (auto && k > .7) { const s = SHAPES[shape]; phase += dt * s.speed * (s.loop ? 1 : .5); p = s.loop ? phase % 1 : .5 - .5 * Math.cos(phase * 2 * Math.PI); }
+    } else if (here?.auto && k > .7 && here.shape === shape) { const s = SHAPES[shape]; here.phase += dt * s.speed * (s.loop ? 1 : .5); p = held = here.p = s.loop ? here.phase % 1 : .5 - .5 * Math.cos(here.phase * 2 * Math.PI); }
   }
-  if (document.activeElement !== slider || auto) slider.value = p * 1000;
+  if (here?.shape === shape && (here.auto || document.activeElement !== here.slider)) here.slider.value = p * 1000;
 
   SHAPES[shape].write(P, C, time, p);
   for (let i = 0; i < N; i++) {
@@ -128,7 +132,7 @@ function frame(ms) {
   camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
   renderer.render(scene, camera);
 }
-choose(0);
+const shows = [...document.querySelectorAll('.show')].map(el => new Show(el));
 if (renderer) {
   recolour(); size(); SHAPES.wave.write(P, C, 0, 0); now.set(P); nowC.set(C); if (!calm.matches) push(.6, .2, .16); else { push(.6, .2, .3); for (let i = 0; i < 45; i++) step(); }
   new ResizeObserver(size).observe(document.documentElement); addEventListener('resize', size);

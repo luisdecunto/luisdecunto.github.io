@@ -1,4 +1,4 @@
 ---
 permalink: /projects/
-redirect_to: /#projects
+redirect_to: /#work
 ---

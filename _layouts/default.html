@@ -24,9 +24,10 @@
     <div class="wrapper">
       <a class="site-title" href="{{ '/' | relative_url }}">{{ site.title }}</a>
       <nav aria-label="Main">
-        <a href="{{ '/#projects' | relative_url }}">Projects</a>
-        <a href="{{ '/#experience' | relative_url }}">Experience</a>
-        <a href="#contact">Contact</a>
+        <a href="{{ '/#work' | relative_url }}">Work</a>
+        <a class="wide" href="{{ '/#experience' | relative_url }}">Experience</a>
+        <a href="{{ '/#personal' | relative_url }}">Personal<span class="wide"> projects</span></a>
+        <a class="wide" href="#contact">Contact</a>
       </nav>
       <button id="theme" type="button" hidden>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>

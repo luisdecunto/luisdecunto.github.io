@@ -11,41 +11,18 @@ sheet: true
     <p class="role">Industrial PhD student at IFF and Aarhus University</p>
     <p>I work on food rheology with simulations and machine learning. I am a mechanical engineer by training, and in my free time I build things: open benchmarks, web tools and games.</p>
     <p class="links">
-      <a class="go" href="#projects">Projects</a>
-      <a class="go line" href="#experience">Experience</a>
+      <a class="go" href="#work">Professional work</a>
+      <a class="go line" href="#personal">Personal projects</a>
     </p>
   </div>
   <div id="hero-box" aria-hidden="true"></div>
 </section>
 
 {% assign projects = site.projects | sort: "order" %}
-<section id="projects" class="wrapper">
-  <h2>Projects</h2>
-  <div class="show">
-    <div id="tabs" role="group" aria-label="Choose a project"></div>
-    <div class="view">
-      <div id="stage" aria-hidden="true"></div>
-      <div class="control">
-        <button id="play" type="button" aria-label="Pause"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path class="pause" d="M4 3h4v14H4zM12 3h4v14h-4z"/><path class="start" d="M5 2l12 8-12 8z"/></svg></button>
-        <label for="slider" id="control-name"></label>
-        <input id="slider" type="range" min="0" max="1000" value="0">
-      </div>
-      <p id="note" class="muted"></p>
-    </div>
-    <div class="panels">
-      {% for p in projects %}
-      <article class="panel" data-group="{% if p.group == 'professional' %}Professional and academic{% else %}Personal projects{% endif %}" data-short="{{ p.short | default: p.title | escape }}" data-period="{{ p.period | escape }}" data-shape="{{ p.shape }}" data-control="{{ p.control | escape }}" data-note="{{ p.note | escape }}">
-        <h3>{{ p.title }}</h3>
-        <p>{{ p.summary }}</p>
-        <p class="muted">{{ p.tools }}</p>
-        <p class="links">
-          <a class="go" href="{{ p.url | relative_url }}">About this project</a>
-          {% if p.group == 'personal' %}{% for link in p.links limit: 1 %}<a class="go line" href="{{ link.url }}">{{ link.label }}</a>{% endfor %}{% endif %}
-        </p>
-      </article>
-      {% endfor %}
-    </div>
-  </div>
+<section id="work" class="wrapper">
+  <h2>Professional work</h2>
+  <p class="intro">Research at Aarhus University, my two theses, and industry.</p>
+  {% include show.html group="professional" %}
 </section>
 
 <section id="experience" class="wrapper">
@@ -120,4 +97,10 @@ sheet: true
     <div><dt>Machine learning</dt><dd>Scikit-learn, NumPy, Pandas, Gaussian processes</dd></div>
     <div><dt>Languages</dt><dd>Spanish (native), English (fluent), Italian and Danish (intermediate), German (basic)</dd></div>
   </dl>
+</section>
+
+<section id="personal" class="wrapper">
+  <h2>Personal projects</h2>
+  <p class="intro">Things I build in my own time, separate from my job.</p>
+  {% include show.html group="personal" %}
 </section>

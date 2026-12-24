@@ -6,10 +6,11 @@ My personal page: [luisdecunto.github.io](https://luisdecunto.github.io). Built 
 
 | Place | Content |
 |---|---|
-| `index.html` | start page: introduction, projects, experience, education, skills |
+| `index.html` | start page: introduction, professional work, experience, education, skills, personal projects |
 | `_projects/<name>.md` | one project: its entry on the start page and its own page |
 | `assets/js/shapes.js` | the shapes of the sheet, one function each |
-| `assets/js/sheet.js` | the scene, the change from shape to shape, the list and the slider |
+| `assets/js/sheet.js` | the scene, the change from shape to shape, and the two lists with their sliders |
+| `_includes/show.html` | the markup of one list: professional or personal |
 | `assets/js/theme.js` | light and dark mode |
 | `assets/css/site.css` | styles; the colours of both modes are at the top |
 | `assets/data/` | vorticity from a BLOSS benchmark (OpenFOAM), the demo map of Grapheum, and the map of IndfødsRigtig |

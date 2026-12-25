@@ -89,6 +89,7 @@ export class Liquid {
     let left = dt;
     for (let s = 0; s < most && left > 1e-9; s++) {
       let fast = 1e-9; const d = this.L / this.n; for (let i = 0; i < this.n; i++) { const w = this.walls ? V * (i / this.n - .5) : 0; if (this.A[i] > 3 * this.floor ** 2) fast = Math.max(fast, Math.abs(this.u[i] - w) / d * 2.2, Math.abs((this.u[this.walls ? i + 1 : (i + 1) % this.n] - this.u[i]) / d) * 6); }
+      if (this.walls) fast = Math.max(fast, Math.abs(V) / d * .8); // the liquid near a plate that moves fast
       const q = Math.min(left, 1 / fast, this.fine ?? .05); this.step(q, V); left -= q;
     }
     return dt - left;

@@ -78,7 +78,7 @@ world.addEventListener('pointerdown', e => {
   else if (touch.size === 1) { start = [e.clientX, e.clientY]; axis = null; trail = [[e.timeStamp, 0]]; onSlider = slide; }
 });
 addEventListener('pointermove', e => {
-  const toy = !calm.matches && sheet && TOYS[a.shape]; if (toy && e.timeStamp - waves > 20) { waves = e.timeStamp; toy.move(sheet.ray(e.clientX, e.clientY), touch.size > 0); }
+  const toy = !calm.matches && sheet && TOYS[a.shape]; if (toy && (poke || !touch.size) && e.timeStamp - waves > 20) { waves = e.timeStamp; toy.move(sheet.ray(e.clientX, e.clientY), touch.size > 0); }
   if (e.pointerType === 'mouse' && !touch.size && !b) { // a mouse that comes over the shape: it shows what it can do, once
     const on = !!sheet && a !== map && !a.hub && !e.target.closest?.('.words, a') && sheet.over(e.clientX, e.clientY); world.classList.toggle('on', on); if (on && !over && !toy && !calm.matches) a.play.once(); over = on;
   }

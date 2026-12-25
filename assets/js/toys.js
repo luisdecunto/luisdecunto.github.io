@@ -135,6 +135,8 @@ const heap = {
   say: () => [],
 };
 
+const spot = ([o, d]) => { const s = -(o[0] * d[0] + o[2] * d[2]) / (d[0] ** 2 + d[2] ** 2); return [o[0] + d[0] * s, o[1] + d[1] * s]; }; // where a finger is beside an upright shape
+
 /* 6. A drop between two plates, pulled apart: extensional flow, solved in liquid.js. One radius of the plate is the unit of length. */
 const RP = .62, FLUIDS = [['Like water', { Oh: .03 }, 3], ['Like honey', { Oh: 2 }, 9], ['Polymer solution', { Oh: .4, poly: { G: .03, De: 4, L2: 4000 } }, 5]]; // name, liquid, capillary times per second
 const stretched = (S, i) => S.poly ? Math.log(Math.max(1, S.Z[i])) / Math.log(S.poly.L2) * .85 : clamp(Math.abs(S.u[i]) * .3, 0, .6);
@@ -142,16 +144,21 @@ const thin = (S, i, m) => { let a = 0; for (let j = 0; j < m; j++) a += S.A[Math
 const thread = {
   view: [-.3, .16, 3.9], n: 144,
   reset() { this.kind = Math.random() * 3 | 0; this.fresh(); },
-  fresh() { const [, l] = FLUIDS[this.kind]; this.S = new Liquid({ n: this.n, length: .68, walls: true, floor: .022, ...l }); this.S.fine = l.Oh > 1 ? .05 : .01; this.finger = this.live = this.going = false; this.wait = 0; this.back = null; },
-  down(ray) { const [o, d] = ray, s = -(o[0] * d[0] + o[2] * d[2]) / (d[0] ** 2 + d[2] ** 2), x = o[0] + d[0] * s, y = o[1] + d[1] * s; if (Math.abs(x) > 1.3 || Math.abs(y) > 1.9 || this.back) return false; this.finger = this.live = this.going = true; return true; },
-  get busy() { return this.live; }, move() {}, up() { this.finger = false; },
+  fresh() { const [, l] = FLUIDS[this.kind]; this.S = new Liquid({ n: this.n, length: .68, walls: true, floor: .022, ...l }); this.S.fine = l.Oh > 1 ? .05 : .01; this.finger = this.live = this.going = false; this.wait = this.slid = 0; this.back = null; },
+  down(ray) { const [x, y] = this.last = spot(ray); this.slid = 0; if (Math.abs(x) > 1.3 || Math.abs(y) > 1.9 || this.back) return false; this.finger = this.live = this.going = true; return true; },
+  move(ray, pressed) { // a pressed finger that slides pulls the plates along, one that only passes stretches the drop a little
+    const p = spot(ray), S = this.S, was = this.last, way = was ? Math.hypot(p[0] - was[0], p[1] - was[1]) : 0; this.last = p; if (this.back || S.broken || way > 1.5) return;
+    if (pressed) { if (this.finger) this.slid += way; }
+    else if (S.L < 1.75 && Math.abs(p[0]) < 1 && Math.abs(p[1]) < S.L * RP / 2 + .5) { this.slid = Math.min((1.75 - S.L) * RP, this.slid + way * .45); this.live = true; } // as far as it still holds
+  },
+  get busy() { return this.live; }, up() { this.finger = false; this.slid = 0; },
   step(dt) {
     if (!this.live) return; const S = this.S;
     if (this.back) { const b = this.back; b.t = Math.min(1, b.t + dt / .7); if (b.t === 1) { this.kind = (this.kind + 1) % 3; this.fresh(); } return; }
-    const rate = FLUIDS[this.kind][2], V = this.finger && !S.broken && S.L < 4.2 ? (.8 + S.L * .75) / rate : 0; S.run(dt * rate, V); // rate: how fast its time runs here
+    const rate = FLUIDS[this.kind][2], more = Math.min(this.slid, dt * (this.finger ? 1.6 : .6)); this.slid -= more; const V = !S.broken && S.L < 4.2 ? ((this.finger ? .8 + S.L * .75 : 0) + more / RP / Math.max(dt, .001)) / rate : 0; S.run(dt * rate, V, 120); // rate: how fast its time runs here
     if (!isFinite(S.least)) return this.fresh();
     if (S.broken) { this.wait += dt; if (this.wait > 3) this.back = { t: 0, L: S.L }; }
-    else if (!this.finger) { let u = 0; for (let i = 0; i < S.n; i++) u = Math.max(u, Math.abs(S.u[i])); if (u * rate < .004) this.live = false; } // short enough to hold: it stays
+    else if (!this.finger && !this.slid) { let u = 0; for (let i = 0; i < S.n; i++) u = Math.max(u, Math.abs(S.u[i])); if (u * rate < .004) this.live = false; } // short enough to hold: it stays
   },
   write(P, C) {
     const S = this.S, b = this.back ? smooth(this.back.t) : 0, H = (this.back ? this.back.L + (.68 - this.back.L) * b : S.L) * RP, m = S.n / 48;
@@ -203,10 +210,18 @@ const cylinder = {
     const img = await createImageBitmap(await (await fetch(base + 'cylinder.png')).blob()), g = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }).getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, img.width, img.height).data;
     press = PD.map((_, n) => Float32Array.from({ length: 61 * 91 }, (_, k) => d[(((n / 6 | 0) * 91 + (k / 61 | 0)) * img.width + n % 6 * 61 + k % 61) * 4] / 255 * 12.2 - 7));
   },
-  reset() { this.d = 0; this.finger = false; },
-  down([o, d]) { const s = -(o[0] * d[0] + o[2] * d[2]) / (d[0] ** 2 + d[2] ** 2); if (Math.hypot(o[0] + d[0] * s, o[2] + d[2] * s) > RC * 1.25 || Math.abs(o[1] + d[1] * s) > 1.75) return false; return this.finger = true; },
-  move() {}, up() { this.finger = false; }, get busy() { return this.finger ? this.d < 4 : this.d > 0; },
-  step(dt) { this.d = clamp(this.d + dt * (this.finger ? .5 + .4 * this.d : -5), 0, 4); },
+  reset() { this.d = this.least = this.slid = 0; this.finger = false; this.last = null; },
+  find(ray) { const p = spot(ray); return Math.abs(p[0]) < RC * 1.25 && Math.abs(p[1]) < 1.75 ? p : null; },
+  down(ray) { this.last = this.find(ray); if (!this.last) return false; this.least = 1.3; return this.finger = true; }, // even a short touch is enough to buckle it
+  move(ray, pressed) { // sliding presses it further
+    const p = this.find(ray), was = this.last; this.last = p; if (!p || !was) return; const way = Math.hypot(p[0] - was[0], p[1] - was[1]);
+    if (pressed) { if (this.finger) this.slid += way * 1.4; } else if (way) this.least = Math.min(2.2, Math.max(this.least, .9) + way * .5);
+  },
+  up() { this.finger = false; this.slid = 0; }, get busy() { return this.finger ? this.d < 4 : this.d > 0 || this.least > 0; },
+  step(dt) {
+    if (this.d >= this.least) this.least = 0; const on = this.finger || this.least > 0, more = Math.min(this.slid, dt * 6); this.slid -= more;
+    this.d = clamp(this.d + (on ? dt * (this.d < .8 ? 3 : this.least ? 2 : .5 + .4 * this.d) + more : -dt * 3), 0, 4);
+  },
   write(P, C) {
     let n = 0; while (n < 22 && PD[n + 1] < this.d) n++; const m = clamp((this.d - PD[n]) / (PD[n + 1] - PD[n])), a = press[n], b = press[n + 1], H = HC * (1 - this.d / 150);
     const w = (i, j) => { const y = j / PY * 90, q = Math.min(89, y | 0), f = y - q, at = (g, r) => g[r * 61 + i]; return (at(a, q) * (1 - f) + at(a, q + 1) * f) * (1 - m) + (at(b, q) * (1 - f) + at(b, q + 1) * f) * m; };
@@ -233,7 +248,7 @@ HOOP.game = hoop;
 SHAPES.court.say = () => hoop.on > 0 || hoop.fly || hoop.aim !== null ? [[hoop.word || (hoop.aim !== null ? Math.abs(hoop.power() - 1) < .085 ? 'Now!' : 'Wait' : ''), RIM[0] - .9, 1.55, 0]] : [];
 
 /* Contact: the paper plane rolls over once. */
-const flight = { reset() { PLANE.turn = 0; }, get busy() { return PLANE.turn > 0; }, down(ray) { const p = flat(ray); if (!p || Math.abs(p[0]) > 2.3 || Math.abs(p[1]) > 1.8) return false; if (!PLANE.turn) PLANE.turn = .001; return true; }, move() {}, up() {}, step(dt) { if (PLANE.turn) { PLANE.turn += dt / 1.5; if (PLANE.turn >= 1) PLANE.turn = 0; } } };
+const flight = { reset() { PLANE.turn = 0; }, get busy() { return PLANE.turn > 0; }, down(ray) { const p = flat(ray); if (!p || Math.abs(p[0]) > 2.3 || Math.abs(p[1]) > 1.8) return false; if (!PLANE.turn) PLANE.turn = .001; return true; }, move(ray, pressed) { const p = flat(ray), on = !!p && Math.abs(p[0]) < 1.9 && Math.abs(p[1]) < 1.3; if (on && !this.on && !pressed && !PLANE.turn) PLANE.turn = .001; this.on = on; }, up() {}, step(dt) { if (PLANE.turn) { PLANE.turn += dt / 1.5; if (PLANE.turn >= 1) PLANE.turn = 0; } } };
 
 const LAB = { thread, jet, cylinder, wave, ball, dome, pool, heap }, HOME = ['thread', 'jet', 'cylinder', 'kirigami']; // what may lie on the first page: things close to the work
 export const TOYS = { ...LAB, court: hoop, plane: flight };

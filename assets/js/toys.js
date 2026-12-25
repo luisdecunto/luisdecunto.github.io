@@ -196,7 +196,7 @@ const flight = { reset() { PLANE.turn = 0; }, get busy() { return PLANE.turn > 0
 
 const HOME = { wave, ball, dome, pool, heap, thread };
 export const TOYS = { ...HOME, court: hoop, plane: flight };
-Object.assign(SHAPES, { ball, dome, pool, heap, thread }); thread.side = true; Object.assign(SHAPES.wave, { say: () => wave.say() });
+Object.assign(SHAPES, { ball, dome, pool, heap, thread }); Object.assign(SHAPES.wave, { say: () => wave.say() });
 for (const n in TOYS) TOYS[n].reset();
 let bag = [];
 export function another(not) { // every toy once, in a random order, before one comes again

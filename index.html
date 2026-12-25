@@ -7,24 +7,27 @@ world: true
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="labels" aria-hidden="true"></div>
 <main id="world">
-  <section class="place" id="work" data-name="Work" data-shape="steps" data-p="1">
-    <div class="stage" aria-hidden="true"></div>
-    <div class="words">
+  <section class="place hub" id="work" data-name="Work" data-shape="none">
+    <div class="head">
       <h2>Work</h2>
       <p>I simulate how things deform, flow and break.</p>
-      <div class="cv">
-        <details name="cv" data-p="1" open><summary><span>2026 – now</span><b>Industrial PhD student</b></summary><p>IFF and Aarhus University. Food rheology, with simulations and machine learning. Since July 2026.</p></details>
-        <details name="cv" data-p="0.75"><summary><span>2021 – 2025</span><b>Research Assistant</b></summary><p>Aarhus University. FEM simulation of thermoforming, a surrogate model to predict springback, and kirigami metamaterials.</p></details>
-        <details name="cv" data-p="0.5"><summary><span>2019 – 2021</span><b>M.Sc. in Mechanical Engineering</b></summary><p>Aarhus University. Thesis on stress localization in thin shells. Alongside: research assistant in simulation and automation, and teaching assistant in mechanics and physics.</p></details>
-        <details name="cv" data-p="0.25"><summary><span>2017 – 2018</span><b>Graduate Trainee</b></summary><p>CONUAR FAE, Argentina. Simulation of cold pilgering and bending of zirconium and titanium alloy tubes, and support for tube production.</p></details>
-        <details name="cv" data-p="0"><summary><span>2011 – 2018</span><b>Mechanical Engineering degree</b></summary><p>ITBA, Buenos Aires. Final project: a hydraulic fracturing model with XFEM, written in MATLAB.</p></details>
-        <details name="cv" data-p="2"><summary><span>Skills</span><b>Python, MATLAB, ABAQUS, COMSOL</b></summary><p>Also ANSYS, SolidWorks, Siemens NX, CATIA, scikit-learn and Gaussian processes. Spanish (native), English (fluent), Italian and Danish (intermediate), German (basic).</p></details>
-      </div>
     </div>
+    <div class="cards">
+{% for p in work %}      <a class="card" href="#{{ p.slug }}"><img class="l" src="{{ '/assets/img/cards/' | append: p.slug | append: '-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/' | append: p.slug | append: '-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>{{ p.short | default: p.title }}</b></a>
+{% endfor %}    </div>
+      <div class="cv">
+        <details name="cv" open><summary><span>2026 – now</span><b>Industrial PhD student</b></summary><p>IFF and Aarhus University. Food rheology, with simulations and machine learning. Since July 2026.</p></details>
+        <details name="cv"><summary><span>2021 – 2025</span><b>Research Assistant</b></summary><p>Aarhus University. FEM simulation of thermoforming, a surrogate model to predict springback, and kirigami metamaterials.</p></details>
+        <details name="cv"><summary><span>2019 – 2021</span><b>M.Sc. in Mechanical Engineering</b></summary><p>Aarhus University. Thesis on stress localization in thin shells. Alongside: research assistant in simulation and automation, and teaching assistant in mechanics and physics.</p></details>
+        <details name="cv"><summary><span>2017 – 2018</span><b>Graduate Trainee</b></summary><p>CONUAR FAE, Argentina. Simulation of cold pilgering and bending of zirconium and titanium alloy tubes, and support for tube production.</p></details>
+        <details name="cv"><summary><span>2011 – 2018</span><b>Mechanical Engineering degree</b></summary><p>ITBA, Buenos Aires. Final project: a hydraulic fracturing model with XFEM, written in MATLAB.</p></details>
+        <details name="cv"><summary><span>Skills</span><b>Python, MATLAB, ABAQUS, COMSOL</b></summary><p>Also ANSYS, SolidWorks, Siemens NX, CATIA, scikit-learn and Gaussian processes. Spanish (native), English (fluent), Italian and Danish (intermediate), German (basic).</p></details>
+      </div>
   </section>
 
   <section class="place" id="home" data-name="Luis" data-shape="wave">
     <div class="stage" aria-hidden="true"></div>
+    <a id="what" href="#lab-wave">A plate</a>
     <div class="words">
       <img class="portrait" src="{{ '/assets/img/profile_pic.jpg' | relative_url }}" alt="Luis De Cunto" width="84" height="84" draggable="false">
       <h1>Luis De Cunto</h1>
@@ -33,19 +36,28 @@ world: true
     </div>
   </section>
 
-  <section class="place" id="personal" data-name="Personal" data-shape="five">
-    <div class="stage" aria-hidden="true"></div>
-    <div class="words">
+  <section class="place hub" id="personal" data-name="Personal" data-shape="none">
+    <div class="head">
       <h2>Personal projects</h2>
       <p>Things I build in my free time.</p>
     </div>
+    <div class="cards">
+{% for p in personal %}      <a class="card" href="#{{ p.slug }}"><img class="l" src="{{ '/assets/img/cards/' | append: p.slug | append: '-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/' | append: p.slug | append: '-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>{{ p.short | default: p.title }}</b></a>
+{% endfor %}    </div>
   </section>
 
-  <section class="place" id="lab" data-name="Lab" data-shape="six">
-    <div class="stage" aria-hidden="true"></div>
-    <div class="words">
+  <section class="place hub" id="lab" data-name="Lab" data-shape="none">
+    <div class="head">
       <h2>Lab</h2>
       <p>Six materials to play with.</p>
+    </div>
+    <div class="cards">
+      <a class="card" href="#lab-wave"><img class="l" src="{{ '/assets/img/cards/wave-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/wave-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Plate</b></a>
+      <a class="card" href="#lab-ball"><img class="l" src="{{ '/assets/img/cards/ball-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/ball-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Ball</b></a>
+      <a class="card" href="#lab-dome"><img class="l" src="{{ '/assets/img/cards/dome-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/dome-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Dome</b></a>
+      <a class="card" href="#lab-pool"><img class="l" src="{{ '/assets/img/cards/pool-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/pool-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Cornstarch</b></a>
+      <a class="card" href="#lab-heap"><img class="l" src="{{ '/assets/img/cards/heap-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/heap-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Sand</b></a>
+      <a class="card" href="#lab-thread"><img class="l" src="{{ '/assets/img/cards/thread-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/thread-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Drop</b></a>
     </div>
   </section>
 
@@ -70,7 +82,7 @@ world: true
   </section>
 {% endfor %}{% endfor %}
 
-  <section class="place" id="lab-wave" data-up="lab" data-name="Plate" data-shape="wave">
+  <section class="place" id="lab-wave" data-up="lab" data-name="Plate" data-what="A plate" data-shape="wave">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
       <h2>Plate</h2>
@@ -78,7 +90,7 @@ world: true
     </div>
   </section>
 
-  <section class="place" id="lab-ball" data-up="lab" data-name="Ball" data-shape="ball">
+  <section class="place" id="lab-ball" data-up="lab" data-name="Ball" data-what="A viscoelastic ball" data-shape="ball">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
       <h2>Ball</h2>
@@ -86,7 +98,7 @@ world: true
     </div>
   </section>
 
-  <section class="place" id="lab-dome" data-up="lab" data-name="Dome" data-shape="dome">
+  <section class="place" id="lab-dome" data-up="lab" data-name="Dome" data-what="A dome that snaps" data-shape="dome">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
       <h2>Dome</h2>
@@ -94,7 +106,7 @@ world: true
     </div>
   </section>
 
-  <section class="place" id="lab-pool" data-up="lab" data-name="Cornstarch" data-shape="pool">
+  <section class="place" id="lab-pool" data-up="lab" data-name="Cornstarch" data-what="Cornstarch in water" data-shape="pool">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
       <h2>Cornstarch</h2>
@@ -102,7 +114,7 @@ world: true
     </div>
   </section>
 
-  <section class="place" id="lab-heap" data-up="lab" data-name="Sand" data-shape="heap">
+  <section class="place" id="lab-heap" data-up="lab" data-name="Sand" data-what="A heap of sand" data-shape="heap">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
       <h2>Sand</h2>
@@ -110,7 +122,7 @@ world: true
     </div>
   </section>
 
-  <section class="place" id="lab-thread" data-up="lab" data-name="Drop" data-shape="thread">
+  <section class="place" id="lab-thread" data-up="lab" data-name="Drop" data-what="A drop to stretch" data-shape="thread">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
       <h2>Drop</h2>
@@ -118,9 +130,14 @@ world: true
     </div>
   </section>
 
-  <nav id="map" aria-label="Everything at a glance">
-    <a data-to="work" href="#work">Work</a><a data-to="home" href="#home">Luis</a><a data-to="personal" href="#personal">Personal</a><a data-to="contact" href="#contact">Contact</a><a data-to="lab" href="#lab">Lab</a><a data-to="lab-wave" href="#lab-wave">Plate</a><a data-to="lab-ball" href="#lab-ball">Ball</a><a data-to="lab-dome" href="#lab-dome">Dome</a><a data-to="lab-pool" href="#lab-pool">Cornstarch</a><a data-to="lab-heap" href="#lab-heap">Sand</a><a data-to="lab-thread" href="#lab-thread">Drop</a>
-    {% for p in list %}<a data-to="{{ p.slug }}" href="#{{ p.slug }}">{{ p.short | default: p.title }}</a>{% endfor %}
+  <nav id="map" aria-label="Menu">
+    <div class="menu">
+      <a class="main" href="#home">Luis</a>
+      <a class="main" href="#work">Work</a><ul>{% for p in work %}<li><a href="#{{ p.slug }}">{{ p.short | default: p.title }}</a></li>{% endfor %}</ul>
+      <a class="main" href="#personal">Personal</a><ul>{% for p in personal %}<li><a href="#{{ p.slug }}">{{ p.short | default: p.title }}</a></li>{% endfor %}</ul>
+      <a class="main" href="#lab">Lab</a><ul><li><a href="#lab-wave">Plate</a></li><li><a href="#lab-ball">Ball</a></li><li><a href="#lab-dome">Dome</a></li><li><a href="#lab-pool">Cornstarch</a></li><li><a href="#lab-heap">Sand</a></li><li><a href="#lab-thread">Drop</a></li></ul>
+      <a class="main" href="#contact">Contact</a>
+    </div>
   </nav>
 
   <nav id="ways" aria-label="Where to go from here">

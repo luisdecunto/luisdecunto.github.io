@@ -60,10 +60,10 @@ export class Sheet {
     for (const n in this.extra) { const l = this.extra[n], o = shown(n), x = of(n); l.visible = o > .01; l.material.opacity = o; l.material.color.copy(x.pal.wire); if (n === 'graph') l.geometry.setDrawRange(0, S.graph.edgesUntil(x.p) * 2); if (n === 'denmark') l.geometry.setDrawRange(0, Math.max(0, Math.floor(S.denmark.done(x.p)) - 1) * 2); }
     const o = shown('flow'); this.pillar.visible = o > .01; this.pillar.scale.y = Math.max(.01, o); this.pillar.material.color.copy(of('flow').pal.pole);
     this.hemi.groundColor.copy(a.pal.shade); if (b) this.hemi.groundColor.lerp(b.pal.shade, t);
-    const up = n => S[n].upright || n === 'map' ? 0 : 1, tall = h > w * .95 ? mix(up(na), b ? up(nb) : up(na), ease(t)) : 0; // on an upright screen the shape turns to fill the height
-    const fit = (x, n) => n === 'map' ? 100 : Math.min(w * (tall && up(n) ? 1.04 : .97) / S[n].view[2], h / 3.7), va = S[na].view, vb = b ? S[nb].view : va, e = ease(t), flat = Math.max(na === 'map' ? 1 - e : 0, nb === 'map' ? e : 0);
+    const up = n => S[n].upright ? 0 : 1, tall = h > w * .95 ? mix(up(na), b ? up(nb) : up(na), ease(t)) : 0; // on an upright screen the shape turns to fill the height
+    const fit = (x, n) => Math.min(w * (tall && up(n) ? 1.04 : .97) / S[n].view[2], h / 3.7), va = S[na].view, vb = b ? S[nb].view : va, e = ease(t);
     const pixels = this.H / (2 * Math.tan(Math.PI / 12) * 12), scale = mix(fit(a, na), b ? fit(b, nb) : 0, b ? e : 0) / pixels * zoom;
-    this.group.scale.setScalar(scale); this.group.rotation.set(mix(va[1], vb[1], e), 0, 0); this.group.rotateY(mix(va[0], vb[0], e) + (turn - tall * .3) * (1 - flat));
+    this.group.scale.setScalar(scale); this.group.rotation.set(mix(va[1], vb[1], e), 0, 0); this.group.rotateY(mix(va[0], vb[0], e) + turn - tall * .3);
     this.camera.setViewOffset(this.W, this.H, this.W / 2 - cx, this.H / 2 - cy, this.W, this.H);
     this.renderer.render(this.scene, this.camera);
     if (this.words) this.write(na !== 'wave' || a.shape === 'wave' ? [[a.quiet ? [] : labels(na, a.p), b ? 1 - 2.5 * t : 1], [b?.shape === nb && !b.quiet ? labels(nb, b.p) : [], b ? 2.5 * t - 1.5 : 0]] : []);
@@ -71,6 +71,11 @@ export class Sheet {
   ray(x, y) { // the line under a finger, in the units of the shape
     const r = new Raycaster(); r.setFromCamera(new Vector2(x / this.W * 2 - 1, 1 - y / this.H * 2), this.camera);
     const o = this.group.worldToLocal(r.ray.origin.clone()), e = this.group.worldToLocal(r.ray.origin.clone().add(r.ray.direction)).sub(o).normalize(); return [o.toArray(), e.toArray()];
+  }
+  over(x, y, near = 20) { // is a finger on the shape?
+    const v = new Vector3(), { pos } = this;
+    for (let i = 0; i < N; i += 5) { const j = i * 12; if (pos[j] === pos[j + 6] && pos[j + 1] === pos[j + 7] && pos[j + 2] === pos[j + 8]) continue; v.set(pos[j], pos[j + 1], pos[j + 2]).applyMatrix4(this.group.matrixWorld).project(this.camera); if (Math.hypot((v.x + 1) / 2 * this.W - x, (1 - v.y) / 2 * this.H - y) < near) return true; }
+    return false;
   }
   write(sets) { // the words of the scene, as elements over the canvas
     let n = 0; const v = new Vector3();
@@ -108,4 +113,5 @@ export class Play {
   once() { const s = SHAPES[this.shape]; if (!s.speed || this.left > 0) return; this.phase = s.loop ? this.p : Math.acos(1 - 2 * this.p) / Math.PI / 2; this.left = s.loop ? 2 : 1; }
   run(dt) { if (this.left <= 0) return; const s = SHAPES[this.shape], d = Math.min(this.left, dt * s.speed * (s.loop ? 1.3 : 1.5)); this.phase += d; this.left -= d; this.p = s.loop ? this.phase % 1 : .5 - .5 * Math.cos(this.phase * 2 * Math.PI); }
   set(p) { this.left = 0; this.p = p; }
+  pull(p, by) { p += by; this.set(SHAPES[this.shape].loop ? (p % 1 + 1) % 1 : Math.min(1, Math.max(0, p))); } // the shape itself is pulled instead of the slider
 }

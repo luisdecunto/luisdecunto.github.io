@@ -46,18 +46,21 @@ addEventListener('pageshow', e => { if (e.persisted) { away = false; far = 0; sh
 /* ---------- the sheet ---------- */
 const box = $('.stage'), input = $('.control input'), cut = new Cut(input), play = new Play(box.dataset.shape);
 input.addEventListener('input', () => play.set(input.value / 1000));
-let sheet, pal, before = 0, came = 1, from, turn = 0, grab, poke;
+let sheet, pal, before = 0, came = 1, from, poke;
 const toy = calm.matches ? null : TOYS[play.shape];
-if (toy) { box.addEventListener('pointerdown', e => { poke = sheet && toy.down(sheet.ray(e.clientX, e.clientY)); }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (poke) toy.up(); poke = false; }); }
-if (!toy) box.addEventListener('click', () => play.once());
-box.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; grab = [e.clientX, turn]; box.setPointerCapture(e.pointerId); }); box.addEventListener('pointermove', e => { if (grab && !poke) turn = grab[1] + (e.clientX - grab[0]) * .008; }); for (const n of ['pointerup', 'pointercancel']) box.addEventListener(n, () => { grab = null; });
+let pull2; // a hand on the shape plays with it: the slider follows, and the page stays. Beside it the parts can be pulled as everywhere
+const over = (x, y) => sheet && now() === 0 && sheet.over(x, y);
+box.addEventListener('touchstart', e => { if (e.touches.length === 1 && over(e.touches[0].clientX, e.touches[0].clientY)) { e.preventDefault(); e.stopPropagation(); pull = null; } }, { passive: false });
+box.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary || !over(e.clientX, e.clientY)) return; box.setPointerCapture(e.pointerId); e.stopPropagation(); if (toy) { poke = toy.down(sheet.ray(e.clientX, e.clientY)); if (poke) return; } pull2 = [e.clientX, play.p]; });
+box.addEventListener('pointermove', e => { if (poke) toy.move(sheet.ray(e.clientX, e.clientY), true); else if (pull2) { const d = e.clientX - pull2[0]; if (Math.abs(d) > 5) pull2[2] = true; if (pull2[2]) play.pull(pull2[1], d / (box.offsetWidth * .8)); } else if (e.pointerType === 'mouse') box.style.cursor = over(e.clientX, e.clientY) ? 'grab' : ''; });
+for (const n of ['pointerup', 'pointercancel']) box.addEventListener(n, () => { if (poke) toy.up(); else if (pull2 && !pull2[2] && !toy) play.once(); poke = false; pull2 = null; });
 function frame(ms) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (ms - before) / 1000 || 0); before = ms; play.run(dt); toy?.step(dt);
   if (!input.matches(':active')) input.value = play.p * 1000; cut.show(play.p);
   if (away && far < 1) { far = Math.min(1, far + dt / .45); shade(); }
   if (!sheet) return; const r = box.getBoundingClientRect(), hide = r.right < 0 || r.left > innerWidth; sheet.renderer.domElement.style.visibility = hide ? 'hidden' : ''; if (sheet.words) sheet.words.style.visibility = hide ? 'hidden' : ''; if (hide) return;
-  let b = [r.left + r.width / 2, r.top + r.height / 2, box.offsetWidth, box.offsetHeight]; if (came < 1) { came = Math.min(1, came + dt / .9); b = b.map((x, i) => mix(from[i], x, ease(came))); }
-  sheet.draw({ shape: play.shape, p: play.p, pal }, null, 0, b, 0, dt, { turn });
+  let b = [r.left + r.width / 2, r.top + r.height / 2, box.offsetWidth, box.offsetHeight]; if (came < 1) { came = Math.min(1, came + dt / .7); if (came === 1 && now() === 0 && !pull2 && !poke && !away) to(1); /* its first part is what one just came from: go on to what is new */ b = b.map((x, i) => mix(from[i], x, ease(came))); }
+  sheet.draw({ shape: play.shape, p: play.p, pal }, null, 0, b, 0, dt);
   if (away === true && far === 1) { away = 'gone'; hand.give({ slug: root.dataset.project, box: b, p: play.p }); location.href = out.href; }
 }
 (async () => {

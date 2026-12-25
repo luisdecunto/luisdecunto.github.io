@@ -292,21 +292,6 @@ const court = {
   },
 };
 
-/* Experience: five steps up to today. p says which one is lit, from the oldest (0) to the newest (1); 2 lights all. */
-const steps = {
-  write(P, C, t, p) {
-    const n = 5, wide = 4.6 / n; let c = 0;
-    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++, c++) {
-      const k = i * n / NX | 0, a = Math.ceil(k * NX / n), b = Math.ceil((k + 1) * NX / n), near = p > 1.5 ? 1 : smooth(1 - Math.abs(p * (n - 1) - k)), up = .16 + k * .3 + near * .3;
-      const x = u => (k + (u - a) / (b - a) * .94 - n / 2) * wide, top = j < 40;
-      if (top) { const z = v => (v / 40 - .5) * 2; corner(P, c, 0, x(i), up, z(j)); corner(P, c, 1, x(i), up, z(j + 1)); corner(P, c, 2, x(i + 1), up, z(j + 1)); corner(P, c, 3, x(i + 1), up, z(j)); }
-      else if (j < 52) { const y = v => up * (1 - (v - 40) / 12); corner(P, c, 0, x(i), y(j), 1); corner(P, c, 1, x(i), y(j + 1), 1); corner(P, c, 2, x(i + 1), y(j + 1), 1); corner(P, c, 3, x(i + 1), y(j), 1); }
-      else { const q = (i - a) / (b - a), q2 = (i + 1 - a) / (b - a), e = v => (v - 52) / 8, z = u => u * 2 - 1, X = (k - n / 2) * wide; corner(P, c, 0, X, up * e(j), z(q)); corner(P, c, 1, X, up * e(j), z(q2)); corner(P, c, 2, X, up * e(j + 1), z(q2)); corner(P, c, 3, X, up * e(j + 1), z(q)); }
-      paint(C, c, HEAT, (top ? .06 : .16) + near * .55);
-    }
-  },
-};
-
 /* Contact: a paper plane. A touch sends it through a roll. */
 export const PLANE = { turn: 0 };
 const plane = {
@@ -323,42 +308,8 @@ const plane = {
   },
 };
 
-/* The map: one card per place, a small picture of its shape seen from above, made of the same cells. */
-export const cards = [];
-export const CARD = 270; // cells of one card: 21 pages on the map, 5760 cells in the sheet
-export function picture(name, p, look, wide, cells = CARD) { // wide: width through height of the card
-  const m = Math.max(4, Math.floor(Math.sqrt(cells / wide))), n = Math.floor(cells / m), P = new Float32Array(N * 12), C = new Float32Array(N * 3), out = { n, m, colour: new Float32Array(n * m * 3), high: new Float32Array(n * m).fill(-9) };
-  use(look); SHAPES[name].write(P, C, 0, p);
-  let x0 = 9, x1 = -9, z0 = 9, z1 = -9; const q = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) { const k = i * 12; for (let d = 0; d < 3; d++) q[i * 3 + d] = (P[k + d] + P[k + 6 + d]) / 2; if (SHAPES[name].side) { const y = q[i * 3 + 1]; q[i * 3 + 1] = q[i * 3 + 2]; q[i * 3 + 2] = -y; } if (Math.abs(P[k] - P[k + 6]) + Math.abs(P[k + 2] - P[k + 8]) + Math.abs(P[k + 1] - P[k + 7]) < 1e-5) { q[i * 3 + 1] = -99; continue; } x0 = Math.min(x0, q[i * 3]); x1 = Math.max(x1, q[i * 3]); z0 = Math.min(z0, q[i * 3 + 2]); z1 = Math.max(z1, q[i * 3 + 2]); }
-  const size = Math.max((x1 - x0) / n, (z1 - z0) / m) * 1.001, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-  for (let i = 0; i < N; i++) {
-    const y = q[i * 3 + 1]; if (y < -50) continue; const u = Math.floor((q[i * 3] - cx) / size + n / 2), v = Math.floor((q[i * 3 + 2] - cz) / size + m / 2); if (u < 0 || v < 0 || u >= n || v >= m) continue;
-    const c = v * n + u; if (y > out.high[c]) { out.high[c] = y; for (let d = 0; d < 3; d++) out.colour[c * 3 + d] = C[i * 3 + d]; }
-  }
-  if (SHAPES[name].side) for (let u = 0; u < n; u++) { // seen from the side the rows lie apart: close the gaps
-    let last = -1; for (let v = 0; v < m; v++) { const c = v * n + u; if (out.high[c] < -8) continue; if (last >= 0) for (let w = last + 1; w < v; w++) { out.high[w * n + u] = out.high[c]; for (let d = 0; d < 3; d++) out.colour[(w * n + u) * 3 + d] = out.colour[c * 3 + d]; } last = v; }
-  }
-  return out;
-}
-const lay = (P, C, t, list, high) => {
-  let c = 0;
-  for (const [k, a] of list.entries()) {
-    const { n, m, colour, high: h } = a.picture, d = Math.min(a.w / n, a.h / m), s = d * .47;
-    for (let v = 0; v < m; v++) for (let u = 0; u < n; u++, c++) {
-      const i = v * n + u, x = a.x + (u + .5 - n / 2) * d, z = a.z + (v + .5 - m / 2) * d, r = h[i] < -5 ? 0 : s, y = Math.max(-.2, h[i] * .12) * high + .03 * Math.sin(u * .4 + v * .3 + k);
-      corner(P, c, 0, x - r, y, z - r); corner(P, c, 1, x - r, y, z + r); corner(P, c, 2, x + r, y, z + r); corner(P, c, 3, x + r, y, z - r);
-      for (let q = 0; q < 3; q++) C[c * 3 + q] = colour[i * 3 + q];
-    }
-  }
-  for (; c < N; c++) collapse(P, C, c);
-};
-const map = { write: (P, C, t) => lay(P, C, t, cards, 1) };
-/* Personal: the pictures of its projects, laid out on a table. The page fills the list. */
-export const five = [];
-const table = { write: (P, C, t) => lay(P, C, t, five, 2.2) };
-export const six = []; // the same for the materials of the lab
-const bench = { write: (P, C, t) => lay(P, C, t, six, 2.2) };
+/* Pages that show a list instead of a shape: the cells shrink to nothing where they lie. */
+const none = { write: (P, C) => { for (let c = 0; c < N; c++) collapse(P, C, c, ((c % NX + .5) / NX - .5) * L, 0, ((Math.floor(c / NX) + .5) / NY - .5) * W); } };
 
 /* Words in the scene: [text, x, y, z] in the units of the shape. They move with it. */
 const LABELS = {
@@ -371,8 +322,6 @@ const LABELS = {
   crack: p => [['Highest stress', mix(-1.7, 1.3, p) + .1, .3, -.55]],
   tube: p => { const b = Math.max(.02, p * PI), R = 5.4 / b, mid = R * (1 - Math.cos(b / 2)) / 2; return p < .15 ? [] : [['Stretched', 0, -.1, mid + .75], ['Compressed', 0, .1, mid - .95]]; },
   court: () => ['PG', 'SG', 'SF', 'PF', 'C'].map((n, i) => [n, RIM[0] + SPOTS[i][0] * M, .2, SPOTS[i][1] * M]),
-  six: () => six.map(q => [q.name, q.x, .1, q.z + .66, q.id]),
-  five: () => five.map(q => [q.name, q.x, .1, q.z + .72, q.id]),
 };
 export const labels = (name, p) => (SHAPES[name].say ? SHAPES[name].say() : LABELS[name]?.(p)) ?? [];
 
@@ -388,10 +337,7 @@ export const SHAPES = {
   crack: { ...crack, upright: true, start: 0.35, view: [-.25, .86, 5.2], speed: .14 },
   denmark: { ...denmark, upright: true, start: .3, view: [-.2, .8, 4.6], speed: .1 },
   court: { ...court, start: .1, view: [-.55, .5, 4.7], speed: .26, loop: true },
-  steps: { ...steps, upright: true, start: 1, view: [-.55, .55, 5.6] },
   plane: { ...plane, view: [-.7, .5, 4.6] },
-  six: { ...bench, upright: true, view: [-.2, .85, 5.5] },
-  five: { ...table, upright: true, view: [-.2, .85, 5.5] },
-  map: { ...map, view: [0, Math.PI / 2, 1] },
+  none: { ...none, view: [-.45, .62, 5.9] },
   tube: { ...tube, start: 0.55, view: [-.4, .75, 5.6], speed: .16 },
 };

@@ -24,7 +24,7 @@
 <body>
   <header class="top">
     {% if page.shape %}<a class="name out" href="{{ '/#' | append: page.slug | relative_url }}"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 11l7-7 7 7"/></svg><span>{{ page.short }}</span></a>{% elsif page.world %}{% else %}<a class="name" href="{{ '/' | relative_url }}">{{ site.title }}</a>{% endif %}
-    <a id="nav" href="{% if page.world %}#map{% else %}{{ '/#map' | relative_url }}{% endif %}" aria-label="All pages">{% if page.world or page.shape %}<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5h4v4H4zM10 5h4v4h-4zM16 5h4v4h-4zM4 14h4v4H4zM16 14h4v4h-4zM10 14h4v4h-4z"/></svg>{% endif %}</a>
+    <a id="nav" href="{% if page.world %}#map{% else %}{{ '/#map' | relative_url }}{% endif %}" >{% if page.world or page.shape %}Menu{% endif %}</a>
     <button id="theme" type="button" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg></button>
   </header>
   {{ content }}

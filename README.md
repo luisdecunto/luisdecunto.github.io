@@ -6,7 +6,7 @@ My personal page: [luisdecunto.github.io](https://luisdecunto.github.io). Built 
 
 | Place | Content |
 |---|---|
-| `index.html` | the start page. Side by side: work, Luis, personal, lab; contact lies below Luis. Work, personal and lab (`.hub`) list what they hold as pictures to tap (`data-up` says where a project belongs) |
+| `index.html` | the start page. Side by side: work, Luis, personal; the lab lies above Luis, contact below. Work, personal and lab (`.hub`) list what they hold as pictures to tap (`data-up` says where a project belongs) |
 | `_projects/<name>.md` | one project: its place on the start page and its own page |
 | `assets/js/world.js` | moving around: a hand on the shape plays with it and never changes the page, a swipe beside it goes to the neighbour, a tap opens. M or pinching out opens the map (`#map` in `index.html`, a tree) |
 | `assets/js/page.js` | the page of a project: its parts side by side, pull down or pinch out to leave |

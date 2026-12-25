@@ -1,4 +1,4 @@
-// The start page. Side by side: work, Luis, personal, lab. Three rules: a hand on the shape plays with it and never changes the page,
+// The start page. Side by side: work, Luis, personal. Above Luis: the lab. Three rules: a hand on the shape plays with it and never changes the page,
 // a swipe beside it goes to the neighbour, and only a tap on its picture opens a project. Below Luis: contact.
 import { Sheet, Cut, Play, palette, tint, hand, ease, mix } from './sheet.js';
 import { TOYS, another } from './toys.js';
@@ -8,14 +8,15 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 /* ---------- places ---------- */
 const places = [...document.querySelectorAll('.place')].map(el => {
-  const d = el.dataset, input = el.querySelector('input'), o = { el, id: el.id, parent: d.up || '', name: d.name, project: d.project || '', shape: d.shape, href: d.href, stage: el.querySelector('.stage'), play: new Play(d.shape), input, hub: el.classList.contains('hub') };
+  const d = el.dataset, input = el.querySelector('input'), o = { el, id: el.id, parent: d.up || '', over: d.over || '', name: d.name, project: d.project || '', shape: d.shape, href: d.href, stage: el.querySelector('.stage'), play: new Play(d.shape), input, hub: el.classList.contains('hub') };
   if (input) { o.cut = new Cut(input); input.addEventListener('input', () => o.play.set(input.value / 1000)); }
   return o;
 });
 const map = { el: $('#map'), id: 'map', name: 'Map', project: '', shape: 'none', play: new Play('none') };
-const find = id => id === 'map' ? map : places.find(p => p.id === id), row = p => places.filter(q => q.parent === p.parent);
+const find = id => id === 'map' ? map : places.find(p => p.id === id), row = p => places.filter(q => q.parent === p.parent && q.over === p.over);
+const scrolls = p => p.hub && !p.el.classList.contains('fits'); // a page with a list that is longer than the window
 // sideways goes round and round; down leads to contact, and from the very end back to the beginning. The pages with a list only scroll
-const next = (p, dx, dy) => { if (p === map) return null; const r = row(p); return dx ? r.length > 1 ? r[(r.indexOf(p) + dx + r.length) % r.length] : null : dy < 0 ? find(p.parent) ?? null : p.hub || p.href ? null : p.id === 'home' ? find('contact') : find('home'); };
+const next = (p, dx, dy) => { if (p === map) return null; const r = row(p); return dx ? r.length > 1 ? r[(r.indexOf(p) + dx + r.length) % r.length] : null : dy < 0 ? places.find(q => q.over === p.id) ?? find(p.parent) ?? null : p.over ? find(p.over) : p.hub || p.href ? null : p.id === 'home' ? find('contact') : find('home'); };
 const scenes = Object.fromEntries([...document.querySelectorAll('.scene')].map(e => [e.dataset.skin, e]));
 let pals = {}; const colour = () => { pals = {}; for (const p of [...places, map]) p.pal = pals[p.project] ??= palette(p.project); for (const p of places) { for (const n of ['--title', '--title-weight', '--text']) p.el.style.setProperty(n, p.pal.v[n]); } paint(); };
 
@@ -38,14 +39,14 @@ function arrived() {
 function ways(p) { // the names of what lies up, down and to the sides
   for (const [k, dx, dy] of [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]]) {
     const e = $('#to-' + k), n = next(p, dx, dy), into = k === 'down' && p.href; e.hidden = !n && !into; if (e.hidden) continue;
-    e.href = into || '#' + n.id; e.classList.toggle('enter', !!into); e.querySelector('span').textContent = into ? 'More' : k === 'down' && n.id === 'home' ? 'Back to start' : n.name;
-    if (k === 'up' && row(p).length > 1) e.querySelector('span').append(Object.assign(document.createElement('small'), { textContent: `${row(p).indexOf(p) + 1} of ${row(p).length}` }));
+    e.href = into || '#' + n.id; e.classList.toggle('enter', !!into); e.querySelector('span').textContent = into ? 'More' : k === 'down' && n.id === 'home' && !p.over ? 'Back to start' : n.name;
+    if (k === 'up') e.classList.toggle('mid', !p.parent); if (k === 'up' && p.parent && row(p).length > 1) e.querySelector('span').append(Object.assign(document.createElement('small'), { textContent: `${row(p).indexOf(p) + 1} of ${row(p).length}` }));
   }
 }
 function aim(to, dx, dy) { b = to; dir = [dx, dy]; t = v = 0; }
 export function go(to, way = 0, spring = 45) {
   if (!to || to === a && !b) return; if (b) settle(); if (to === a) return;
-  const flat = to === map || a === map, same = to.parent === a.parent; aim(to, flat || !same ? 0 : way || Math.sign(row(a).indexOf(to) - row(a).indexOf(a)), flat || same ? 0 : way || (to.parent ? 1 : -1)); goal = 1; stiff = spring;
+  const flat = to === map || a === map, same = row(a).includes(to); aim(to, flat || !same ? 0 : way || Math.sign(row(a).indexOf(to) - row(a).indexOf(a)), flat || same ? 0 : way || (to.over === a.id ? -1 : a.over === to.id || to.parent ? 1 : -1)); goal = 1; stiff = spring;
   if (calm.matches) { t = 1; settle(); }
 }
 
@@ -117,7 +118,7 @@ world.addEventListener('dragstart', e => e.preventDefault());
 
 let roll = [0, 0, 0], lately = 0;
 world.addEventListener('wheel', e => {
-  if (!e.ctrlKey && (a === map || a.hub) && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) return; // lists scroll
+  if (!e.ctrlKey && (a === map || scrolls(a)) && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) return; // lists scroll
   e.preventDefault(); if (!quiet() || e.timeStamp - lately < 500) return; clearTimeout(roll.stop); roll.stop = setTimeout(() => { roll[0] = roll[1] = roll[2] = 0; }, 160);
   if (e.ctrlKey) { roll[2] += e.deltaY; if (Math.abs(roll[2]) > 14) { lately = e.timeStamp; zoom(roll[2] < 0); } return; } // two fingers on a trackpad
   roll[0] += e.deltaX; roll[1] += e.deltaY; const x = Math.abs(roll[0]) > Math.abs(roll[1]), d = x ? roll[0] : roll[1];
@@ -129,7 +130,7 @@ const zoom = closer => closer ? (a === map ? go(last) : a.href && walkIn()) : go
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input') && e.key.startsWith('Arrow')) return;
   const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-  if (m && a !== map && !(m[1] && a.hub)) { e.preventDefault(); m[1] > 0 && a.href ? walkIn() : go(next(a, ...m), m[0] + m[1]); } else if (e.key === 'Escape' || e.key === 'm' || e.key === '-') go(a === map ? last : map); else if (e.key === '+') zoom(true);
+  if (m && a !== map && !(m[1] && scrolls(a))) { e.preventDefault(); m[1] > 0 && a.href ? walkIn() : go(next(a, ...m), m[0] + m[1]); } else if (e.key === 'Escape' || e.key === 'm' || e.key === '-') go(a === map ? last : map); else if (e.key === '+') zoom(true);
 });
 document.addEventListener('click', e => {
   const l = e.target.closest('a'); if (!l || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -167,7 +168,8 @@ async function begin() {
   colour(); arrived();
   const x = hand.take(); if (x && sheet && a.project === x.slug) { a.play.p = x.p; from = x.box; came = 0; }
   if (sheet) { await sheet.load(a.shape); Promise.all(places.map(p => sheet.load(p.shape))).then(wake); }
-  root.classList.add('up'); document.addEventListener('theme', () => { colour(); wake(); }); new ResizeObserver(() => { sheet?.size(); paint(); wake(); }).observe(root); addEventListener('resize', () => { sheet?.size(); paint(); });
+  root.classList.add('up'); document.addEventListener('theme', () => { colour(); wake(); }); const fit = () => { for (const p of places) if (p.over) p.el.classList.toggle('fits', p.el.scrollHeight <= p.el.clientHeight + 1); }; fit();
+  new ResizeObserver(() => { fit(); sheet?.size(); paint(); wake(); }).observe(root); addEventListener('resize', () => { sheet?.size(); paint(); });
   wake(); requestAnimationFrame(frame);
 }
 begin();

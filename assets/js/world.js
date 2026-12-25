@@ -8,11 +8,11 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 /* ---------- places ---------- */
 const places = [...document.querySelectorAll('.place')].map(el => {
-  const d = el.dataset, input = el.querySelector('input'), o = { el, id: el.id, parent: d.up || '', name: d.name, project: d.project || '', shape: d.shape, href: d.href, stage: el.querySelector('.stage'), play: new Play(d.shape), input, hub: el.classList.contains('hub'), what: d.what };
+  const d = el.dataset, input = el.querySelector('input'), o = { el, id: el.id, parent: d.up || '', name: d.name, project: d.project || '', shape: d.shape, href: d.href, stage: el.querySelector('.stage'), play: new Play(d.shape), input, hub: el.classList.contains('hub') };
   if (input) { o.cut = new Cut(input); input.addEventListener('input', () => o.play.set(input.value / 1000)); }
   return o;
 });
-const map = { el: $('#map'), id: 'map', name: 'Everything', project: '', shape: 'none', play: new Play('none') };
+const map = { el: $('#map'), id: 'map', name: 'Map', project: '', shape: 'none', play: new Play('none') };
 const find = id => id === 'map' ? map : places.find(p => p.id === id), row = p => places.filter(q => q.parent === p.parent);
 // sideways goes round and round; down leads to contact, and from the very end back to the beginning. The pages with a list only scroll
 const next = (p, dx, dy) => { if (p === map) return null; const r = row(p); return dx ? r.length > 1 ? r[(r.indexOf(p) + dx + r.length) % r.length] : null : dy < 0 ? find(p.parent) ?? null : p.hub || p.href ? null : p.id === 'home' ? find('contact') : find('home'); };
@@ -25,14 +25,14 @@ let sheet;
 let a = places.find(p => p.id === 'home'), b = null, t = 0, v = 0, goal = 0, stiff = 60, dir = [0, 0], held = false, enter = 0, entering = false, last = a;
 const quiet = () => !b && !held && !entering;
 function settle() { if (!b) return; if (t > .5 || goal === 1 && !held) { a = b; } b = null; t = v = goal = 0; arrived(); }
-function change(not) { const h = find('home'), s = another(not), w = $('#what'); h.shape = s; w.href = '#lab-' + s; w.textContent = find('lab-' + s).what; } // another material on the first page, and its name
+function change(not) { const h = find('home'); h.shape = another(not); h.play = new Play(h.shape); } // something else on the first page
 function arrived() {
   if (a !== map && a.id !== 'home' && last.id === 'home') { change(find('home').shape); } // the next time something else lies there
   for (const p of places) if (p !== a && p.id.startsWith('lab-') && p === last) TOYS[p.shape].reset();
   if (a !== map) last = a;
   for (const p of [...places, map]) p.el.inert = p !== a;
   try { history.replaceState(null, '', '#' + a.id); } catch {}
-  const nav = $('#nav'); nav.textContent = a === map ? 'Close' : 'Menu'; nav.setAttribute('aria-expanded', a === map); for (const l of map.el.querySelectorAll('a')) l.toggleAttribute('aria-current', l.hash === '#' + last.id); root.classList.toggle('mapped', a === map);
+  const nav = $('#nav'); nav.textContent = a === map ? 'Close' : 'Map'; nav.setAttribute('aria-expanded', a === map); for (const l of map.el.querySelectorAll('a')) l.toggleAttribute('aria-current', l.hash === '#' + last.id); root.classList.toggle('mapped', a === map);
   ways(a); $('#said').textContent = a.name; paint();
 }
 function ways(p) { // the names of what lies up, down and to the sides
@@ -71,7 +71,7 @@ world.addEventListener('pointerdown', e => {
   if (b && !held) settle();
   if (sheet && !touch.size && !b && !e.target.closest('a, input, .words') && a !== map && !a.hub) { // a hand on the shape
     const toy = !calm.matches && TOYS[a.shape]; if (toy) poke = toy.down(sheet.ray(e.clientX, e.clientY)) ? toy : null;
-    else if (a.input && sheet.over(e.clientX, e.clientY)) pull = { x: e.clientX, p: a.play.p, id: e.pointerId };
+    else if (a.play.moves && sheet.over(e.clientX, e.clientY)) pull = { x: e.clientX, p: a.play.p, id: e.pointerId };
   }
   touch.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (touch.size === 2) { poke?.up(); poke = pull = null; if (b && !pinch) { b = null; t = 0; } pinch = { from: span(), mid: [...touch.values()].reduce((m, q) => [m[0] + q.x / 2, m[1] + q.y / 2], [0, 0]) }; axis = null; held = true; }

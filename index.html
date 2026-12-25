@@ -25,9 +25,8 @@ world: true
       </div>
   </section>
 
-  <section class="place" id="home" data-name="Luis" data-shape="wave">
+  <section class="place" id="home" data-name="Luis" data-shape="thread">
     <div class="stage" aria-hidden="true"></div>
-    <a id="what" href="#lab-wave">A plate</a>
     <div class="words">
       <img class="portrait" src="{{ '/assets/img/profile_pic.jpg' | relative_url }}" alt="Luis De Cunto" width="84" height="84" draggable="false">
       <h1>Luis De Cunto</h1>
@@ -49,15 +48,23 @@ world: true
   <section class="place hub" id="lab" data-name="Lab" data-shape="none">
     <div class="head">
       <h2>Lab</h2>
-      <p>Six materials to play with.</p>
+      <p>Touch things and see what they do.</p>
     </div>
+    <div class="shelf">
+    <h3>Calculated</h3>
     <div class="cards">
-      <a class="card" href="#lab-wave"><img class="l" src="{{ '/assets/img/cards/wave-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/wave-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Plate</b></a>
-      <a class="card" href="#lab-ball"><img class="l" src="{{ '/assets/img/cards/ball-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/ball-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Ball</b></a>
+      <a class="card" href="#lab-thread"><img class="l" src="{{ '/assets/img/cards/thread-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/thread-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Drop</b></a>
+      <a class="card" href="#lab-jet"><img class="l" src="{{ '/assets/img/cards/jet-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/jet-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Thread</b></a>
+      <a class="card" href="#lab-cylinder"><img class="l" src="{{ '/assets/img/cards/cylinder-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/cylinder-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Cylinder</b></a>
+      <a class="card" href="#lab-wave"><img class="l" src="{{ '/assets/img/cards/wave-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/wave-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Membrane</b></a>
+    </div>
+    <h3>Only for play</h3>
+    <div class="cards small">
       <a class="card" href="#lab-dome"><img class="l" src="{{ '/assets/img/cards/dome-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/dome-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Dome</b></a>
+      <a class="card" href="#lab-ball"><img class="l" src="{{ '/assets/img/cards/ball-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/ball-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Ball</b></a>
       <a class="card" href="#lab-pool"><img class="l" src="{{ '/assets/img/cards/pool-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/pool-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Cornstarch</b></a>
       <a class="card" href="#lab-heap"><img class="l" src="{{ '/assets/img/cards/heap-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/heap-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Sand</b></a>
-      <a class="card" href="#lab-thread"><img class="l" src="{{ '/assets/img/cards/thread-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/thread-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><b>Drop</b></a>
+    </div>
     </div>
   </section>
 
@@ -82,61 +89,85 @@ world: true
   </section>
 {% endfor %}{% endfor %}
 
-  <section class="place" id="lab-wave" data-up="lab" data-name="Plate" data-what="A plate" data-shape="wave">
+  <section class="place" id="lab-thread" data-up="lab" data-name="Drop" data-shape="thread">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
-      <h2>Plate</h2>
+      <h2>Drop</h2>
+      <p class="sum">Hold to pull it apart. Three liquids take turns.</p>
+      <p class="how">Solved live: surface tension, inertia, viscosity and polymer in a slender thread.</p>
+    </div>
+  </section>
+
+  <section class="place" id="lab-jet" data-up="lab" data-name="Thread" data-shape="jet">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>Thread</h2>
+      <p class="sum">Touch it, and wait.</p>
+      <p class="how">Solved live: the Rayleigh–Plateau instability. A dent grows until the thread falls into drops.</p>
+    </div>
+  </section>
+
+  <section class="place" id="lab-cylinder" data-up="lab" data-name="Cylinder" data-shape="cylinder">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>Cylinder</h2>
+      <p class="sum">Hold to press it.</p>
+      <p class="how">Calculated before: a thin shell around a stiff core, buckling into diamonds.</p>
+    </div>
+  </section>
+
+  <section class="place" id="lab-wave" data-up="lab" data-name="Membrane" data-shape="wave">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>Membrane</h2>
       <p class="sum">Tap it, stroke it, or hold it and wait for the pattern.</p>
+      <p class="how">Solved live: the wave equation.</p>
     </div>
   </section>
 
-  <section class="place" id="lab-ball" data-up="lab" data-name="Ball" data-what="A viscoelastic ball" data-shape="ball">
-    <div class="stage" aria-hidden="true"></div>
-    <div class="words">
-      <h2>Ball</h2>
-      <p class="sum">Press it briefly. Then press it too long.</p>
-    </div>
-  </section>
-
-  <section class="place" id="lab-dome" data-up="lab" data-name="Dome" data-what="A dome that snaps" data-shape="dome">
+  <section class="place" id="lab-dome" data-up="lab" data-name="Dome" data-shape="dome">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
       <h2>Dome</h2>
       <p class="sum">Press the top until it gives.</p>
+      <p class="how">A drawing that follows simple rules, not a simulation.</p>
     </div>
   </section>
 
-  <section class="place" id="lab-pool" data-up="lab" data-name="Cornstarch" data-what="Cornstarch in water" data-shape="pool">
+  <section class="place" id="lab-ball" data-up="lab" data-name="Ball" data-shape="ball">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="words">
+      <h2>Ball</h2>
+      <p class="sum">Press it briefly. Then press it too long.</p>
+      <p class="how">A drawing that follows simple rules, not a simulation.</p>
+    </div>
+  </section>
+
+  <section class="place" id="lab-pool" data-up="lab" data-name="Cornstarch" data-shape="pool">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
       <h2>Cornstarch</h2>
       <p class="sum">Hit it fast. Then press slowly.</p>
+      <p class="how">A drawing that follows simple rules, not a simulation.</p>
     </div>
   </section>
 
-  <section class="place" id="lab-heap" data-up="lab" data-name="Sand" data-what="A heap of sand" data-shape="heap">
+  <section class="place" id="lab-heap" data-up="lab" data-name="Sand" data-shape="heap">
     <div class="stage" aria-hidden="true"></div>
     <div class="words">
       <h2>Sand</h2>
       <p class="sum">Dig, and see where the slope holds.</p>
+      <p class="how">A drawing that follows simple rules, not a simulation.</p>
     </div>
   </section>
 
-  <section class="place" id="lab-thread" data-up="lab" data-name="Drop" data-what="A drop to stretch" data-shape="thread">
-    <div class="stage" aria-hidden="true"></div>
-    <div class="words">
-      <h2>Drop</h2>
-      <p class="sum">Hold to pull it apart. Three fluids take turns.</p>
-    </div>
-  </section>
-
-  <nav id="map" aria-label="Menu">
-    <div class="menu">
-      <a class="main" href="#home">Luis</a>
-      <a class="main" href="#work">Work</a><ul>{% for p in work %}<li><a href="#{{ p.slug }}">{{ p.short | default: p.title }}</a></li>{% endfor %}</ul>
-      <a class="main" href="#personal">Personal</a><ul>{% for p in personal %}<li><a href="#{{ p.slug }}">{{ p.short | default: p.title }}</a></li>{% endfor %}</ul>
-      <a class="main" href="#lab">Lab</a><ul><li><a href="#lab-wave">Plate</a></li><li><a href="#lab-ball">Ball</a></li><li><a href="#lab-dome">Dome</a></li><li><a href="#lab-pool">Cornstarch</a></li><li><a href="#lab-heap">Sand</a></li><li><a href="#lab-thread">Drop</a></li></ul>
-      <a class="main" href="#contact">Contact</a>
+  <nav id="map" aria-label="Map">
+    <div class="tree">
+      <a class="root" href="#home"><img src="{{ '/assets/img/profile_pic.jpg' | relative_url }}" alt="" width="84" height="84" draggable="false"><b>Luis</b></a>
+      <a class="near" href="#contact">Contact</a>
+      <div class="branch"><a class="limb" href="#work">Work</a><div class="leaves">{% for p in work %}<a class="leaf" href="#{{ p.slug }}"><img class="l" src="{{ '/assets/img/cards/' | append: p.slug | append: '-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/' | append: p.slug | append: '-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><span>{{ p.short | default: p.title }}</span></a>{% endfor %}</div></div>
+      <div class="branch"><a class="limb" href="#personal">Personal</a><div class="leaves">{% for p in personal %}<a class="leaf" href="#{{ p.slug }}"><img class="l" src="{{ '/assets/img/cards/' | append: p.slug | append: '-light.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><img class="d" src="{{ '/assets/img/cards/' | append: p.slug | append: '-dark.webp' | relative_url }}" alt="" width="600" height="400" loading="lazy" draggable="false"><span>{{ p.short | default: p.title }}</span></a>{% endfor %}</div></div>
+      <div class="branch minor"><a class="limb" href="#lab">Lab</a><div class="leaves"><a class="leaf" href="#lab-thread"><span>Drop</span></a><a class="leaf" href="#lab-jet"><span>Thread</span></a><a class="leaf" href="#lab-cylinder"><span>Cylinder</span></a><a class="leaf" href="#lab-wave"><span>Membrane</span></a><a class="leaf" href="#lab-dome"><span>Dome</span></a><a class="leaf" href="#lab-ball"><span>Ball</span></a><a class="leaf" href="#lab-pool"><span>Cornstarch</span></a><a class="leaf" href="#lab-heap"><span>Sand</span></a></div></div>
     </div>
   </nav>
 

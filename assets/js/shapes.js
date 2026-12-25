@@ -29,6 +29,13 @@ function surface(P, C, map, fn) {
   }
 }
 export const sheetOf = (P, C, fn) => surface(P, C, HEAT, fn);
+// A grid of a x b cells with its own division: at(i, j, out) gives the nodes, tone(i, j) the colour. Returns the next free cell
+export function tubeOf(P, C, a, b, at, tone, c = 0, fill = true) {
+  const q = Array.from({ length: (a + 1) * (b + 1) }, (_, k) => { const e = [0, 0, 0]; at(k / (b + 1) | 0, k % (b + 1), e); return e; });
+  for (let i = 0; i < a; i++) for (let j = 0; j < b; j++, c++) { [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]].forEach(([x, y], m) => corner(P, c, m, ...q[x * (b + 1) + y])); paint(C, c, HEAT, tone(i, j)); }
+  if (fill) rest(P, C, c); return c;
+}
+export const rest = (P, C, c) => { for (; c < N; c++) collapse(P, C, c); }; // cells that are not needed
 const corner = (P, c, m, x, y, z) => { const k = c * 12 + m * 3; P[k] = x; P[k + 1] = y; P[k + 2] = z; };
 const collapse = (P, C, c, x = 0, y = 0, z = 0) => { for (let m = 0; m < 4; m++) corner(P, c, m, x, y, z); paint(C, c, HEAT, 0); };
 

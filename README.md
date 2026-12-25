@@ -8,11 +8,13 @@ My personal page: [luisdecunto.github.io](https://luisdecunto.github.io). Built 
 |---|---|
 | `index.html` | the start page. Side by side: work, Luis, personal, lab; contact lies below Luis. Work, personal and lab (`.hub`) list what they hold as pictures to tap (`data-up` says where a project belongs) |
 | `_projects/<name>.md` | one project: its place on the start page and its own page |
-| `assets/js/world.js` | moving around: a hand on the shape plays with it and never changes the page, a swipe beside it goes to the neighbour, a tap opens. M or pinching out opens the menu |
+| `assets/js/world.js` | moving around: a hand on the shape plays with it and never changes the page, a swipe beside it goes to the neighbour, a tap opens. M or pinching out opens the map (`#map` in `index.html`, a tree) |
 | `assets/js/page.js` | the page of a project: its parts side by side, pull down or pinch out to leave |
 | `assets/js/sheet.js` | the 3D sheet between two shapes, its colours, and the slider |
 | `assets/js/shapes.js` | the shapes of the sheet, one function each |
-| `assets/js/toys.js` | the materials to touch: a random one on the first page (no instructions there), all six in the Lab |
+| `assets/js/toys.js` | the things to touch. `HOME`: one of these lies on the first page, without instructions. `LAB`: all in the Lab, where it says which are calculated and which only follow simple rules |
+| `assets/js/liquid.js` | solves a slender liquid thread (Eggers and Dupont, with a FENE-P polymer) for the drop and the thread. `node tools/check_liquid.mjs` compares it with theory, BLOSS and an experiment |
+| `tools/cylinder.py` | calculates the pressed cylinder (Donnell shell around a core) and writes `assets/data/cylinder.png` |
 | `assets/js/theme.js` | light and dark mode |
 | `assets/css/site.css` | layout, the blue colours, and the cut: the slit that opens under a hand |
 | `assets/css/projects.css` | the colours and letters of each project |

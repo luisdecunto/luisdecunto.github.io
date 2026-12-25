@@ -110,6 +110,7 @@ export const hand = { give(x) { try { sessionStorage.setItem('sheet', JSON.strin
 export class Play {
   constructor(shape) { this.shape = shape; this.left = 0; this.p = SHAPES[shape].start ?? 0; this.phase = 0; }
   get busy() { return this.left > 0; }
+  get moves() { return !!SHAPES[this.shape].speed; }
   once() { const s = SHAPES[this.shape]; if (!s.speed || this.left > 0) return; this.phase = s.loop ? this.p : Math.acos(1 - 2 * this.p) / Math.PI / 2; this.left = s.loop ? 2 : 1; }
   run(dt) { if (this.left <= 0) return; const s = SHAPES[this.shape], d = Math.min(this.left, dt * s.speed * (s.loop ? 1.3 : 1.5)); this.phase += d; this.left -= d; this.p = s.loop ? this.phase % 1 : .5 - .5 * Math.cos(this.phase * 2 * Math.PI); }
   set(p) { this.left = 0; this.p = p; }

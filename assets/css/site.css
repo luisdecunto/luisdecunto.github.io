@@ -125,28 +125,40 @@ html:not(.spatial) .place :is(.control, .note, .stage) { display: none; }
 #ways #to-up { position: fixed; top: 6px; left: 1.25rem; }
 @media (hover: hover) { #ways a:hover { text-decoration: underline; } }
 
-/* The menu: every page by its name */
-.spatial #map { display: block; position: absolute; inset: 60px 0 0; visibility: hidden; overflow-y: auto; touch-action: pan-y; }
-.menu { max-width: 34rem; margin: 0 auto; padding: .5rem 1.25rem 2rem; }
-.menu a { display: flex; align-items: center; min-height: 40px; color: var(--ink); text-decoration: none; font-weight: 500; }
-.menu .main { font: var(--title-weight) 1.9rem/1.1 var(--title); min-height: 48px; margin-top: .5rem; letter-spacing: -.015em; }
-.menu ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
-.menu [aria-current] { color: var(--main); font-weight: 700; } .menu .main[aria-current] { font-weight: 500; }
-@media (hover: hover) { .menu a:hover { color: var(--main); } }
+/* The map: a tree. Luis on top, three branches, and on each what belongs to it. The size says how far down it is */
+.spatial #map { display: block; position: absolute; inset: 60px 0 0; visibility: hidden; overflow-y: auto; scrollbar-width: none; touch-action: pan-y; }
+.tree { --rail: color-mix(in srgb, var(--ink) 28%, transparent); position: relative; max-width: 66rem; margin: 0 auto; padding: .4rem 1.25rem 2rem; display: grid; grid-template-columns: 1fr 1fr .8fr; gap: 0 clamp(.8rem, 4vw, 4rem); }
+.tree a { color: var(--ink); text-decoration: none; }
+.root { grid-column: 1 / -1; justify-self: center; display: grid; justify-items: center; position: relative; padding-bottom: 1.1rem; }
+.root img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; } .root b { font: var(--title-weight) 2rem/1.2 var(--title); letter-spacing: -.015em; }
+.root::after { content: ""; position: absolute; bottom: 0; left: 50%; height: .9rem; border-left: 1.5px solid var(--rail); }
+.near { position: absolute; top: 27px; left: calc(50% + 42px); min-height: 44px; display: flex; align-items: center; gap: .6rem; font-weight: 600; } .near::before { content: ""; width: 1.6rem; border-top: 1.5px solid var(--rail); margin-left: .3rem; }
+.branch { position: relative; min-width: 0; padding-top: 1rem; }
+.branch::before { content: ""; position: absolute; top: 0; left: calc(clamp(.8rem, 4vw, 4rem) / -2); right: calc(clamp(.8rem, 4vw, 4rem) / -2); border-top: 1.5px solid var(--rail); } /* the bar between the branches, from the first to the last one */
+.near + .branch::before { left: .7rem; } .branch:last-child::before { right: calc(100% - .7rem); }
+.branch::after { content: ""; position: absolute; top: 0; left: .7rem; height: .9rem; border-left: 1.5px solid var(--rail); }
+.limb { display: flex; align-items: center; min-height: 44px; font: var(--title-weight) clamp(1.35rem, 2.6vw, 2rem)/1.1 var(--title); letter-spacing: -.015em; }
+.leaves { display: grid; gap: .55rem 1rem; margin-left: .7rem; padding-left: .7rem; border-left: 1.5px solid var(--rail); }
+.leaf { display: block; min-width: 0; font-size: .84rem; font-weight: 500; line-height: 1.2; } .leaf img { width: 100%; height: auto; aspect-ratio: 1.75; object-fit: cover; border-radius: 5px; vertical-align: top; margin-bottom: .2rem; } .leaf span { display: block; }
+.minor .leaves { gap: 0; } .minor .leaf { min-height: 40px; display: flex; align-items: center; color: var(--muted); }
+.tree [aria-current] { color: var(--main); font-weight: 700; } .tree .limb[aria-current], .root[aria-current] b { font-weight: var(--title-weight); } .leaf[aria-current] img, .root[aria-current] img { outline: 2.5px solid var(--main); outline-offset: 2px; }
+@media (hover: hover) { .tree a:hover { color: var(--main); } }
+@media (min-width: 640px) { .branch:not(.minor) .leaves { grid-template-columns: 1fr 1fr; } .leaf { font-size: .92rem; } .leaves { gap: .9rem 1rem; } }
 
 /* Work, personal and the lab: a picture of everything there is to open. Only these pages scroll */
 .spatial .hub { overflow-y: auto; scrollbar-width: none; touch-action: pan-y; grid-template: "head cards" auto "cv cards" 1fr / minmax(0, 5fr) minmax(0, 7fr); align-content: center; gap: 0 4vw; }
 .spatial .hub:not(#work) { grid-template: "head cards" auto / minmax(0, 4fr) minmax(0, 8fr); }
 .hub::-webkit-scrollbar { display: none; } .hub:focus-visible, #map:focus-visible { outline: none; }
+.shelf { grid-area: cards; } .shelf h3 { font: inherit; font-weight: 600; color: var(--muted); margin: 0 0 .5rem; } .shelf .cards { grid-template-columns: repeat(4, 1fr); } .shelf .cards + h3 { margin-top: 1.5rem; }
+.place .how { color: var(--muted); font-size: .97rem; line-height: 1.4; margin-top: .3rem; }
 .head { grid-area: head; } .hub .cv { grid-area: cv; align-self: start; }
 .cards { grid-area: cards; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
 .card { display: block; color: var(--ink); text-decoration: none; font-weight: 600; line-height: 1.25; }
 .card img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; margin-bottom: .45rem; transition: transform .25s; } .card b { font-weight: 600; }
-[data-theme="dark"] .card .l, :root:not([data-theme="dark"]) .card .d { display: none; }
+[data-theme="dark"] :is(.card, .leaf) .l, :root:not([data-theme="dark"]) :is(.card, .leaf) .d { display: none; }
 .card:first-child:nth-last-child(5) { grid-column: span 2; } .card:first-child:nth-last-child(5) img { aspect-ratio: auto; height: calc(100% - 1.75rem); } /* five of them fill two rows */
 #work .cards { align-self: start; margin-top: .6rem; }
 .card:active img { transform: scale(.97); } @media (hover: hover) { .card:hover img { transform: scale(1.02); } .card:hover b { color: var(--main); } }
-#what { display: none; } .spatial #what { display: block; order: 2; grid-column: 2; justify-self: center; align-self: end; grid-row: 1; padding: .7rem; color: var(--muted); text-decoration: none; font-size: .95rem; z-index: 1; } @media (hover: hover) { #what:hover { color: var(--main); } }
 .spatial #home .stage { grid-row: 1; grid-column: 2; } .spatial #home .words { grid-row: 1; grid-column: 1; }
 
 /* Inside a project: the parts lie side by side */
@@ -187,6 +199,7 @@ html:not(.spatial) .place :is(.control, .note, .stage) { display: none; }
 .dot:hover i { transform: scaleY(.5); } .dot.open i { transform: scaleY(1); }
 
 @media (max-width: 820px) {
+  .shelf .cards { margin-top: .3rem; } .root img { width: 68px; height: 68px; } .root b { font-size: 1.7rem; } .leaf { font-size: .8rem; letter-spacing: -.015em; } .leaves { margin-left: .5rem; padding-left: .55rem; } .branch::after { left: .5rem; } .near + .branch::before { left: .5rem; } .branch:last-child::before { right: calc(100% - .5rem); } .near { top: 19px; left: calc(50% + 34px); }
   .spatial .place { inset: 52px 0 62px; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0 1.25rem .25rem; }
   .spatial .place > .stage { order: 0; flex: 1 1 0; height: auto; min-height: 90px; margin: 0 -1.25rem; }
   .place .words { flex: none; max-width: none; }
@@ -197,8 +210,7 @@ html:not(.spatial) .place :is(.control, .note, .stage) { display: none; }
   .facts div { grid-template-columns: 1fr; padding: .25rem 0; }
   .spatial .hub.place { display: block; padding: .25rem 1.25rem 1.5rem; } .hub .cv { margin-top: 1.4rem; }
   .cards { gap: .8rem .7rem; margin-top: .9rem; } .card { font-size: .87rem; letter-spacing: -.01em; }
-  #personal .cards, #lab .cards { grid-template-columns: 1fr 1fr; gap: 1rem .9rem; } #personal .card, #lab .card { font-size: 1rem; } #personal .card:first-child img { height: auto; aspect-ratio: 2.4; }
-  .spatial #what { order: 0; align-self: center; padding: .3rem 1rem .8rem; }
+  #personal .cards, #lab .cards:not(.small) { grid-template-columns: 1fr 1fr; gap: 1rem .9rem; } #personal .card, #lab .cards:not(.small) .card { font-size: 1rem; } #personal .card:first-child img { height: auto; aspect-ratio: 2.4; }
   .spatial #ways { padding: 0 1rem; } #ways a { font-size: .95rem; gap: .35rem; } #ways svg { width: 15px; height: 15px; }
   .top { padding: 0 1rem; } #ways #to-up { left: 1rem; }
   .name { font-size: .98rem; }
@@ -210,7 +222,8 @@ html:not(.spatial) .place :is(.control, .note, .stage) { display: none; }
 @media (max-height: 500px) { /* a phone on its side */
   .spatial .place { display: grid; grid-template-columns: 1fr 1fr; padding: 0 1.5rem; inset: 40px 0 46px; } .spatial .stage { order: 2; height: 70vh; }
   .place h1, .place h2 { font-size: 1.8rem; } .place p { font-size: .95rem; line-height: 1.35; margin: .25rem 0; } .cv p { display: none; } .cv summary { min-height: 32px; } .list a { padding: .2rem 0; }
-  .spatial .place .cards { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: 1fr; } .place .card:first-child { grid-column: auto !important; } .place .card:first-child img { height: auto !important; aspect-ratio: 3 / 2 !important; } #what { display: none !important; }
+  .shelf { display: flex; gap: 1.5rem; } .shelf h3 { display: none; } .shelf .cards { flex: 1; }
+  .spatial .place .cards { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: 1fr; } .place .card:first-child { grid-column: auto !important; } .place .card:first-child img { height: auto !important; aspect-ratio: 3 / 2 !important; }
   .top { height: 48px; } .framed .frames { inset: 48px 0 48px; } .framed .low { height: 48px; } .project h1 { font-size: 1.7rem; } .lead { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

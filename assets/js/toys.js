@@ -1,12 +1,13 @@
-// Materials to touch: one of them lies on the first page, another one at every visit, and all of them in the lab. They rest until somebody touches them.
+// Things to touch in the lab. Solved here: membrane, drop, thread. Calculated before: cylinder. Drawn by simple rules, not simulated: ball, dome, cornstarch, sand. They rest until somebody touches them.
 // Each toy has busy (does it move?), step(dt), down(ray), hold(ray, dt), up(), and say(): the words in the scene. A ray is [origin, direction] in the units of the shape.
-import { SHAPES, HOOP, RIM, NX, NY, sheetOf, push, deep, step as swing, shake, feel, flatten, resonance, PLANE } from './shapes.js';
+import { Liquid } from './liquid.js';
+import { SHAPES, HOOP, RIM, NX, NY, sheetOf, tubeOf, rest, push, deep, step as swing, shake, feel, flatten, resonance, PLANE } from './shapes.js';
 
 const NW = NX + 1, NODES = NW * (NY + 1), PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), field = () => new Float32Array(NODES);
-const flat = ([o, d], y = 0) => { const s = (y - o[1]) / d[1]; return s > 0 ? [o[0] + d[0] * s, o[2] + d[2] * s] : null; };
+const smooth = x => x * x * (3 - 2 * x), flat = ([o, d], y = 0) => { const s = (y - o[1]) / d[1]; return s > 0 ? [o[0] + d[0] * s, o[2] + d[2] * s] : null; };
 const bell = (d2, w) => Math.exp(-d2 / (w * w)); // the print of a finger
 
-/* 1. A plate: the wave equation with free edges. A tap sends a ring, a stroke leaves a wake. Held, it is shaken at that
+/* 1. A membrane: the wave equation with free edges. A tap sends a ring, a stroke leaves a wake. Held, it is shaken at that
    point, at one of its resonances and then at a higher one. The standing waves draw a figure that depends on the place. */
 const BANDS = [[.085, .11], [.12, .15], [.16, .19], [.2, .24]];
 const wave = {
@@ -134,46 +135,86 @@ const heap = {
   say: () => [],
 };
 
-/* 6. A drop between two plates, pulled apart: extensional flow. The neck gets thinner by the laws of the textbook:
-   water with the power 2/3 of the time that is left, a viscous liquid like honey at a constant rate, a polymer solution
-   exponentially, because its stretched chains hold on. The volume stays, so what the neck loses goes to the plates. */
-const RP = .62, H0 = .42, V0 = RP * RP * H0, FLUIDS = ['Water', 'Honey', 'Polymer solution'];
-const inside = (a, q, H) => { let v = 0; for (let i = 0; i < 24; i++) { const r = a + (RP - a) * Math.abs((i + .5) / 12 - 1) ** q; v += r * r; } return v / 24 * H; };
-const solve = (f, lo, hi) => { for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; f(m) > V0 ? lo = m : hi = m; } return (lo + hi) / 2; }; // f gets smaller from lo to hi
+/* 6. A drop between two plates, pulled apart: extensional flow, solved in liquid.js. One radius of the plate is the unit of length. */
+const RP = .62, FLUIDS = [['Like water', { Oh: .03 }, 3], ['Like honey', { Oh: 2 }, 9], ['Polymer solution', { Oh: .4, poly: { G: .03, De: 4, L2: 4000 } }, 5]]; // name, liquid, capillary times per second
+const stretched = (S, i) => S.poly ? Math.log(Math.max(1, S.Z[i])) / Math.log(S.poly.L2) * .85 : clamp(Math.abs(S.u[i]) * .3, 0, .6);
+const thin = (S, i, m) => { let a = 0; for (let j = 0; j < m; j++) a += S.A[Math.min(S.n - 1, i * m + j)]; a = Math.sqrt(a / m); return a < S.floor * 1.6 ? 0 : a; }; // thinner than the limit of the calculation: broken
 const thread = {
-  view: [-.3, .16, 3.9],
-  reset() { this.kind = Math.random() * 3 | 0; this.fresh(); this.pulls = 0; },
-  fresh() { this.H = H0; this.a = RP; this.q = 2; this.gone = 0; this.free = false; this.finger = false; this.wait = 0; this.age = 0; this.back = false; },
-  down(ray) { const [o, d] = ray, s = -(o[0] * d[0] + o[2] * d[2]) / (d[0] ** 2 + d[2] ** 2), x = o[0] + d[0] * s, y = o[1] + d[1] * s; if (Math.abs(x) > 1.3 || Math.abs(y) > 1.9 || this.back) return false; if (this.gone) { this.back = true; return true; } this.finger = true; this.pulls++; return true; },
-  get busy() { return this.finger || this.free || this.back || this.gone > 0; },
-  move() {}, up() { this.finger = false; },
+  view: [-.3, .16, 3.9], n: 144,
+  reset() { this.kind = Math.random() * 3 | 0; this.fresh(); },
+  fresh() { const [, l] = FLUIDS[this.kind]; this.S = new Liquid({ n: this.n, length: .68, walls: true, floor: .022, ...l }); this.S.fine = l.Oh > 1 ? .05 : .01; this.finger = this.live = this.going = false; this.wait = 0; this.back = null; },
+  down(ray) { const [o, d] = ray, s = -(o[0] * d[0] + o[2] * d[2]) / (d[0] ** 2 + d[2] ** 2), x = o[0] + d[0] * s, y = o[1] + d[1] * s; if (Math.abs(x) > 1.3 || Math.abs(y) > 1.9 || this.back) return false; this.finger = this.live = this.going = true; return true; },
+  get busy() { return this.live; }, move() {}, up() { this.finger = false; },
   step(dt) {
-    if (!this.busy) return; if (this.back) { this.H += (H0 - this.H) * Math.min(1, dt * 7); if (this.H < H0 * 1.04) { this.kind = (this.kind + 1) % 3; this.fresh(); } return; }
-    if (this.gone) { this.gone = Math.min(1, this.gone + dt * 3.5); this.wait += dt; if (this.wait > 2.4) this.back = true; return; }
-    if (this.finger) this.H = Math.min(2.6, this.H + dt * (.5 + this.H * .75));
-    if (this.H > 1.05) this.free = true; // longer than it can stand: from here on surface tension does the work
-    if (this.free) { this.age += dt; const a = Math.max(.01, this.a); this.a -= dt * [.17 / Math.sqrt(a), .13, a > .16 ? .5 : a / 1.1][this.kind]; }
-    else this.a = RP * solve(m => inside(RP * (1 - m), 2, this.H), 0, 1) * -1 + RP;
-    if (this.a < .012) { this.a = 0; this.gone = .01; }
-    this.q = this.free ? solve(m => inside(this.a, m, this.H), .4, 90) : 2;
+    if (!this.live) return; const S = this.S;
+    if (this.back) { const b = this.back; b.t = Math.min(1, b.t + dt / .7); if (b.t === 1) { this.kind = (this.kind + 1) % 3; this.fresh(); } return; }
+    const rate = FLUIDS[this.kind][2], V = this.finger && !S.broken && S.L < 4.2 ? (.8 + S.L * .75) / rate : 0; S.run(dt * rate, V); // rate: how fast its time runs here
+    if (!isFinite(S.least)) return this.fresh();
+    if (S.broken) { this.wait += dt; if (this.wait > 3) this.back = { t: 0, L: S.L }; }
+    else if (!this.finger) { let u = 0; for (let i = 0; i < S.n; i++) u = Math.max(u, Math.abs(S.u[i])); if (u * rate < .004) this.live = false; } // short enough to hold: it stays
   },
-  write(P, C, t) {
-    const { H, a, q, gone, kind } = this, cap = Math.min(H / 2, V0 * .75 / (RP * RP)), late = clamp((.16 - a) / .16);
-    const liquid = s => { // radius at s, 0 at the upper plate, 1 at the lower one
-      const e = Math.abs(2 * s - 1); let r = a + (RP - a) * e ** q;
-      if (kind === 0) r = r * (1 - .45 * late * bell((e - .32) ** 2, .16)) + late * .1 * bell(e * e, .13); // water pinches at two places and leaves a small drop
-      if (kind === 2 && late > .5) r += .035 * (late - .5) * (1 + Math.cos(s * 58)) * (1 - e); // beads on a string
-      if (gone) { const z = Math.min(s, 1 - s) * H / cap, drop = z < 1 ? RP * Math.sqrt(1 - z * z) : kind === 0 ? .1 * Math.sqrt(Math.max(0, 1 - ((s - .5 - gone * .3) * H / .1) ** 2)) : 0; r = r * (1 - gone) + drop * gone; }
-      return r;
-    };
+  write(P, C) {
+    const S = this.S, b = this.back ? smooth(this.back.t) : 0, H = (this.back ? this.back.L + (.68 - this.back.L) * b : S.L) * RP, m = S.n / 48;
     sheetOf(P, C, (u, v, o, k) => {
       const j = k / NW | 0, f = u * 2 * PI, rod = [[0, .42], [.74, .42], [.74, .36], [.74, .02], [.74, 0], [RP, 0]]; let r, y, tone;
       if (j < 6) { [r, y] = rod[j]; y = H / 2 + y; tone = .72; } else if (j > 54) { [r, y] = rod[60 - j]; y = -H / 2 - y; tone = .72; }
-      else { const s = (j - 6) / 48; r = liquid(s); if (r < .004) r = gone ? 0 : .004; y = H / 2 - s * H; tone = [.12, .42, .26][kind] + .3 * late * (1 - Math.min(1, r / RP)); }
+      else { const q = j - 6, i = Math.min(47, q); r = q === 0 || q === 48 ? 1 : (thin(S, i, m) + thin(S, i - 1, m)) / 2; if (q && q < 48 && !(thin(S, i, m) && thin(S, i - 1, m))) r = 0; r = (r + (1 - r) * b) * RP; y = H / 2 - q / 48 * H; tone = .16 + stretched(S, i * m) * (1 - b); }
       o[0] = r * Math.cos(f); o[1] = y; o[2] = r * Math.sin(f); o[3] = tone;
     });
   },
-  say() { const q = s => [[s, 0, this.H / 2 + .72, 0]]; return this.back ? [] : this.gone ? q('Snap') : this.kind === 2 && this.age > 2.2 ? q('It does not let go') : this.finger || this.free ? q(FLUIDS[this.kind]) : this.pulls ? q('Next: ' + FLUIDS[this.kind].toLowerCase()) : []; },
+  say() { return this.going && !this.back ? [[FLUIDS[this.kind][0], 0, this.S.L * RP / 2 + .72, 0]] : []; },
+};
+
+/* 7. A long thread of liquid. It lies still, but not safely: any dent longer than its girth grows, and the thread falls into drops (Plateau, Rayleigh). */
+const RJ = .175, LJ = 36, JN = 320, JX = 160, JY = 36;
+const jet = {
+  view: [-.22, .3, 5.2], n: JN,
+  reset() { this.kind = 0; this.fresh(); },
+  fresh() { this.S = new Liquid({ n: JN, length: LJ, floor: .055, ...[{ Oh: .05 }, { Oh: .5 }, { Oh: .6, poly: { G: .01, De: 30, L2: 900 } }][this.kind] }); this.S.fine = this.kind === 2 ? .02 : .04; this.live = this.pressed = false; this.time = 0; this.back = null; },
+  find([o, d]) { const s = -(o[1] * d[1] + o[2] * d[2]) / (d[1] ** 2 + d[2] ** 2), x = o[0] + d[0] * s, r = Math.hypot(o[1] + d[1] * s, o[2] + d[2] * s); return r < .45 && Math.abs(x) < 3.1 ? (x / RJ / LJ + .5) * LJ : null; },
+  dent(at, much) {
+    const { S } = this, d = LJ / JN, first = !this.live, was = S.volume(); // the first touch also shakes the whole thread a little
+    const waves = first ? Array.from({ length: 9 }, (_, i) => [(i + 1) * 2 * PI / LJ, .08 * Math.random() * Math.exp(-((i - 3.2) ** 2) / 8), Math.random() * 6]) : [];
+    for (let i = 0; i < JN; i++) { let z = (i + .5) * d - at; z -= LJ * Math.round(z / LJ); let f = 1 - much * Math.exp(-z * z / 1.4); for (const [k, a, p] of waves) f += a * Math.cos(k * i * d + p); S.A[i] = Math.max(S.floor ** 2, S.A[i] * f); }
+    const f = was / S.volume(); for (let i = 0; i < JN; i++) S.A[i] *= f; this.live = true;
+  },
+  down(ray) { const x = this.find(ray); if (x === null || this.back) return false; this.dent(x, .4); return true; },
+  move(ray, pressed) { if (this.back || !pressed && this.live) return; const x = this.find(ray); if (x === null) { this.last = null; return; } if (this.last != null && Math.abs(x - this.last) < 3) return; this.last = x; this.dent(x, pressed ? .25 : .2); },
+  up() { this.last = null; }, get busy() { return this.live; },
+  step(dt) {
+    if (!this.live) return; const S = this.S;
+    if (this.back !== null) { this.back = Math.min(1, this.back + dt / .9); if (this.back === 1) { this.kind = (this.kind + 1) % 3; this.fresh(); } return; }
+    S.run(dt * [2.4, 3.2, 3.2][this.kind], 0); if (!isFinite(S.least)) return this.fresh(); if ((this.time += dt) > 12) this.back = 0;
+  },
+  write(P, C) {
+    const S = this.S, m = JN / JX, b = this.back === null ? 0 : smooth(this.back), rad = [], tone = [];
+    for (let i = 0; i <= JX; i++) { const p = thin(S, i % JX, m), q = thin(S, (i + JX - 1) % JX, m); rad.push(((p && q ? (p + q) / 2 : 0) * (1 - b) + b) * RJ); tone.push(.2 + stretched(S, (i % JX) * m) * (1 - b)); }
+    tubeOf(P, C, JX, JY, (i, j, o) => { const f = j / JY * 2 * PI; o[0] = (i / JX - .5) * LJ * RJ; o[1] = rad[i] * Math.cos(f); o[2] = rad[i] * Math.sin(f); }, i => tone[i]);
+  },
+  say() { return this.live && this.back === null ? [[FLUIDS[this.kind][0], 0, .75, 0]] : []; },
+};
+
+/* 8. A thin cylinder around a stiff core, pressed along its axis: it buckles into diamonds. Calculated before, with the shell equations
+   of Donnell and contact with the core (tools/cylinder.py): 24 moments, the wall's way out or in, at the front. R/h = 150, gap 6 h. */
+let press; const PX = 60, PY = 84, RC = .95, HC = 2.5, PD = [0, .56, .75, .85, .94, 1.03, 1.13, 1.22, 1.31, 1.41, 1.5, 1.6, 1.69, 1.88, 2.07, 2.25, 2.44, 2.63, 2.82, 3.1, 3.38, 3.66, 3.94, 4]; // end shortening, in h/R
+const cylinder = {
+  view: [0, .22, 4.2],
+  async load(base) {
+    const img = await createImageBitmap(await (await fetch(base + 'cylinder.png')).blob()), g = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }).getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, img.width, img.height).data;
+    press = PD.map((_, n) => Float32Array.from({ length: 61 * 91 }, (_, k) => d[(((n / 6 | 0) * 91 + (k / 61 | 0)) * img.width + n % 6 * 61 + k % 61) * 4] / 255 * 12.2 - 7));
+  },
+  reset() { this.d = 0; this.finger = false; },
+  down([o, d]) { const s = -(o[0] * d[0] + o[2] * d[2]) / (d[0] ** 2 + d[2] ** 2); if (Math.hypot(o[0] + d[0] * s, o[2] + d[2] * s) > RC * 1.25 || Math.abs(o[1] + d[1] * s) > 1.75) return false; return this.finger = true; },
+  move() {}, up() { this.finger = false; }, get busy() { return this.finger ? this.d < 4 : this.d > 0; },
+  step(dt) { this.d = clamp(this.d + dt * (this.finger ? .5 + .4 * this.d : -5), 0, 4); },
+  write(P, C) {
+    let n = 0; while (n < 22 && PD[n + 1] < this.d) n++; const m = clamp((this.d - PD[n]) / (PD[n + 1] - PD[n])), a = press[n], b = press[n + 1], H = HC * (1 - this.d / 150);
+    const w = (i, j) => { const y = j / PY * 90, q = Math.min(89, y | 0), f = y - q, at = (g, r) => g[r * 61 + i]; return (at(a, q) * (1 - f) + at(a, q + 1) * f) * (1 - m) + (at(b, q) * (1 - f) + at(b, q + 1) * f) * m; };
+    let c = tubeOf(P, C, PY, PX, (j, i, o) => { const f = (i / PX * 230 - 115) / 180 * PI, r = RC * (1 + w(i, j) / 150); o[0] = r * Math.sin(f); o[1] = H / 2 - j / PY * H; o[2] = r * Math.cos(f); }, (j, i) => .1 + clamp(-w(Math.min(PX, i), j) / 7) * .55, 0, false);
+    for (const s of [1, -1]) c = tubeOf(P, C, 6, 40, (j, i, o) => { const [r, y] = [[0, .3], [.7, .3], [1.14, .3], [1.14, .2], [1.14, .1], [1.14, 0], [.9, 0]][j], f = i / 40 * 2 * PI; o[0] = r * RC * Math.sin(f); o[1] = s * (H / 2 + y); o[2] = r * RC * Math.cos(f); }, () => .8, c, false);
+    rest(P, C, c);
+  },
+  say: () => [],
 };
 
 /* Draft Five: hold to aim, let go to shoot. The dots show where the ball would come down. */
@@ -194,12 +235,12 @@ SHAPES.court.say = () => hoop.on > 0 || hoop.fly || hoop.aim !== null ? [[hoop.w
 /* Contact: the paper plane rolls over once. */
 const flight = { reset() { PLANE.turn = 0; }, get busy() { return PLANE.turn > 0; }, down(ray) { const p = flat(ray); if (!p || Math.abs(p[0]) > 2.3 || Math.abs(p[1]) > 1.8) return false; if (!PLANE.turn) PLANE.turn = .001; return true; }, move() {}, up() {}, step(dt) { if (PLANE.turn) { PLANE.turn += dt / 1.5; if (PLANE.turn >= 1) PLANE.turn = 0; } } };
 
-const HOME = { wave, ball, dome, pool, heap, thread };
-export const TOYS = { ...HOME, court: hoop, plane: flight };
-Object.assign(SHAPES, { ball, dome, pool, heap, thread }); Object.assign(SHAPES.wave, { say: () => wave.say() });
+const LAB = { thread, jet, cylinder, wave, ball, dome, pool, heap }, HOME = ['thread', 'jet', 'cylinder', 'kirigami']; // what may lie on the first page: things close to the work
+export const TOYS = { ...LAB, court: hoop, plane: flight };
+Object.assign(SHAPES, { ball, dome, pool, heap, thread, jet, cylinder }); Object.assign(SHAPES.wave, { say: () => wave.say() });
 for (const n in TOYS) TOYS[n].reset();
 let bag = [];
-export function another(not) { // every toy once, in a random order, before one comes again
-  if (!bag.length) { bag = Object.keys(HOME).sort(() => Math.random() - .5); try { const last = localStorage.getItem('toy'); if (bag[0] === (not ?? last)) bag.push(bag.shift()); } catch {} }
-  const n = bag.shift(); TOYS[n].reset(); try { localStorage.setItem('toy', n); } catch {} return n;
+export function another(not) { // every one once, in a random order, before one comes again
+  if (!bag.length) { bag = [...HOME].sort(() => Math.random() - .5); try { const last = localStorage.getItem('toy'); if (bag[0] === (not ?? last)) bag.push(bag.shift()); } catch {} }
+  const n = bag.shift(); TOYS[n]?.reset(); try { localStorage.setItem('toy', n); } catch {} return n;
 }

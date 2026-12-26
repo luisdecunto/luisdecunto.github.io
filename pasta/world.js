@@ -30,7 +30,8 @@ function genTown(i,seed){ const D=TOWNS[i],r=rng(hash(seed,500+i)),W=20,H=30,m=m
   for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++) if(at(m,x,y)===T.GRASS&&r()<.16) put(m,x,y,T.FLOWER);
   if(i===3) for(let y=1;y<H-1;y++) for(const x of [7,12]) put(m,x,y,at(m,x,y)===T.PATH?T.BRIDGE:T.WATER);
   const spots=[[8,8],[11,14],[8,21]]; const looks=['nonno','woman','kid'];
-  D.npc.forEach((s,k)=>m.npcs.push({id:`t${i}n${k}`,x:spots[k][0],y:spots[k][1],dir:0,look:looks[k],say:[s]}));
+  D.npc.forEach((s,k)=>m.npcs.push({id:`t${i}n${k}`,x:spots[k][0],y:spots[k][1],dir:0,look:looks[k],say:[].concat(s)}));
+  m.npcs.push({id:`t${i}m`,x:11,y:22,dir:0,look:'kid',mini:i});
   m.entry={n:[9,1],s:[9,H-2],door:null}; m.north=i>0?'r'+(i-1):null; m.south=i<8?'r'+i:null; return m; }
 
 // ---------- Routes ----------

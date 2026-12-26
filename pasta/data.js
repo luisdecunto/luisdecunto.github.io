@@ -134,6 +134,8 @@ const LINES = [
  [["Timballo"],['formaggio','piccante'],[],[126,108,116,56],[4,5],'ripiena','drum',"A baked drum of pasta. The best known one is served in the novel The Leopard.","Sicilia"],
  [["Grano duro"],['grano'],[],[112,116,108,104],[3,6],'fresca','wheat',"Durum wheat. By Italian law, all dried pasta begins here.","Tutta Italia"],
 ];
+if (typeof module!=='undefined'&&typeof NEWLINES==='undefined') Object.assign(globalThis,require('./regions.js'));
+LINES.push(...NEWLINES);
 const SP = []; const LINE_OF = {};
 LINES.forEach((L,li)=>{
   const [names,types,ev,base,cook,trait,shape,fact,reg]=L, k=names.length;
@@ -143,7 +145,7 @@ LINES.forEach((L,li)=>{
     if(n==="Maltagliati") b=[45,28,38,50];
     const id=SP.length; LINE_OF[n]=id;
     SP.push({id,n,types,b,cook,trait,shape,fact,reg,line:li,stage:k===1?2:(k===2?s+1:s),st:s,evo:s<k-1?[ev[s],id+1]:null,
-      legend:li>=LINES.length-4, xp:Math.round(b.reduce((a,c)=>a+c,0)*.42)});
+      legend:li>=38&&li<42, xp:Math.round(b.reduce((a,c)=>a+c,0)*.42)});
   });
 });
 const byName = n => { const i=LINE_OF[n]; if(i===undefined) throw Error('species '+n); return i; };

@@ -81,5 +81,6 @@ function genLeague(){ const W=9,seg=6,H=seg*5+4,m=mkMap('lg',W,H,T.WALL,'gym'); 
   for(let y=1;y<H;y++) for(let x=1;x<W-1;x++) put(m,x,y,T.FLOOR); for(let x=0;x<W;x++) if(x!==4) put(m,x,H-1,T.WALL);
   LEAGUE.forEach((L,k)=>{ const y=H-4-k*seg; for(let x=1;x<W-1;x++) if(x!==4) put(m,x,y,T.WALL); m.npcs.push({id:'lg'+k,x:4,y,dir:0,look:L.look,c:L.c,master:k}); });
   m.entry={s:[4,H-2],n:[4,H-2]}; m.south='t8'; m.exitDoor='league'; return m; }
-function getMap(id,seed){ const k=id[0],n=+id.slice(1); return id==='lg'?genLeague():k==='t'?genTown(n,seed):k==='r'?genRoute(n,seed):genGym(n); }
+function genDetour(n){ const D=DET[n], m=mkMap('d'+n,1,1,T.GRASS,D.bio); m.detour=n; m.name=D.r; m.entry={n:[0,0],s:[0,0]}; return m; }
+function getMap(id,seed){ const k=id[0],n=+id.slice(1); return id==='lg'?genLeague():k==='d'?genDetour(n):k==='t'?genTown(n,seed):k==='r'?genRoute(n,seed):genGym(n); }
 if (typeof module!=='undefined') module.exports={T,SOLID,getMap,walkable,bfs,at,npcAt,DIRS,atLevel,trainerTeam,hash};

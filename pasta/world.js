@@ -1,0 +1,84 @@
+'use strict';
+if (typeof module!=='undefined') Object.assign(globalThis, require('./data.js'), require('./engine.js'));
+// tiles
+const T={GRASS:0,TREE:1,PATH:2,WHEAT:3,WATER:4,FLOWER:5,FLOOR:6,WALL:7,BLD:8,DOOR:9,BRIDGE:10,STOVE:11};
+const SOLID=new Set([T.TREE,T.WATER,T.WALL,T.BLD,T.DOOR,T.STOVE]);
+function mkMap(id,w,h,fill,biome){ return {id,w,h,t:new Uint8Array(w*h).fill(fill),biome,npcs:[],items:[],doors:{},blds:[],name:''}; }
+const at=(m,x,y)=>x<0||y<0||x>=m.w||y>=m.h?T.TREE:m.t[y*m.w+x];
+const put=(m,x,y,v)=>{ if(x>=0&&y>=0&&x<m.w&&y<m.h) m.t[y*m.w+x]=v; };
+const npcAt=(m,x,y)=>m.npcs.find(n=>n.x===x&&n.y===y&&!n.gone);
+function walkable(m,x,y){ return x>=0&&y>=0&&x<m.w&&y<m.h&&!SOLID.has(at(m,x,y))&&!npcAt(m,x,y); }
+const DIRS=[[0,1],[0,-1],[-1,0],[1,0]]; // down up left right
+function bfs(m,sx,sy,goal,max){ const W=m.w,prev=new Int32Array(W*m.h).fill(-1),q=[sy*W+sx]; prev[q[0]]=q[0];
+  for(let i=0;i<q.length;i++){ const c=q[i],x=c%W,y=(c-x)/W; if(goal&&goal(x,y)){ const p=[]; let k=c; while(prev[k]!==k){ p.push([k%W,Math.floor(k/W)]); k=prev[k]; } return p.reverse(); }
+    for(const [dx,dy] of DIRS){ const nx=x+dx,ny=y+dy; if(walkable(m,nx,ny)&&prev[ny*W+nx]<0){ prev[ny*W+nx]=c; q.push(ny*W+nx); } } }
+  return goal?null:prev; }
+function hash(a,b){ return (Math.imul(a^0x9E3779B9,2654435761)^Math.imul(b+77,1597334677))>>>0; }
+// evolve a base species to what it would be at a level
+function atLevel(sp,lv){ let s=SP[sp]; while(s.evo&&lv>=s.evo[0]) s=SP[s.evo[1]]; return s.id; }
+
+// ---------- Towns ----------
+function genTown(i,seed){ const D=TOWNS[i],r=rng(hash(seed,500+i)),W=20,H=30,m=mkMap('t'+i,W,H,T.GRASS,'town'); m.town=i; m.name=D.n; m.sub=D.reg;
+  for(let y=0;y<H;y++) for(const x of [0,W-1]) put(m,x,y,T.TREE);
+  for(let x=0;x<W;x++){ if(!(i>0&&x>=9&&x<=10)) put(m,x,0,T.TREE); if(!(i<8&&x>=9&&x<=10)) put(m,x,H-1,T.TREE); }
+  for(let y=i>0?0:2;y<H-(i<8?0:2);y++) for(let x=8;x<=11;x++) if(y>1&&y<H-2||x===9||x===10) put(m,x,y,T.PATH);
+  let kinds=['trattoria','bottega','bar','nonna','station','house','mark']; if(D.gym) kinds.splice(2,0,'gym'); else if(i===8) kinds.splice(2,0,'league'); else kinds.push('home');
+  const first=['trattoria','bottega'], rest=kinds.filter(k=>!first.includes(k)); for(let k=rest.length-1;k>0;k--){ const j=Math.floor(r()*(k+1)); [rest[k],rest[j]]=[rest[j],rest[k]]; }
+  kinds=[...first,...rest];
+  kinds.forEach((k,j)=>{ const bx=j%2?13:1,by=2+Math.floor(j/2)*7; m.blds.push({x:bx,y:by,w:6,h:4,k}); for(let y=0;y<4;y++) for(let x=0;x<6;x++) put(m,bx+x,by+y,T.BLD);
+    const dx=bx+(j%2?2:3); put(m,dx,by+3,T.DOOR); m.doors[dx+','+(by+3)]=k; const a=Math.min(dx,8),b=Math.max(dx,11); for(let x=a;x<=b;x++) put(m,x,by+4,T.PATH); });
+  for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++) if(at(m,x,y)===T.GRASS&&r()<.16) put(m,x,y,T.FLOWER);
+  if(i===3) for(let y=1;y<H-1;y++) for(const x of [7,12]) put(m,x,y,at(m,x,y)===T.PATH?T.BRIDGE:T.WATER);
+  const spots=[[8,8],[11,14],[8,21]]; const looks=['nonno','woman','kid'];
+  D.npc.forEach((s,k)=>m.npcs.push({id:`t${i}n${k}`,x:spots[k][0],y:spots[k][1],dir:0,look:looks[k],say:[s]}));
+  m.entry={n:[9,1],s:[9,H-2],door:null}; m.north=i>0?'r'+(i-1):null; m.south=i<8?'r'+i:null; return m; }
+
+// ---------- Routes ----------
+function trainerTeam(i,k,n,r,lv){ const pool=ROUTES[i].pool,c=1+(k>1?1:0)+(k>3&&i>1?1:0)+(i>4&&r()<.4?1:0), team=[];
+  for(let j=0;j<Math.min(c,4);j++){ const p=pool[Math.floor(r()*pool.length)][0]; const L=lv+(j===c-1?1:0)-(c>2?1:0); team.push([atLevel(byName(p),L),L]); } return team; }
+function genRoute(i,seed){ for(let k=0;k<60;k++){ const m=tryRoute(i,hash(seed,900+i*61+k)); if(m) return m; } throw Error('route '+i); }
+function tryRoute(i,sd){ const D=ROUTES[i],r=rng(sd),W=22,H=D.len,cave=D.biome==='cave',m=mkMap('r'+i,W,H,T.TREE,D.biome); m.route=i; m.name=D.n; m.sub='Lv '+D.lv.join('–'); m.dark=cave;
+  const rint=(a,b)=>a+Math.floor(r()*(b-a+1)), open=cave?T.FLOOR:T.GRASS, line=[];
+  const disc=(cx,cy,rad)=>{ for(let y=cy-rad;y<=cy+rad;y++) for(let x=cx-rad;x<=cx+rad;x++) if(x>0&&x<W-1&&y>1&&y<H-2&&(x-cx)**2+(y-cy)**2<=rad*rad+1&&at(m,x,y)===T.TREE) put(m,x,y,open); };
+  const go=(x,y)=>{ if(at(m,x,y)!==T.PATH) line.push([x,y]); put(m,x,y,T.PATH); if(y>1&&y<H-2) for(let a=-1;a<=1;a++) for(let b=0;b<=1;b++) if(at(m,x+a,y+b)===T.TREE&&x+a>0&&x+a<W-1&&y+b>1&&y+b<H-2) put(m,x+a,y+b,open); };
+  let x=10,y=0; const wps=[]; for(;y<3;y++) go(x,y); while(y<H-9){ const ny=Math.min(H-7,y+rint(5,7)), nx=wps.length%2?rint(3,8):rint(13,18); for(;y<ny;y++) go(x,y); while(x!==nx){ go(x,y); x+=Math.sign(nx-x); } go(x,y); wps.push([x,y]); disc(x,y,rint(2,3)); }
+  while(y<H-4){ go(x,y); y++; } while(x!==10){ go(x,y); x+=Math.sign(10-x); } for(;y<H;y++) go(x,y);
+  for(const yy of [0,1,H-2,H-1]) put(m,11,yy,T.PATH);
+  // dead ends with treasure
+  const itemsAt=[]; wps.forEach(([wx,wy],k)=>{ if(k%2===1&&k>wps.length-1) return; const dir=wx<11?1:-1, len=rint(6,10); let ex=wx; for(let s=0;s<len;s++){ ex=wx+dir*s; if(ex<2||ex>W-3) break; if(at(m,ex,wy+2)===T.TREE) put(m,ex,wy+2,open); if(at(m,ex,wy+3)===T.TREE&&wy+3<H-2) put(m,ex,wy+3,open); } ex=clamp(ex,2,W-3); disc(ex,wy+2,1); itemsAt.push([ex,wy+2]); });
+  // wheat
+  const wheat=(cx,cy,rad)=>{ for(let yy=cy-rad;yy<=cy+rad;yy++) for(let xx=cx-rad-1;xx<=cx+rad+1;xx++) if([T.GRASS,T.FLOWER].includes(at(m,xx,yy))&&(xx-cx)**2*.6+(yy-cy)**2<=rad*rad+r()) put(m,xx,yy,T.WHEAT); };
+  if(!cave){ wps.forEach(([wx,wy])=>{ if(r()<.8) wheat(wx+rint(-2,2),wy+rint(-1,2),rint(2,3)); }); itemsAt.forEach(([a,b])=>wheat(a,b,2));
+    for(let k=0;k<4;k++){ const yy=Math.floor(H*(k+1)/5)+rint(-1,1); for(let q=yy;q<yy+2;q++) for(let xx=1;xx<W-1;xx++) if([T.GRASS,T.PATH].includes(at(m,xx,q))) put(m,xx,q,T.WHEAT); }
+    for(let q=0;q<W*H;q++) if(m.t[q]===T.GRASS&&r()<.08) m.t[q]=T.FLOWER; }
+  // water
+  if(['coast','lagoon','beach'].includes(D.biome)) for(let yy=0;yy<H;yy++) for(let xx=0;xx<W;xx++){ if(at(m,xx,yy)!==T.TREE) continue; const n=Math.sin(xx*.7+i)+Math.cos(yy*.45+xx*.2+sd%7); if(D.biome==='lagoon'?n>-.2:(xx>W-6?n>-1.2:n>1.3)) put(m,xx,yy,T.WATER); }
+  if(D.biome==='volcano') for(let yy=0;yy<H;yy++) for(let xx=0;xx<W;xx++) if(at(m,xx,yy)===T.TREE&&Math.sin(xx*.8+sd%5)+Math.cos(yy*.6)>1.1) put(m,xx,yy,T.WATER);
+  // items
+  const loot=[['fork',2],['focaccia',2],['aglio',1],['espresso',2],['tiramisu',1],['silver',2],['ice',2],['panino',2],['goldf',1]];
+  itemsAt.forEach(([a,b],k)=>{ const L=k===0&&i>1?['goldf',1]:loot[Math.min(loot.length-1,rint(0,4)+Math.min(i,3))]; m.items.push({id:`r${i}i${k}`,x:a,y:b,item:L[0],n:L[1]}); });
+  for(let k=0;k<4;k++){ const c=line[rint(8,line.length-8)]; const ing=pickR(Object.keys(INGS),r),ix=c[0]+pickR([-1,1],r); if(walkable(m,ix,c[1])&&!m.items.some(q=>q.x===ix&&q.y===c[1])) m.items.push({id:`r${i}g${k}`,x:ix,y:c[1],ing,n:rint(1,2)}); }
+  // trainers and healer
+  const ok=()=>{ const p=bfs(m,10,0); if(p[(H-1)*W+10]<0) return false; return m.items.every(q=>p[q.y*W+q.x]>=0)&&m.npcs.every(n=>DIRS.some(([a,b])=>n.x+a>=0&&p[(n.y+b)*W+n.x+a]>=0)); };
+  const place=(frac,mk)=>{ for(let t=0;t<40;t++){ const c=line[clamp(Math.floor(line.length*frac)+rint(-4,4),6,line.length-6)], ds=[2,3,0,1].map(d=>[d,...DIRS[d]]), [d,dx,dy]=ds[rint(0,3)], q=rint(1,2), nx=c[0]-dx*q, ny=c[1]-dy*q;
+      if(ny<3||ny>H-4||!walkable(m,nx,ny)||at(m,nx,ny)===T.PATH||m.items.some(z=>z.x===nx&&z.y===ny)||(q===2&&!walkable(m,nx+dx,ny+dy))) continue; const n=mk(nx,ny,d); m.npcs.push(n); if(ok()) return true; m.npcs.pop(); } return false; };
+  const names=PNAMES.slice(); const cls=CLASSES[D.biome];
+  for(let k=0;k<D.tr;k++){ const lv=Math.round(D.lv[0]+(D.lv[1]-D.lv[0])*k/(D.tr-1)), c=cls[rint(0,cls.length-1)], nm=names.splice(rint(0,names.length-1),1)[0];
+    if(!place((k+1)/(D.tr+1.2),(nx,ny,d)=>({id:`r${i}t${k}`,x:nx,y:ny,dir:d,look:c,trainer:{who:`${c} ${nm}`,cls:c,team:trainerTeam(i,k,D.tr,r,lv),lv}}))) return null; }
+  if(!place(.55,(nx,ny,d)=>({id:`r${i}h`,x:nx,y:ny,dir:d,look:'nonna',healer:1}))) return null;
+  if(!ok()) return null;
+  m.entry={n:[10,1],s:[10,H-2]}; m.north='t'+i; m.south='t'+(i+1); return m; }
+
+// ---------- Interiors ----------
+const GYM=["#############","#sssss#sssss#","#...........#","#.....C.....#","#...........#","######.######","#...........#","#.ssssssss..#","#.........2.#","#.ssssssssss#","#...........#","#ssssssssss.#","#.1.........#","#...........#","#.ssss.ssss.#","#...........#","######.######"];
+function genGym(i){ const D=TOWNS[i].gym,W=13,H=GYM.length,m=mkMap('g'+i,W,H,T.FLOOR,'gym'); m.gym=i; m.name=`Cucina di ${TOWNS[i].n}`; m.sub=TYPES[D.t].n+' kitchen'; const r=rng(4000+i);
+  GYM.forEach((row,y)=>[...row].forEach((c,x)=>{ if(c==='#') put(m,x,y,T.WALL); if(c==='s') put(m,x,y,T.STOVE);
+    if(c==='1'||c==='2'){ const k=+c,cl=CLASSES.gym[(i+k)%3],pool=SP.filter(s=>s.types.includes(D.t)&&!s.legend&&s.st===0&&s.n!=="Maltagliati"); const L=D.lv-4+k; m.npcs.push({id:`g${i}t${k}`,x,y,dir:c==='1'?3:2,look:'chef',c:TYPES[D.t].c,trainer:{who:`${cl} ${PNAMES[(i*5+k*3)%PNAMES.length]}`,cls:cl,lv:L,team:Array.from({length:i<2?1+(k>1):2},()=>[atLevel(pool[Math.floor(r()*pool.length)].id,L),L])}}); }
+    if(c==='C') m.npcs.push({id:`g${i}c`,x,y,dir:0,look:'chef',c:TYPES[D.t].c,chef:i}); }));
+  m.entry={s:[6,H-2],n:[6,H-2]}; m.south='t'+i; m.exitDoor='gym'; return m; }
+function genLeague(){ const W=9,seg=6,H=seg*5+4,m=mkMap('lg',W,H,T.WALL,'gym'); m.name='Teatro Massimo'; m.sub='The Grand Banquet'; m.league=1;
+  for(let y=1;y<H;y++) for(let x=1;x<W-1;x++) put(m,x,y,T.FLOOR); for(let x=0;x<W;x++) if(x!==4) put(m,x,H-1,T.WALL);
+  LEAGUE.forEach((L,k)=>{ const y=H-4-k*seg; for(let x=1;x<W-1;x++) if(x!==4) put(m,x,y,T.WALL); m.npcs.push({id:'lg'+k,x:4,y,dir:0,look:L.look,c:L.c,master:k}); });
+  m.entry={s:[4,H-2],n:[4,H-2]}; m.south='t8'; m.exitDoor='league'; return m; }
+function getMap(id,seed){ const k=id[0],n=+id.slice(1); return id==='lg'?genLeague():k==='t'?genTown(n,seed):k==='r'?genRoute(n,seed):genGym(n); }
+if (typeof module!=='undefined') module.exports={T,SOLID,getMap,walkable,bfs,at,npcAt,DIRS,atLevel,trainerTeam,hash};

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Al Dente</title>
+<meta name="theme-color" content="#f4f1ea"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Al Dente">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="app">
+  <div id="stage"><canvas id="world"></canvas><div id="place"></div><div id="money"></div></div>
+  <nav id="nav"><button data-n="team">Team</button><button data-n="bag">Bag</button><button data-n="dex">Recipes</button><button data-n="menu">Menu</button></nav>
+  <div id="battle" hidden><div id="bscene"><canvas id="bcv"></canvas><div id="eInfo" class="info"></div><div id="pInfo" class="info"></div></div><div id="blog"></div><div id="bact"></div></div>
+  <div id="panel" hidden></div>
+  <div id="dlg" hidden><div id="dname"></div><div id="dtext"></div><div id="dopts"></div></div>
+  <div id="title"></div><div id="toast"></div>
+</div>
+<script src="data.js"></script><script src="engine.js"></script><script src="world.js"></script><script src="art.js"></script><script src="scopa.js"></script><script src="main.js"></script>
+</body></html>

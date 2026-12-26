@@ -1,5 +1,5 @@
-const V='aldente-5';
-const FILES=['./','index.html','style.css','data.js','engine.js','world.js','art.js','scopa.js','mini.js','main.js','offline.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const V='aldente-6';
+const FILES=['./','index.html','style.css','data.js','engine.js','world.js','art.js','scopa.js','mini.js','main.js','maps.js','offline.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('aldente-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{ if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope)) return;

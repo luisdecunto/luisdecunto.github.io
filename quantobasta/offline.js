@@ -1,7 +1,7 @@
 'use strict';
 // Saves both games on the device. Opening either one is enough; the button shows the state and retries.
 const Off=(()=>{
-  const APPS=[{n:'Al Dente',p:'/pasta/',pre:'aldente-',min:15},{n:'Quanto basta',p:'/quantobasta/',pre:'quantobasta-',min:17}], other=APPS.find(a=>!location.pathname.startsWith(a.p));
+  const APPS=[{n:'Al Dente',p:'/pasta/',pre:'aldente-',min:16},{n:'Quanto basta',p:'/quantobasta/',pre:'quantobasta-',min:17}], other=APPS.find(a=>!location.pathname.startsWith(a.p));
   const wait=ms=>new Promise(r=>setTimeout(r,ms)); let state={k:'check',done:[]}, running=null;
   const can='serviceWorker' in navigator&&'caches' in window;
   async function savedVersions(a){ const out=[]; for(const k of (await caches.keys()).filter(k=>k.startsWith(a.pre))) if((await (await caches.open(k)).keys()).length>=a.min) out.push(k); return out; }

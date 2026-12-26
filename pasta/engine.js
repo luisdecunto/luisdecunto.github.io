@@ -137,7 +137,7 @@ class Battle{
       this.swap(1,n); this.part=new Set([this.side[0].i]); }
     if(pf) this.phase='force'; }
   force(i){ this.ev=[]; this.swap(0,i); this.phase='choose'; return this.ev; }
-  award(){ const x=xpYield(this.act(1),!this.wild), T=this.side[0].team;
+  award(){ const x=Math.floor(xpYield(this.act(1),!this.wild)*(this.o.xp||1)), T=this.side[0].team;
     T.forEach((m,i)=>{ if(m.hp<=0||m.lv>=100) return; const fl=this.act(1).lv, k=clamp(Math.pow((2*fl+10)/(fl+m.lv+10),3.2),.2,1.7), g=Math.max(1,Math.floor(x*k*(this.part.has(i)?1:.6))), r=gainXp(m,g), n=m.nick||SP[m.sp].n;
       if(this.part.has(i)) this.say(`${n} gained ${g} XP.`);
       if(m.lv>r.from){ if(i===this.side[0].i) this.up(0,'level'); this.say(`${n} grew to level ${m.lv}.`); }

@@ -4,18 +4,18 @@ const ING = { // name, colour group
   tomato:['Tomato'], basil:['Basil'], garlic:['Garlic'], oil:['Olive oil'], chili:['Chili'], pecorino:['Pecorino'], parmigiano:['Parmigiano'], butter:['Butter'], pepper:['Black pepper'],
   egg:['Egg'], guanciale:['Guanciale'], clams:['Clams'], anchovy:['Anchovy'], aubergine:['Aubergine'], ricotta:['Salted ricotta'], truffle:['Truffle'], potato:['Potato'], pinenut:['Pine nuts'], walnut:['Walnuts'],
   onion:['Onion'], meat:['Minced meat'], ink:['Cuttlefish ink'], porcini:['Porcini'], greens:['Turnip tops'], nduja:["'Nduja"], crumbs:['Breadcrumbs'], sardine:['Sardines'], almond:['Almonds'], olives:['Olives'], sausage:['Sausage'], radicchio:['Radicchio'],
-  sugar:['Sugar'], honey:['Honey'], candied:['Candied fruit'], chocolate:['Dark chocolate'], spices:['Spices'], raisins:['Raisins'], saffron:['Saffron'], peas:['Peas'], mozzarella:['Mozzarella'], freshric:['Fresh ricotta'], prosciutto:['Prosciutto'], beans:['Beans'], mascarpone:['Mascarpone'], coffee:['Coffee'], hazelnut:['Hazelnuts'], figs:['Dried figs'], chard:['Chard'], mostarda:['Mostarda bolognese'], goby:['Gò (lagoon goby)'], moeche:['Moeche'], mussels:['Mussels'], colatura:['Colatura di alici'],
+  sugar:['Sugar'], honey:['Honey'], candied:['Candied fruit'], chocolate:['Dark chocolate'], spices:['Spices'], raisins:['Raisins'], saffron:['Saffron'], peas:['Peas'], mozzarella:['Mozzarella'], freshric:['Fresh ricotta'], prosciutto:['Prosciutto'], beans:['Beans'], mascarpone:['Mascarpone'], coffee:['Coffee'], hazelnut:['Hazelnuts'], figs:['Dried figs'], chard:['Chard'], mostarda:['Mostarda'], goby:['Gò (lagoon goby)'], moeche:['Moeche'], mussels:['Mussels'], colatura:['Colatura di alici'], fontina:['Mountain cheese'], cabbage:['Cabbage'], pumpkin:['Pumpkin'], apple:['Apple'], kraut:['Sauerkraut'], lentils:['Lentils'], crusco:['Crusco pepper'], horseradish:['Horseradish'], broth:['Mutton broth'],
   jar:["Nonna's jar"],
 };
 // Every dish is built on one base: a pasta shape, or one of these
-const BASE = { rice:['Rice'], polenta:['Polenta'], flour:['Flour'], chickpea:['Chickpea flour'], bread:['Stale bread'], veal:['Veal'], cod:['Dried cod'], offal:['Offal'], octopus:['Octopus'], eel:['Eel'], swordfish:['Swordfish'] };
+const BASE = { rice:['Rice'], polenta:['Polenta'], flour:['Flour'], chickpea:['Chickpea flour'], bread:['Stale bread'], veal:['Veal'], cod:['Dried cod'], offal:['Offal'], octopus:['Octopus'], eel:['Eel'], swordfish:['Swordfish'], mutton:['Mutton'], pork:['Pork'] };
 const COURSE = { s:'starter', p:'first course', m:'main', d:'sweet' };
 const isXmas=()=>{ const d=new Date(), m=d.getMonth(); return m===11||m===0&&d.getDate()<7; };
-const SEA=['clams','anchovy','ink','sardine','cod','goby','moeche','mussels','colatura','octopus','eel','swordfish','mare'], CHEESE=['pecorino','parmigiano','ricotta','mozzarella','freshric','mascarpone','formaggio'], MEAT=['veal','meat','sausage','guanciale','prosciutto','offal','salume'], HOT=['chili','nduja'];
+const SEA=['clams','anchovy','ink','sardine','cod','goby','moeche','mussels','colatura','octopus','eel','swordfish','mare'], CHEESE=['pecorino','parmigiano','ricotta','mozzarella','freshric','mascarpone','fontina','formaggio'], MEAT=['veal','meat','sausage','guanciale','prosciutto','offal','mutton','pork','broth','salume'], HOT=['chili','nduja'];
 const PASTA = { // name, drawing
   spaghetti:['Spaghetti','strands:round'], penne:['Penne','tube:penne'], trofie:['Trofie','helix:thin'], pansoti:['Pansoti','halfmoon'], tajarin:['Tajarin','nest:0'], bigoli:['Bigoli','strands:thick'], tagliatelle:['Tagliatelle','nest:1'], gramigna:['Gramigna','elbow'],
   pappardelle:['Pappardelle','nest:2'], pici:['Pici','strands:thick'], rigatoni:['Rigatoni','tube:rig'], bucatini:['Bucatini','strands:hollow'], linguine:['Linguine','strands:flat'], ziti:['Ziti','tube:zit'], tubetti:['Tubetti','tube:tub'],
-  orecchiette:['Orecchiette','ear'], malloreddus:['Malloreddus','bull'], fileja:['Fileja','helix:long'], busiate:['Busiate','helix:coil'], anelletti:['Anelletti','ring:an'], fregola:['Fregola','gnocco'],
+  orecchiette:['Orecchiette','ear'], malloreddus:['Malloreddus','bull'], fileja:['Fileja','helix:long'], busiate:['Busiate','helix:coil'], anelletti:['Anelletti','ring:an'], fregola:['Fregola','gnocco'], tortelli:['Tortelli','ravioli'], pizzoccheri:['Pizzoccheri','nest:1'], strangozzi:['Strangozzi','strands:flat'], chitarra:['Chitarra','strands:thick'], cavatelli:['Cavatelli','shell'], strascinati:['Strascinati','ear'], filindeu:['Filindeu','mesh'],
 };
 // id, sauce name, region, right shapes, ingredients, value, story
 const REC = [
@@ -58,6 +58,14 @@ REC.push({id:'fagioli',s:'e fagioli',reg:'Veneto',sh:['tubetti'],ing:['beans','o
 REC.push({id:'colatura',s:'alla colatura di alici',reg:'Campania',sh:['spaghetti','linguine'],ing:['colatura','garlic','oil','chili'],v:114,c:'p',story:"From Cetara, on the Amalfi coast: amber drops from barrels of salted anchovies. A descendant of the garum of the Romans."});
 REC.push({id:'cozze',s:'e cozze',reg:'Campania',sh:['tubetti'],ing:['mussels','garlic','tomato'],v:78,c:'p',story:"Small tubes, large mussels. In Naples you need both hands and no white shirt."});
 REC.push({id:'arselle',s:'con arselle',reg:'Sardegna',sh:['fregola'],ing:['clams','tomato','garlic'],v:84,c:'p',story:"Fregola is semolina rolled into beads and toasted. Arselle is what Sardinians call clams."});
+[['zucca','di zucca','Lombardia',['tortelli'],['pumpkin','mostarda','parmigiano','butter'],116,"Mantova's sweet pumpkin parcels, with amaretti in the filling. Eaten on Christmas Eve, and argued about all year."],
+ ['pizzoccheri','della Valtellina','Lombardia',['pizzoccheri'],['cabbage','potato','butter','fontina'],114,"Buckwheat ribbons under cabbage, potato and melted cheese. The academy in Teglio has an official recipe, and a stern face."],
+ ['strangozzi','al tartufo nero','Umbria',['strangozzi'],['truffle','garlic','oil'],86,"'Shoelaces'. Some say they were used to strangle passing priests. Umbria was once run by the Pope."],
+ ['chitarra','con le pallottine','Abruzzo',['chitarra'],['meat','tomato','pecorino'],90,"Cut on a wooden frame strung like a guitar. The meatballs are the size of a fingernail. If they are bigger, someone was in a hurry."],
+ ['cavatelli','con la salsiccia','Molise',['cavatelli'],['sausage','tomato','pecorino'],90,"Pushed with two fingers, as if you were calling someone over."],
+ ['cruschi','con i peperoni cruschi','Basilicata',['strascinati'],['crusco','crumbs','oil'],94,"Sweet peppers from Senise, dried in the sun and fried for one second. They break like glass."],
+].forEach(([id,s,reg,sh,ing,v,story])=>REC.push({id,s,reg,sh,ing,v,c:'p',story}));
+REC.push({id:'filindeu',name:'Su filindeu',s:'',reg:'Sardegna',sh:['filindeu'],ing:['broth','pecorino'],v:128,c:'p',story:"'The threads of God': 256 strands pulled by hand and laid in three layers. For centuries it was only given to pilgrims who had walked through the night to Lula."});
 // Not pasta: id, name, region, base, ingredients, value, course, drawing, story, x = Christmas
 [
  ['farinata','Farinata','Liguria','chickpea',['oil','pepper'],66,'s','round:#d9ae55',"Chickpea flour, water, oil, a very hot oven. Legend says a storm at sea mixed the first one."],
@@ -92,6 +100,34 @@ REC.push({id:'arselle',s:'con arselle',reg:'Sardegna',sh:['fregola'],ing:['clams
  ['arancine','Arancine','Sicilia','rice',['meat','peas','saffron','mozzarella'],168,'s','balls:#cb8a35:3',"In Palermo they are feminine and round. In Catania they are masculine and pointed. This book was written in Palermo."],
  ['cannoli','Cannoli','Sicilia','flour',['freshric','sugar','candied'],114,'d','cannoli:#b9783f',"Filled at the last minute. If they were filled this morning, you are in the wrong shop."],
  ['buccellato','Buccellato','Sicilia','flour',['figs','almond','raisins','chocolate'],168,'d','ring:#c0894a',"A Christmas ring filled with figs and nuts. The filling changes from town to town, and from sister to sister.",1],
+ ['concia','Polenta concia',"Valle d'Aosta",'polenta',['fontina','butter'],80,'p','mound:#e0b95a:#f0dfae',"As much cheese as polenta. If you can still stir it, there isn't enough."],
+ ['seupa','Seupa à la vapelenentse',"Valle d'Aosta",'bread',['fontina','cabbage','butter'],116,'p','bowl:#dcc58a',"Bread, cabbage, fontina and broth, baked until it stops moving. From the valley of Valpelline."],
+ ['ossobuco','Ossobuco','Lombardia','veal',['onion','butter','garlic','tomato'],162,'m','steak:#b98468:#c98a5a',"'Bone with a hole'. The marrow is the point. There is a small spoon for it, called the tax collector."],
+ ['strudel','Strudel','Trentino-Alto Adige','flour',['apple','raisins','pinenut','spices'],164,'d','cake:#c99a5b',"The dough must be thin enough to read a love letter through."],
+ ['zelten','Zelten','Trentino-Alto Adige','flour',['figs','hazelnut','candied','raisins'],168,'d','round:#8a5c40',"From 'selten', seldom: a Christmas bread so full of fruit that you could only afford it once a year.",1],
+ ['frico','Frico','Friuli-Venezia Giulia','polenta',['fontina','potato','onion'],114,'s','round:#d9a94f',"Montasio and potatoes fried into a golden disc. It started as a way to use up the rinds."],
+ ['jota','Jota','Friuli-Venezia Giulia','pork',['beans','kraut','potato'],114,'p','bowl:#a57e5c',"Trieste's soup of beans and sauerkraut. Better tomorrow. Nobody has ever waited."],
+ ['cjarsons','Cjarsons','Friuli-Venezia Giulia','flour',['potato','raisins','spices','ricotta'],166,'p','crescent:#e6cf9f',"Filled pasta from Carnia, sweet and salty at once. Every valley has its own, and there are many valleys."],
+ ['gubana','Gubana','Friuli-Venezia Giulia','flour',['walnut','raisins','pinenut','spices'],166,'d','ring:#b98045',"A sweet snail from the Natisone valleys. It is correct to pour plum brandy on it."],
+ ['lenticchie','Lenticchie e salsiccia','Umbria','bread',['lentils','sausage','garlic'],114,'m','bowl:#8a6f52',"The tiny lentils of Castelluccio need no soaking. They have been through enough."],
+ ['tegamaccio','Tegamaccio','Umbria','eel',['tomato','garlic','chili'],116,'m','bowl:#a5523c',"Lake fish, cooked for six hours in a clay pot on the embers. The name means something like 'ugly old pan'."],
+ ['panpepato','Panpepato','Umbria','flour',['chocolate','walnut','honey','pepper'],168,'d','loaf:#523a30',"Terni's Christmas cake: nuts, chocolate, honey and a serious amount of pepper.",1],
+ ['vincisgrassi','Vincisgrassi','Marche','flour',['meat','tomato','butter','parmigiano'],164,'p','block:#b5604a',"Not lasagne. The name is said to come from Windisch-Graetz, an Austrian general. The recipe is older than the general."],
+ ['cremini','Cremini fritti','Marche','flour',['egg','sugar','butter'],112,'d','diamond:#e0b862',"Squares of fried custard, served on the same plate as the fried olives. This surprises people once."],
+ ['stoccoan',"Stoccafisso all'anconetana",'Marche','cod',['potato','tomato','oil'],114,'m','bowl:#b8684a',"Ancona cooks it on a layer of canes, so that it doesn't stick, and has an academy to defend it."],
+ ['arrosticini','Arrosticini','Abruzzo','mutton',['oil','pepper'],76,'m','sticks:#8a4f3e',"Skewers of mutton, cooked over a long narrow grill. Ordered by the dozen, counted by the stick."],
+ ['cicerchiata','Cicerchiata','Abruzzo','flour',['honey','egg','almond'],114,'d','balls:#dba548:9',"Small balls of dough stuck together with honey, for Carnival. Naples has a cousin of it, and they don't discuss it."],
+ ['parrozzo','Parrozzo','Abruzzo','flour',['almond','chocolate','sugar','egg'],166,'d','loaf:#4f382f',"A cake that pretends to be a peasant's loaf. D'Annunzio wrote it a poem, in dialect.",1],
+ ['pallotte','Pallotte cacio e ove','Abruzzo','bread',['egg','pecorino','tomato'],114,'m','balls:#b5604a:3',"Meatballs without meat. Bread, cheese and egg, and nobody missed anything."],
+ ['caragnoli','Caragnoli','Molise','flour',['honey','egg','oil'],112,'d','rosette:#cf963f',"Fried spirals dipped in honey at Christmas. Shaped like a propeller, long before there were any.",1],
+ ['pampanella','Pampanella','Molise','pork',['garlic','chili'],78,'m','steak:#b5543c:#8f3a2c',"Pork from San Martino in Pensilis, roasted under a great deal of red pepper. Keep away from white shirts."],
+ ['brodettot','Brodetto alla termolese','Molise','cod',['mussels','tomato','garlic','chili'],166,'m','bowl:#b0513a',"Termoli's fish stew, with green pepper. The fishermen cooked what they couldn't sell, and kept quiet about it."],
+ ['bombette','Bombette','Puglia','pork',['pecorino','garlic','pepper'],114,'m','balls:#9c5a42:3',"Little bombs of pork around cheese. In the Valle d'Itria the butcher cooks them for you, in the shop, at night."],
+ ['pasticciotto','Pasticciotto','Puglia','flour',['sugar','egg','butter'],112,'d','round:#d9a052',"Shortcrust and custard, eaten hot, for breakfast, in Lecce, standing up. All five conditions matter."],
+ ['cutturidd','Cutturidd','Basilicata','mutton',['tomato','onion','potato','pecorino'],164,'m','bowl:#9b5b42',"The shepherds' stew. It took a day, because the sheep had already taken years."],
+ ['rafanata','Rafanata','Basilicata','bread',['horseradish','egg','pecorino'],114,'s','round:#d3a650',"A Carnival omelette with fresh horseradish, 'the truffle of the poor'. It clears the head, and the room."],
+ ['pardulas','Pardulas','Sardegna','flour',['freshric','saffron','sugar','egg'],164,'d','rosette:#e3b04a',"Small suns of ricotta and saffron, made for Easter. The rays are pinched by hand."],
+ ['frattau','Pane frattau','Sardegna','bread',['tomato','egg','pecorino'],114,'p','pizza:#b5574a',"Paper-thin shepherd's bread, softened in broth, with tomato, pecorino and an egg. Made, they say, for a king who dropped in."],
  ['pasqualina','Torta pasqualina','Liguria','flour',['chard','egg','freshric'],114,'s','cake:#9aae7e',"Easter pie of chard and whole eggs. Tradition asks for 33 layers of dough. Most grandmothers stop counting."],
  ['sardenaira','Sardenaira','Liguria','flour',['tomato','anchovy','olives','garlic'],162,'s','pizza:#a9503f',"Sanremo's flatbread. It is not a pizza. They will tell you so before you ask."],
  ['cappon','Cappon magro','Liguria','cod',['potato','egg','olives','anchovy'],166,'m','mound:#a9bb8e:#f1e6cf',"A tower of fish and vegetables on ship's biscuit. Invented for fasting days, and not remotely modest."],
@@ -102,7 +138,7 @@ REC.push({id:'arselle',s:'con arselle',reg:'Sardegna',sh:['fregola'],ing:['clams
  ['moecheD','Moeche fritte','Veneto','polenta',['moeche','egg','oil'],116,'m','balls:#c98a4a:3',"Lagoon crabs taken in the few hours when they have lost their shell, in spring and autumn. The fishermen watch them day and night."],
  ['bisato',"Bisato su l'ara",'Veneto','eel',['spices','oil'],74,'m','eel:#5d5a4e',"Eel baked with bay leaves, once on the hot stones of the glass furnaces. Murano and Burano both claim it."],
  ['fritole','Fritole','Veneto','flour',['raisins','pinenut','egg','sugar'],162,'d','balls:#b8793f:3',"Venetian Carnival fritters. The Republic had a guild for the people allowed to fry them."],
- ['canederli','Canederli','Alto Adige','bread',['egg','prosciutto','onion','butter'],162,'p','balls:#d9bf94:3',"Bread dumplings with speck, in broth. In the same valley they are also called Knödel, and both are correct."],
+ ['canederli','Canederli','Trentino-Alto Adige','bread',['egg','prosciutto','onion','butter'],162,'p','balls:#d9bf94:3',"Bread dumplings with speck, in broth. In the same valley they are also called Knödel, and both are correct."],
  ['erbazzone','Erbazzone','Emilia-Romagna','flour',['chard','parmigiano','garlic'],112,'s','cake:#7f9468',"Reggio Emilia's chard pie. Eaten at breakfast, with an espresso, by people who have work to do."],
  ['friggione','Friggione','Emilia-Romagna','bread',['onion','tomato','oil'],108,'s','bowl:#b8623f',"White onions and tomato, cooked for hours. Bologna's recipe comes from a notebook of 1886, written by Maria Manfredi Baschieri."],
  ['raviole','Raviole di San Giuseppe','Emilia-Romagna','flour',['mostarda','butter','sugar'],114,'d','crescent:#d3a25f',"Half-moon biscuits with mostarda bolognese, made around the 19th of March."],
@@ -137,7 +173,7 @@ const PROD = {
   duja:["Salam d'la duja",'Piemonte','s',28,'salame:#a34b45',"Novara is too damp to dry a salame. So they bury it in lard, in a clay pot called duja."],
   gorgonzola:['Gorgonzola','Lombardia','f',26,'wedge:#f1e8cc:#b9a67c:#7f98a0',"Green veins and two moods: dolce, which spreads, and piccante, which answers back."],
   asiago:["Asiago d'allevo",'Veneto','f',26,'wedge:#eed9a0:#b98f56',"The aged one, from the plateau. The cattle still walk up in June and down in September."],
-  montasio:['Montasio','Friuli','f',26,'wedge:#ecd594:#c09a58',"Named after a mountain, begun by monks at Moggio. Grated and melted, it becomes frico."],
+  montasio:['Montasio','Friuli-Venezia Giulia','f',26,'wedge:#ecd594:#c09a58',"Named after a mountain, begun by monks at Moggio. Grated and melted, it becomes frico."],
   sopressa:['Sopressa vicentina','Veneto','s',28,'salame:#b2605a',"Large, soft, and made with the good cuts too. Served with polenta, and with silence."],
   mortadella:['Mortadella di Bologna','Emilia-Romagna','s',28,'mortadella:#dba09a',"The real one is baked slowly in stone ovens. In Bologna you buy it in cubes, 'just to taste', and then there is none left."],
   culatello:['Culatello di Zibello','Emilia-Romagna','s',40,'ham:#a8484a',"The heart of the ham, aged in cellars near the Po, where the damp and the fog do half of the work."],
@@ -165,11 +201,29 @@ const PROD = {
   nebrodi:['Salame dei Nebrodi','Sicilia','s',30,'salame:#8f3f3c',"From the small black pigs that live loose in the oak and beech woods of the Nebrodi."],
   favignana:['Tonno di Favignana','Sicilia','m',32,'tin:#c98a7c',"The old tuna fishery of the Florio family is a museum now. The songs of the fishermen were partly in Arabic."],
   bottarga:['Bottarga di Cabras','Sardegna','m',38,'roe:#c07a34',"Mullet roe, salted, pressed and dried by a lagoon in western Sardinia. A few shavings are enough."],
+  alpeggio:["Fontina d'alpeggio","Valle d'Aosta",'f',30,'disc:#c9995a',"Made in summer, in the high huts, from one milking. In winter it sleeps in an old copper mine."],
+  arnad:["Lardo d'Arnad","Valle d'Aosta",'s',30,'slab:#f4e8df',"Cured with mountain herbs in chestnut or oak tubs called doils."],
+  missoltini:['Missoltini','Lombardia','m',30,'strips:#8a7a62',"Shad from Lake Como, salted, dried in the wind and pressed with bay leaves."],
+  violino:['Violino di capra','Lombardia','s',38,'ham:#8f4038',"A cured goat's leg from Valchiavenna. You rest it on your shoulder and slice it as if you were playing."],
+  bitto:['Bitto storico','Lombardia','f',38,'wedge:#d9b062:#8a5f35',"From the high pastures of Valtellina. It can age for ten years. So can the arguments about its name."],
+  speck:['Speck','Trentino-Alto Adige','s',30,'slab:#c98a80',"'A little smoke, a little salt and a lot of fresh air.' That is the whole rule."],
+  puzzone:['Puzzone di Moena','Trentino-Alto Adige','f',32,'disc:#d08a4a',"The 'big stinker'. The rind is washed every week, which helps the cheese and nobody else."],
+  sandaniele:['Prosciutto di San Daniele','Friuli-Venezia Giulia','s',36,'ham:#c4605a',"Shaped like a guitar, with the trotter still on. Two winds meet above the town and do the rest."],
+  pitina:['Pitina','Friuli-Venezia Giulia','s',28,'ball:#8a5a44',"Not a sausage: a smoked meatball rolled in cornmeal, from valleys too poor for a pig's casing."],
+  mazzafegato:['Mazzafegato','Umbria','s',28,'salame:#6b3f38',"A liver sausage with raisins, pine nuts and orange. Nobody expects it to be sweet."],
+  casciotta:["Casciotta d'Urbino",'Marche','f',30,'disc:#ecd89c',"Michelangelo is said to have leased farms near Urbino so that he would never run out."],
+  farindola:['Pecorino di Farindola','Abruzzo','f',36,'disc:#b9854f',"The only cheese made with pig's rennet. The recipe has always been passed from woman to woman."],
+  ventricina:['Ventricina vastese','Abruzzo','s',34,'ball:#b5503a',"Hand-cut pork with sweet pepper and wild fennel, big as a head. Kept for the doctor, the lawyer and weddings."],
+  agnone:['Caciocavallo di Agnone','Molise','f',34,'pear:#cfa04a',"From the old grass roads of the herds. Tied in pairs, hung over a beam, forgotten for a year."],
+  signora:['Signora di Conca Casale','Molise','s',36,'ball:#9c4a42',"'The Lady': a rare salame with wild fennel, scented with lemon and vinegar, made in a village of two hundred people."],
+  lucanica:['Lucanica di Picerno','Basilicata','s',30,'salame:#a34e3c',"Roman soldiers learned it from the Lucanians and carried the name all over Europe. Half of the world's sausages owe them a letter."],
+  moliterno:['Canestrato di Moliterno','Basilicata','f',32,'wedge:#dcb878:#8f6a40',"Sheep and goat, pressed in baskets, aged in stone cellars called fondaci."],
+  casizolu:['Casizolu','Sardegna','f',32,'pear:#e6c272',"Made by the women of Montiferru, from the milk of red cattle, late in the evening, because the curd decides when."],
   fiore:['Fiore sardo','Sardegna','f',30,'wedge:#dcc18a:#7a5a40',"Raw sheep's milk, smoked in the shepherd's hut over the hearth where he slept."],
 };
 const KIND={ f:'formaggio', s:'salume', m:'from the sea' }, KINDK={ f:'formaggio', s:'salume', m:'mare' };
 // Regions you pass near bring theirs too
-const PNEAR=[['Liguria'],['Piemonte','Lombardia'],['Veneto','Friuli'],['Emilia-Romagna'],['Toscana','Marche','Umbria'],['Lazio'],['Campania','Puglia','Basilicata'],['Calabria','Sardegna'],['Sicilia','Sardegna']];
+const PNEAR=[['Liguria'],['Piemonte',"Valle d'Aosta",'Lombardia'],['Veneto','Friuli-Venezia Giulia','Trentino-Alto Adige'],['Emilia-Romagna'],['Toscana','Marche','Umbria'],['Lazio','Abruzzo','Molise'],['Campania','Puglia','Basilicata'],['Calabria','Sardegna'],['Sicilia','Sardegna']];
 // ---------- The walk ----------
 const REGIONS = [
  {n:'Liguria', city:'Genova', at:[8.93,44.41], mark:'lighthouse', fact:"The Lanterna, the city's lighthouse, has stood in its present form since 1543.", rec:['pesto','noci','avvant','farinata','stocca','pandolce','pasqualina','sardenaira','cappon'],
@@ -200,6 +254,8 @@ const REGIONS = [
   guests:[['Sicilian Grandfather',"...|(He lifts his chin slightly. In Sicily this means no.)"],['Arancina Purist',"Arancina, with an A. In Catania they will tell you something else."],['Puppeteer',"The paladin has fought here every night since 1860. He's allowed to be tired."]],
   chef:{n:'Nonna Pina', look:'nonna', rule:'nonna', page:'Pasta con le sarde', say:["There you are. Have you eaten?","I took the train. You didn't think I'd let you finish it alone.","Every page you filled, I once lost. Cook for me. Five plates, and don't tell me the same story twice."], end:["A megghiu parola è chidda ca nun si dici.|The best word is the one you don't say.","...","I'm very proud of you. There. I said it. Now sit down, it's getting cold."]}},
 ];
+// On the free walk, dishes of the regions you skip are taught by their neighbours
+REC.forEach(r=>{ if(r.reg==='Everywhere'||r.id==='milanese'||REGIONS.some(g=>g.rec.includes(r.id))) return; const i=PNEAR.findIndex(p=>p.includes(r.reg)); if(i>=0) REGIONS[i].rec.push(r.id); });
 const RULES = {
   thrift:{n:'Nothing wasted',d:'Only one swap.',swaps:1}, restraint:{n:'Restraint',d:'At most four cards on a plate.',max:4}, tide:{n:'High water',d:'You hold six cards instead of eight.',hand:6},
   generous:{n:'No small plates',d:'Dishes with only two ingredients count half.'}, norepeat:{n:'Not twice',d:'A repeated dish is worth nothing.'}, slow:{n:'No hurry',d:'Three plates instead of four.',plates:3},

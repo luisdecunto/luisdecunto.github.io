@@ -31,53 +31,53 @@ function eff(mt, types){
 }
 // ---------- Traits ----------
 const TRAITS = {
-  rigata:  {n:'Ridged',  d:'Sauce clings: own-type moves hit 15% harder.'},
-  cava:    {n:'Hollow',  d:'Holds broth: recovers a little HP every turn.'},
-  ripiena: {n:'Stuffed', d:'Takes 25% less damage from super-effective moves.'},
-  fresca:  {n:'Fresh',   d:'Made this morning: immune to status conditions.'},
-  liscia:  {n:'Smooth',  d:'Sauce slides off: 10% chance to dodge any attack.'},
-  lunga:   {n:'Tangling',d:'Attacks have a 15% chance to leave the foe Stuck.'},
-  torta:   {n:'Twisted', d:'Critical hits are three times as likely.'},
+  rigata:  {n:'Ridged',  d:'Sauce clings: 15% more from its own flavour.'},
+  cava:    {n:'Hollow',  d:'Holds broth: wins back a little appetite every turn.'},
+  ripiena: {n:'Stuffed', d:'Loses 25% less to flavours that cover it.'},
+  fresca:  {n:'Fresh',   d:'Made this morning: never burnt, soggy, stuck or forgotten.'},
+  liscia:  {n:'Smooth',  d:'Elegant: 10% chance to lose nothing at all.'},
+  lunga:   {n:'Tangling',d:'15% chance to leave the other dish stuck.'},
+  torta:   {n:'Twisted', d:'Perfect timing is three times as likely.'},
 };
 // ---------- Moves: [name,type,power,acc,cooldown,effects,desc] ----------
 const M = {};
 function mv(id,n,t,p,a,cd,fx,d){ M[id]={id,n,t,p,a,cd,fx:fx||{},d:d||''}; }
-mv('slap','Dough Slap','grano',42,100,0);
-mv('pin','Rolling Pin','grano',70,95,1);
-mv('crash','Durum Crash','grano',115,90,2,{recoil:.2},'Hurts the user too.');
-mv('flour','Flour Cloud','grano',0,95,2,{foe:{a:-1}},"Lowers the foe's Attack.");
-mv('knead','Knead','grano',0,100,3,{self:{a:1,d:1}},'Raises Attack and Defence.');
-mv('toss','Tomato Toss','pomodoro',45,100,0);
-mv('acid','Acid Splash','pomodoro',55,100,1,{foe:{d:-1},ch:40},'May lower Defence.');
-mv('passata','Passata Wave','pomodoro',75,95,1);
-mv('marzano','San Marzano Smash','pomodoro',105,90,2);
-mv('simmer','Slow Simmer','pomodoro',0,100,4,{heal:.45},'Recovers 45% HP.');
-mv('leaf','Basil Leaf','pesto',45,100,0);
-mv('pine','Pine Nut Volley','pesto',20,95,1,{multi:1},'Hits 2 to 5 times.');
-mv('mortar','Mortar Grind','pesto',75,95,1);
-mv('drain','Pesto Drain','pesto',60,100,2,{drain:.5},'Heals half the damage dealt.');
-mv('basil','Basil Storm','pesto',105,90,2);
-mv('brine','Brine Squirt','mare',45,100,0);
-mv('scald','Scald','mare',50,100,1,{cook:2},'Cooks the foe by 2 extra turns.');
-mv('broth','Tidal Broth','mare',72,95,1,{st:'soggy',ch:25},'May leave the foe Soggy.');
-mv('acqua','Acqua Alta','mare',105,90,2);
-mv('rinse','Cold Rinse','mare',0,100,3,{rinse:1,heal:.2},'Back to raw, cures status, heals 20%.');
+mv('slap','Fresh dough','grano',42,100,0);
+mv('pin','Rolled by hand','grano',70,95,1);
+mv('crash','Double portion','grano',115,90,2,{recoil:.2},'Heavy: costs your dish some appetite too.');
+mv('flour','Bread first','grano',0,95,2,{foe:{a:-1}},'The guests fill up on bread. Their dish wins fewer guests.');
+mv('knead','Knead longer','grano',0,100,3,{self:{a:1,d:1}},'More flavour and more body.');
+mv('toss','Fresh tomato','pomodoro',45,100,0);
+mv('acid','Sharp tomato','pomodoro',55,100,1,{foe:{d:-1},ch:40},"May cut through their dish's body.");
+mv('passata','Passata','pomodoro',75,95,1);
+mv('marzano','San Marzano','pomodoro',105,90,2);
+mv('simmer','Slow simmer','pomodoro',0,100,4,{heal:.45},'Wins back 45% appetite.');
+mv('leaf','Basil leaf','pesto',45,100,0);
+mv('pine','Pine nuts','pesto',20,95,1,{multi:1},'2 to 5 times.');
+mv('mortar','In the mortar','pesto',75,95,1);
+mv('drain','A thread of oil','pesto',60,100,2,{drain:.5},'Wins back half of what it takes.');
+mv('basil','Basil from Prà','pesto',105,90,2);
+mv('brine','Sea salt','mare',45,100,0);
+mv('scald','More hot water','mare',50,100,1,{cook:2},'Their dish cooks 2 turns further.');
+mv('broth','Fish broth','mare',72,95,1,{st:'soggy',ch:25},'May leave their dish soggy.');
+mv('acqua','Catch of the day','mare',105,90,2);
+mv('rinse','Fresh water','mare',0,100,3,{rinse:1,heal:.2},'Yours is raw again, cured, and wins back 20%.');
 mv('grate','Grate','formaggio',45,100,0);
-mv('pull','Mozzarella Pull','formaggio',58,100,1,{st:'stuck',ch:35},'May leave the foe Stuck.');
-mv('wheel','Cheese Wheel','formaggio',75,95,1);
-mv('fondue','Fondue Flood','formaggio',105,90,2);
-mv('rind','Rind Armour','formaggio',0,100,3,{self:{d:2}},'Sharply raises Defence.');
-mv('flake','Chili Flake','piccante',45,100,0);
-mv('oil','Hot Oil','piccante',60,100,1,{st:'burn',ch:35},'May burn the foe.');
+mv('pull','Stringy mozzarella','formaggio',58,100,1,{st:'stuck',ch:35},'May leave their dish stuck.');
+mv('wheel','Straight from the wheel','formaggio',75,95,1);
+mv('fondue','Fonduta','formaggio',105,90,2);
+mv('rind','Parmigiano rind','formaggio',0,100,3,{self:{d:2}},'Much more body.');
+mv('flake','Chili flakes','piccante',45,100,0);
+mv('oil','Hot oil','piccante',60,100,1,{st:'burn',ch:35},'May burn their dish.');
 mv('rabbia','Arrabbiata','piccante',78,95,1);
-mv('erupt','Eruption','piccante',118,85,2,{recoil:.12},'Hurts the user a little.');
-mv('boil','Boil Over','piccante',0,100,3,{selfcook:2,self:{a:1}},'Cooks self by 2, raises Attack.');
-mv('musk','Earthy Musk','tartufo',45,100,0);
-mv('forage','Forage','tartufo',52,100,1,{prio:1},'Always strikes first.');
-mv('shadow','Truffle Shadow','tartufo',75,95,1,{st:'sleep',ch:10},'May put the foe to sleep.');
-mv('gold','Black Gold','tartufo',105,90,2);
-mv('aroma','Drowsy Aroma','tartufo',0,75,4,{st:'sleep',ch:100},'Puts the foe to sleep.');
-mv('flop','Soft Flop','grano',30,100,0);
+mv('erupt',"'Nduja",'piccante',118,85,2,{recoil:.12},'Strong: costs your dish a little too.');
+mv('boil','Turn up the heat','piccante',0,100,3,{selfcook:2,self:{a:1}},'Yours cooks 2 turns further, with more flavour.');
+mv('musk','Wild mushrooms','tartufo',45,100,0);
+mv('forage','From the forest','tartufo',52,100,1,{prio:1},'Always served first.');
+mv('shadow','Truffle shavings','tartufo',75,95,1,{st:'sleep',ch:10},'They may forget their pan.');
+mv('gold','White truffle','tartufo',105,90,2);
+mv('aroma','A long story','tartufo',0,75,4,{st:'sleep',ch:100},'The other cook forgets the pan.');
+mv('flop','Plain','grano',30,100,0);
 const POOL = { // basic, util, mid, status, strong
   grano:['slap','flour','pin','knead','crash'], pomodoro:['toss','acid','passata','simmer','marzano'],
   pesto:['leaf','pine','mortar','drain','basil'], mare:['brine','scald','broth','rinse','acqua'],
@@ -85,7 +85,7 @@ const POOL = { // basic, util, mid, status, strong
   tartufo:['musk','forage','shadow','aroma','gold'],
 };
 const STATUS = {
-  burn:{n:'Burnt',c:'#c4774a'}, soggy:{n:'Soggy',c:'#577b99'}, sleep:{n:'Asleep',c:'#7d6b85'}, stuck:{n:'Stuck',c:'#a8843c'},
+  burn:{n:'Burnt',c:'#c4774a'}, soggy:{n:'Soggy',c:'#577b99'}, sleep:{n:'Forgotten',c:'#7d6b85'}, stuck:{n:'Stuck',c:'#a8843c'},
 };
 // ---------- Species ----------
 // line: names, types, evolution levels, final base stats [hp,atk,def,spd], cook [turns to al dente, window], trait, shape, fact
@@ -157,44 +157,44 @@ SP.forEach(s=>{
 });
 // ---------- Items ----------
 const ITEMS = {
-  fork:   {n:'Fork',          p:120, k:'catch', v:1,   d:'Catches wild pasta. Works best when it is al dente.'},
-  silver: {n:'Silver Fork',   p:350, k:'catch', v:1.7, d:'A better fork.', from:2},
-  goldf:  {n:'Golden Fork',   p:900, k:'catch', v:2.8, d:'The best fork.', from:5},
-  focaccia:{n:'Focaccia',     p:100, k:'heal', v:35,  d:'Restores 35 HP.'},
-  panino: {n:'Panino',        p:280, k:'heal', v:90,  d:'Restores 90 HP.', from:2},
-  parmig: {n:'Parmigiana',    p:650, k:'heal', v:999, d:'Restores all HP.', from:4},
-  espresso:{n:'Espresso',     p:120, k:'cure', d:'Cures Burnt, Soggy, Asleep and Stuck.'},
-  tiramisu:{n:'Tiramisù',     p:600, k:'revive', v:.5, d:"Literally 'pick me up': revives with half HP.", from:1},
-  ice:    {n:'Iced Water',    p:150, k:'ice', d:'In battle: resets your pasta to raw.', from:1},
-  aglio:  {n:'Garlic Braid',  p:150, k:'repel', v:120, d:'Repels wild pasta for 120 steps.'},
+  fork:   {n:'Fork',          p:120, k:'catch', v:1,   d:'For tasting. Learn a dish from somebody\'s plate.'},
+  silver: {n:'Silver Fork',   p:350, k:'catch', v:1.7, d:'You taste more with it.', from:2},
+  goldf:  {n:'Golden Fork',   p:900, k:'catch', v:2.8, d:'You taste everything with it.', from:5},
+  focaccia:{n:'Focaccia',     p:100, k:'heal', v:35,  d:'35 appetite back.'},
+  panino: {n:'Panino',        p:280, k:'heal', v:90,  d:'90 appetite back.', from:2},
+  parmig: {n:'Parmigiana',    p:650, k:'heal', v:999, d:'All appetite back.', from:4},
+  espresso:{n:'Espresso',     p:120, k:'cure', d:'Against burnt, soggy, forgotten and stuck.'},
+  tiramisu:{n:'Tiramisù',     p:600, k:'revive', v:.5, d:"Literally 'pick me up': a finished dish comes back at half.", from:1},
+  ice:    {n:'Iced Water',    p:150, k:'ice', d:'At the table: your pasta is raw again.', from:1},
+  aglio:  {n:'Garlic Braid',  p:150, k:'repel', v:120, d:'Nobody in the fields invites you for 120 steps.'},
   // regional dishes (cooked)
-  pasqualina:{n:'Torta pasqualina', reg:'Liguria', k:'heal', v:999, d:'Chard and egg pie. Restores all HP.', dish:{basilico:2}, from:1},
-  fonduta:{n:'Fonduta al tartufo', reg:'Piemonte', k:'level', d:'Raises one pasta by a level.', dish:{tartufi:3,uova:3}, from:2},
-  saor:   {n:'Sarde in saor', reg:'Veneto', k:'revive', v:1, d:'Sweet and sour sardines. Revives with full HP.', dish:{vongole:2,basilico:1}, from:3},
-  passatelli:{n:'Passatelli in brodo', reg:'Emilia-Romagna', k:'healall', d:'Fully restores the whole team.', dish:{parmigiano:3,uova:1}, from:4},
-  stracciatella:{n:'Stracciatella alla romana', reg:'Lazio', k:'boost', v:0, d:'Egg in broth. Permanently +3 HP (max 10 times).', dish:{uova:3,parmigiano:2}, from:5},
-  zuppa:  {n:'Zuppa di cozze', reg:'Campania', k:'boost', v:3, d:'Permanently +3 Speed (max 10 times).', dish:{pomodori:3,vongole:1}, from:6},
-  morzello:{n:'Morzello', reg:'Calabria', k:'boost', v:1, d:'Slow chili stew. Permanently +3 Attack (max 10 times).', dish:{peperoncino:3,pomodori:1}, from:7},
-  caponata:{n:'Caponata', reg:'Sicilia', k:'boost', v:2, d:'Permanently +3 Defence (max 10 times).', dish:{pomodori:2,basilico:2}, from:8},
+  pasqualina:{n:'Torta pasqualina', reg:'Liguria', k:'heal', v:999, d:'Chard and egg pie. All appetite back.', dish:{basilico:2}, from:1},
+  fonduta:{n:'Fonduta al tartufo', reg:'Piemonte', k:'level', d:'One dish goes up a level.', dish:{tartufi:3,uova:3}, from:2},
+  saor:   {n:'Sarde in saor', reg:'Veneto', k:'revive', v:1, d:'Sweet and sour sardines. A finished dish comes back at full.', dish:{vongole:2,basilico:1}, from:3},
+  passatelli:{n:'Passatelli in brodo', reg:'Emilia-Romagna', k:'healall', d:'The whole menu, as good as new.', dish:{parmigiano:3,uova:1}, from:4},
+  stracciatella:{n:'Stracciatella alla romana', reg:'Lazio', k:'boost', v:0, d:'Egg in broth. +3 appetite for good (max 10 times).', dish:{uova:3,parmigiano:2}, from:5},
+  zuppa:  {n:'Zuppa di cozze', reg:'Campania', k:'boost', v:3, d:'+3 speed for good (max 10 times).', dish:{pomodori:3,vongole:1}, from:6},
+  morzello:{n:'Morzello', reg:'Calabria', k:'boost', v:1, d:'Slow chili stew. +3 flavour for good (max 10 times).', dish:{peperoncino:3,pomodori:1}, from:7},
+  caponata:{n:'Caponata', reg:'Sicilia', k:'boost', v:2, d:'+3 body for good (max 10 times).', dish:{pomodori:2,basilico:2}, from:8},
 };
 const INGS = {basilico:'Basil',tartufi:'Truffle',vongole:'Clams',parmigiano:'Parmigiano',uova:'Eggs',pomodori:'Tomatoes',peperoncino:'Chili'};
 // ---------- World ----------
 // In dialogue, "dialect|English" shows the dialect line with a subtitle.
 const TOWNS = [
  {n:'Camogli', reg:'Liguria', c:'#c49a80', mark:'boats', fact:"The tall painted houses were meant to be seen from the sea, so that sailors could recognise home.",
-  npc:[["Maniman.|You never know.","That's the Genoese reason for not doing something. It works for almost everything."],["The tall wheat is where wild pasta grows. A garlic braid keeps it away, if you'd rather walk in peace."]]},
+  npc:[["Maniman.|You never know.","That's the Genoese reason for not doing something. It works for almost everything."],["People have their lunch out in the wheat. They'll ask you to compare. Wear a garlic braid if you'd rather walk in peace."]]},
  {n:'Genova', reg:'Liguria', c:'#b9806a', mark:'lighthouse', fact:"The Lanterna, the city's lighthouse, has stood in its present form since 1543.",
   npc:[["They say we're tight with money. It's not true. We just remember where it is."],["Focaccia for breakfast, dipped in the cappuccino. Yes, the salted one. Try it before you make that face."]],
   gym:{chef:'Basilia',t:'pesto',badge:'Mandilli al pesto',lv:11,team:["Fusillini","Corzetti","Trofie"],say:["Chi no cianze no tetta.|Whoever doesn't cry gets no milk. (Complain, or you'll get nothing.)","You want my recipe for free. In Genova. Let's see what you can do first."],end:["All right. You can copy the page. The paper, you bring yourself."]}},
  {n:'Alba', reg:'Piemonte', c:'#a87464', mark:'tower', fact:"The town holds a white truffle fair every autumn. It's also where Ferrero, the maker of Nutella, was founded.",
-  npc:[["Nobody will tell you where they find truffles. My brother-in-law died without telling us. We respected that."],["Pasta that is asleep, or al dente, is much easier to collect."]],
+  npc:[["Nobody will tell you where they find truffles. My brother-in-law died without telling us. We respected that."],["You understand a dish best when it's al dente. That's when you taste it."]],
   gym:{chef:'Ombretta',t:'tartufo',badge:'Tajarin al tartufo',lv:18,team:["Stelline","Agnolotti","Tagliatelle"],say:["Esageruma nen.|Let's not exaggerate.","That is what we say here for good news, bad news, and weddings. Shall we begin?"],end:["Not bad.","From someone in Piemonte, you should know, that is a declaration of love."]}},
  {n:'Venezia', reg:'Veneto', c:'#b98a90', mark:'campanile', fact:"The city stands on more than a hundred small islands. The bell tower of San Marco collapsed in 1902 and was rebuilt as it was.",
   npc:[["Turn left, then left, then over the bridge. You'll get lost anyway. Everyone does, then they find a bar."],["A soggy pasta cooks twice as fast. Watch for that."]],
   gym:{chef:'Marangon',t:'mare',badge:'Risi e bisi',lv:24,team:["Bigoli in salsa","Linguine allo scoglio","Spaghetti neri","Tubetti"],say:["Magna e bevi, che a vita xe un lampo.|Eat and drink, life is a flash of lightning.","Twenty million visitors a year, and not one asks about the peas. Sit."],end:["Rice and peas. It was served to the Doge on the feast of San Marco. Write it down properly."]}},
  {n:'Bologna', reg:'Emilia-Romagna', c:'#b5705a', mark:'twotowers', fact:"The university, traditionally dated to 1088, is considered the oldest in the world still running.",
-  npc:[["Someone asked me for spaghetti bolognese yesterday. I sat with them for an hour. They're better now."],["Stuffed pasta shrugs off part of a strong hit. Good for long fights."]],
-  gym:{chef:'Ivonne',t:'formaggio',badge:'Tortellini in brodo',lv:30,team:["Tortelli","Maccheroni gratinati","Cappellacci di zucca","Ravioli"],say:["Tin bòta!|Hang in there!","You look thin. Everybody who comes from outside looks thin. We'll fight, and then you'll stay for lunch."],end:["In broth. Never in cream. If you write 'cream' I will know."]}},
+  npc:[["Someone asked me for spaghetti bolognese yesterday. I sat with them for an hour. They're better now."],["Stuffed pasta holds its own against strong flavours. Good for a long evening."]],
+  gym:{chef:'Ivonne',t:'formaggio',badge:'Tortellini in brodo',lv:30,team:["Tortelli","Maccheroni gratinati","Cappellacci di zucca","Ravioli"],say:["Tin bòta!|Hang in there!","You look thin. Everybody who comes from outside looks thin. We'll cook, and then you'll stay for lunch."],end:["In broth. Never in cream. If you write 'cream' I will know."]}},
  {n:'Roma', reg:'Lazio', c:'#c09a72', mark:'colosseum', fact:"The Colosseum opened in the year 80 and could hold around 50,000 people.",
   npc:[["The bus comes in four minutes. It has been coming in four minutes since Tuesday."],["Thursday is gnocchi, Friday is fish, Saturday is tripe. The rest of the week you're free."]],
   gym:{chef:'Sora Augusta',t:'grano',badge:'Carbonara',lv:33,team:["Radiatori","Farfalloni","Capelli d'angelo","Gnocchi alla sorrentina","Maltagliati e fagioli"],say:["E che, c'avemo prescia?|What, are we in a hurry?","This city has seen emperors come and go. It can wait until I finish my coffee."],end:["Daje.|Go on, then. (Also: well done, hello, and hurry up.)","Egg, guanciale, pecorino, pepper. That's the whole page."]}},
@@ -230,7 +230,7 @@ const QUIPS = { // [before, after]
   'Truffle Hunter':["You didn't see me. You didn't see the dog. There is no oak tree.","Take the wrong path on your way out, please."],
   'Retired Fiat Worker':["Bogia nen.|Don't move. (What other Italians call the Piedmontese.)","I moved. That was the mistake."],
   'Vineyard Heir':["Forgive the intrusion. Would it disturb you terribly if we fought?","With the greatest respect, that was excessive."],
-  'Gondolier':["Half an hour is ninety euros. Singing is extra. The battle is free.","The tide was against me."],
+  'Gondolier':["Half an hour is ninety euros. Singing is extra. Lunch is free.","The tide was against me."],
   'Bar Regular':["'Ndemo a bever un'ombra.|Let's go for a small glass of wine.","Another one, then."],
   'Workshop Owner':["I started at five this morning. What time did you get up?","Back to work."],
   'Umarell':["An umarell: a retired man who watches roadworks, hands behind his back. He has been watching you for a while.","I'd have done it differently."],
@@ -258,7 +258,7 @@ const EXITS = [
  {who:'Unica Area Manager', boss:1, lv:14, team:["Pennette","Ziti","Spaghettini"], look:'grunt', pre:["I have a call in ten minutes, so let's be quick.","Do you know how many pasta shapes there are in this country? Three hundred. Do you know how many a warehouse needs?"], post:["One. The answer was one. I'll send you a summary."]},
  {who:'Elia', rival:1, lv:19, look:'rival', pre:["You took the slow road too? I photographed four recipes before breakfast.","Mine is an app, by the way. Yours is a notebook with oil on it. Shall we see which one works?"], post:["Fine. The photos came out blurred anyway."]},
  {who:'Unica Area Manager', boss:1, lv:25, team:["Spaghetti","Mezze maniche","Ziti spezzati","Lasagnette"], look:'grunt', pre:["You again. We offered the sfogline of Bologna a machine. They laughed for some time.","Then they fed us. I've put on two kilos. This has to stop."], post:["Please don't tell Milano about the tortellini."]},
- {who:'Elia', rival:1, lv:30, look:'rival', pre:["Bologna told me I was too thin. Siena told me I was from the wrong district. I've lived here all my life.","I've started writing things down, on paper. Don't say anything. Just fight."], post:["You're better at listening than I am. That's what it is, I think."]},
+ {who:'Elia', rival:1, lv:30, look:'rival', pre:["Bologna told me I was too thin. Siena told me I was from the wrong district. I've lived here all my life.","I've started writing things down, on paper. Don't say anything. Just cook."], post:["You're better at listening than I am. That's what it is, I think."]},
  {who:'Unica Director', boss:1, lv:35, team:["Ziti spezzati","Bucatini","Penne","Rigatoni","Spaghetti al pomodoro"], look:'grunt', pre:["We asked the Romans to standardise the carbonara. They said they'd look at it.","That was in March. I've been waiting down here since. It's cooler."], post:["Dottor Brambilla has gone south himself. He's bought a building on Etna. Between us, I hope you get there first."]},
  {who:'Elia', rival:1, lv:40, look:'rival', pre:["A woman in Tropea wouldn't let me leave without a suitcase of food. I'd known her for six minutes.","One more, before the volcano. Properly this time."], post:["Go on. I'll be in Palermo. I know someone there who'd like to see your notebook."]},
  {who:'Dottor Brambilla', boss:1, lv:45, team:["Bucatini all'amatriciana","Rigatoni","Ziti al ragù","Cannelloni al forno","Lasagne alla bolognese","Spaghetti al pomodoro"], look:'boss', pre:["So you're the one with the notebook.","I'm not a villain. People are tired. They come home at eight and they want something that works. One shape. One sauce. No arguments.","This crater would power the whole plant. Convince me I'm wrong."], post:["My grandmother made risotto giallo every Sunday. I never asked her how.","I kept thinking there'd be time.","Leave me a blank page, if you have one. I'll try to remember it."]},

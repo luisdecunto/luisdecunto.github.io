@@ -7,8 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css"></head><body>
 <div id="app">
-  <div id="stage"><canvas id="world"></canvas><div id="mapui" hidden></div><div id="place"></div><div id="money"></div></div>
-  <nav id="nav"><button data-n="go" class="go">Go to</button><button data-n="team">Team</button><button data-n="bag">Bag</button><button data-n="dex">Recipes</button><button data-n="menu">Menu</button></nav>
+  <div id="stage"><canvas id="world"></canvas><div id="goal" role="button" aria-label="Open the notebook"></div><button id="mbtn">Menu</button><div id="pad" aria-label="Joystick"><div id="knob"></div></div><button id="act"></button><div id="hint" hidden>Push the stick to walk.<br>The red dots show the way.</div></div>
   <div id="battle" hidden><div id="bscene"><canvas id="bcv"></canvas><div id="eInfo" class="info"></div><div id="pInfo" class="info"></div></div><div id="blog"></div><div id="bact"></div></div>
   <div id="panel" hidden></div>
   <div id="dlg" hidden><div id="dname"></div><div id="dtext"></div><div id="dopts"></div></div>

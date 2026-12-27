@@ -37,7 +37,7 @@ class Battle{
   constructor(pt,et,o){ o=o||{}; this.side=[{team:pt,i:pt.findIndex(m=>m.hp>0),v:fresh()},{team:et,i:0,v:fresh()}];
     this.o=o; this.wild=!!o.wild; this.hard=!!o.hard; this.phase='choose'; this.result=null; this.ev=[]; this.part=new Set([this.side[0].i]); this.runs=0; this.turnN=0; this.pots=o.pots||0; this.xpGot={}; }
   act(s){ const S=this.side[s]; return S.team[S.i]; }
-  nm(s){ const m=this.act(s); return (s?(this.wild?'Wild ':'Foe '):'')+(m.nick||SP[m.sp].n); }
+  nm(s){ const m=this.act(s); return (s?'Their ':'')+(m.nick||SP[m.sp].n); }
   snap(s){ const m=this.act(s),v=this.side[s].v; return {sp:m.sp,gold:m.gold,lv:m.lv,hp:m.hp,max:stat(m,0),cook:v.cook,st:m.st,name:m.nick||SP[m.sp].n}; }
   say(s){ this.ev.push({t:'msg',s}); }
   up(s,k,x){ this.ev.push(Object.assign({t:k||'upd',side:s,snap:this.snap(s)},x||{})); }
@@ -59,34 +59,34 @@ class Battle{
     this.up(s,'status'); this.say(`${this.nm(s)} is ${STATUS[st].n.toLowerCase()}.`); return true; }
   hurt(s,n){ const m=this.act(s); m.hp=Math.max(0,m.hp-n); }
   useMove(s,id){ const m=this.act(s),v=this.side[s].v,o=1-s,mvv=M[id]; if(m.hp<=0) return;
-    if(m.st==='sleep'){ if(v.sleep===undefined||v.sleep<=0){ m.st=null; this.up(s); this.say(`${this.nm(s)} woke up.`); } else { v.sleep--; this.say(`${this.nm(s)} is fast asleep.`); return; } }
+    if(m.st==='sleep'){ if(v.sleep===undefined||v.sleep<=0){ m.st=null; this.up(s); this.say(`${this.nm(s)} is remembered, just in time.`); } else { v.sleep--; this.say(`${this.nm(s)} is forgotten on the stove.`); return; } }
     if(m.st==='stuck'&&chance(20)){ this.say(`${this.nm(s)} is stuck to the pan.`); return; }
     if(mvv.cd) v.cd[id]=mvv.cd+1;
-    this.say(`${this.nm(s)} used ${mvv.n}.`);
+    this.say(`${this.nm(s)}: ${mvv.n}.`);
     const fx=mvv.fx, d=this.act(o), foeTarget=mvv.p>0||fx.foe||fx.st;
     if(foeTarget&&d.hp<=0) return;
-    if(foeTarget){ if(!chance(mvv.a)){ this.up(s,'miss',{type:mvv.t}); this.say('It missed.'); return; }
-      if(SP[d.sp].trait==='liscia'&&chance(10)){ this.up(s,'miss',{type:mvv.t}); this.say(`It slid off ${this.nm(o)}.`); return; } }
+    if(foeTarget){ if(!chance(mvv.a)){ this.up(s,'miss',{type:mvv.t}); this.say('Nobody noticed.'); return; }
+      if(SP[d.sp].trait==='liscia'&&chance(10)){ this.up(s,'miss',{type:mvv.t}); this.say(`${this.nm(o)} loses nobody.`); return; } }
     if(mvv.p>0){ const n=fx.multi?pickR([2,2,3,3,4,5]):1; let tot=0,r,h=0;
-      for(let k=0;k<n&&d.hp>0;k++){ r=this.dmg(s,id,true); const before=d.hp; this.hurt(o,r.x); tot+=before-d.hp; h++; this.up(o,'hit',{type:mvv.t,crit:r.crit,e:r.e,dmg:r.x}); if(r.crit) this.say('Critical.'); }
-      if(n>1) this.say(`Hit ${h} times.`);
-      if(r.e>1) this.say("A strong pairing."); else if(r.e<1) this.say('A weak pairing.');
+      for(let k=0;k<n&&d.hp>0;k++){ r=this.dmg(s,id,true); const before=d.hp; this.hurt(o,r.x); tot+=before-d.hp; h++; this.up(o,'hit',{type:mvv.t,crit:r.crit,e:r.e,dmg:r.x}); if(r.crit) this.say('Perfect timing.'); }
+      if(n>1) this.say(`${h} times.`);
+      if(r.e>1) this.say("It covers the other flavour completely."); else if(r.e<1) this.say('The other flavour is stronger.');
       if(fx.drain&&tot){ m.hp=Math.min(stat(m,0),m.hp+Math.ceil(tot*fx.drain)); this.up(s,'heal'); }
-      if(fx.recoil&&tot){ this.hurt(s,Math.max(1,Math.floor(tot*fx.recoil))); this.up(s); this.say(`${this.nm(s)} was hurt by the recoil.`); }
+      if(fx.recoil&&tot){ this.hurt(s,Math.max(1,Math.floor(tot*fx.recoil))); this.up(s); this.say(`${this.nm(s)} is getting heavy.`); }
       if(d.hp>0&&SP[m.sp].trait==='lunga'&&!d.st&&chance(15)) this.setSt(o,'stuck');
     } else this.up(s,'buff',{type:mvv.t});
     const alive=d.hp>0;
-    if(alive&&fx.st&&chance(fx.ch)) { if(!this.setSt(o,fx.st,!mvv.p)&&!mvv.p&&d.st) this.say('But it had no effect.'); }
+    if(alive&&fx.st&&chance(fx.ch)) { if(!this.setSt(o,fx.st,!mvv.p)&&!mvv.p&&d.st) this.say('Nothing changes.'); }
     if(alive&&fx.cook){ this.side[o].v.cook+=fx.cook; this.up(o); this.say(`${this.nm(o)} is cooking faster.`); }
     if(alive&&fx.foe&&(!fx.ch||chance(fx.ch))) this.boost(o,fx.foe);
     if(fx.self) this.boost(s,fx.self);
     if(fx.selfcook){ v.cook+=fx.selfcook; this.up(s); }
     if(fx.rinse){ v.cook=0; m.st=null; this.up(s); this.say(`${this.nm(s)} is raw again.`); }
-    if(fx.heal){ m.hp=Math.min(stat(m,0),m.hp+Math.floor(stat(m,0)*fx.heal)); this.up(s,'heal'); this.say(`${this.nm(s)} recovered HP.`); }
+    if(fx.heal){ m.hp=Math.min(stat(m,0),m.hp+Math.floor(stat(m,0)*fx.heal)); this.up(s,'heal'); this.say(`${this.nm(s)} wins the guests back.`); }
   }
-  boost(s,b){ const v=this.side[s].v; for(const k in b){ const o=v.b[k]; v.b[k]=clamp(o+b[k],-4,4); const N={a:'Attack',d:'Defence',s:'Speed'}[k];
+  boost(s,b){ const v=this.side[s].v; for(const k in b){ const o=v.b[k]; v.b[k]=clamp(o+b[k],-4,4); const N={a:'flavour',d:'body',s:'speed'}[k];
       this.say(v.b[k]===o?`${this.nm(s)}'s ${N} won't change.`:`${this.nm(s)}'s ${N} ${b[k]>0?'rose':'fell'}${Math.abs(b[k])>1?' sharply':''}.`); } }
-  faint(s){ const m=this.act(s); if(m.hp>0) return false; m.st=null; this.up(s,'faint'); this.say(`${this.nm(s)} is finished.`); return true; }
+  faint(s){ const m=this.act(s); if(m.hp>0) return false; m.st=null; this.up(s,'faint'); this.say(`${this.nm(s)} is finished. Nobody wants more.`); return true; }
   aiMove(s){ const us=this.usable(s),d=this.act(1-s),m=this.act(s),v=this.side[s].v; let best=null,bs=-1;
     for(const id of us){ const w=M[id],fx=w.fx; let sc;
       if(w.p){ const r=this.dmg(s,id,false); sc=Math.min(1.1,r.x/d.hp)*100*w.a/100; if(fx.st&&!d.st) sc+=6; }
@@ -102,12 +102,12 @@ class Battle{
     S.team.forEach((x,i)=>{ if(i===S.i||x.hp<=0) return; const sc=Math.max(...x.mv.map(k=>M[k].p?eff(M[k].t,SP[d.sp].types):0))/Math.max(...SP[d.sp].types.map(t=>eff(t,SP[x.sp].types))); if(sc>bs){bs=sc;b=i;} });
     return bs>1?b:-1; }
   swap(s,i){ const S=this.side[s]; S.i=i; S.v=fresh(); const m=this.act(s); if(m.st==='sleep') S.v.sleep=ri(1,2); if(m.st==='stuck') m.st=null; if(s===0) this.part.add(i); this.up(s,'enter');
-    this.say(s?`${this.o.who||'Foe'} sent out ${SP[m.sp].n}.`:`Go, ${m.nick||SP[m.sp].n}.`); }
+    this.say(s?`${this.o.who||'They'} ${this.o.who?'puts':'put'} ${SP[m.sp].n} on the table.`:`You put ${m.nick||SP[m.sp].n} on the table.`); }
   // a: {k:'move',id} | {k:'switch',i} | {k:'item',...,fn} | {k:'catch',v} | {k:'run'}
   turn(a){ this.ev=[]; if(this.phase!=='choose') return this.ev; this.turnN++;
-    if(a.k==='run'){ if(!this.wild){ this.say("You can't walk away from this one."); this.turnN--; return this.ev; }
-      this.runs++; if(this.speed(0)*(1+this.runs*.4)>=this.speed(1)*.8||chance(35+this.runs*20)){ this.say('You walked away.'); this.end('run'); return this.ev; } this.say("It follows you."); }
-    if(a.k==='switch'){ if(this.act(0).st==='stuck'&&this.act(0).hp>0){ this.say(`${this.nm(0)} is stuck and can't switch.`); this.turnN--; return this.ev; } this.swap(0,a.i); }
+    if(a.k==='run'){ if(!this.wild){ this.say("You can't leave the table now."); this.turnN--; return this.ev; }
+      this.runs++; if(this.speed(0)*(1+this.runs*.4)>=this.speed(1)*.8||chance(35+this.runs*20)){ this.say('You say thank you and walk on.'); this.end('run'); return this.ev; } this.say("They insist that you stay."); }
+    if(a.k==='switch'){ if(this.act(0).st==='stuck'&&this.act(0).hp>0){ this.say(`${this.nm(0)} is stuck to the pan and can't be taken off.`); this.turnN--; return this.ev; } this.swap(0,a.i); }
     if(a.k==='item') a.fn(this);
     if(a.k==='catch'){ if(this.tryCatch(a.v)) return this.ev; }
     let em=null; const sw=this.aiSwitch(1), e=this.act(1);
@@ -139,14 +139,14 @@ class Battle{
   force(i){ this.ev=[]; this.swap(0,i); this.phase='choose'; return this.ev; }
   award(){ const x=Math.floor(xpYield(this.act(1),!this.wild)*(this.o.xp||1)), T=this.side[0].team;
     T.forEach((m,i)=>{ if(m.hp<=0||m.lv>=100) return; const fl=this.act(1).lv, k=clamp(Math.pow((2*fl+10)/(fl+m.lv+10),3.2),.2,1.7), g=Math.max(1,Math.floor(x*k*(this.part.has(i)?1:.6))), r=gainXp(m,g), n=m.nick||SP[m.sp].n;
-      if(this.part.has(i)) this.say(`${n} gained ${g} XP.`);
-      if(m.lv>r.from){ if(i===this.side[0].i) this.up(0,'level'); this.say(`${n} grew to level ${m.lv}.`); }
-      for(const id of r.learned) this.say(`${n} learned ${M[id].n}.`+(m.mv.includes(id)?'':' (set it in Team)')); }); }
+      if(this.part.has(i)) this.say(`${n}: +${g} practice.`);
+      if(m.lv>r.from){ if(i===this.side[0].i) this.up(0,'level'); this.say(`You cook ${n} better now. Level ${m.lv}.`); }
+      for(const id of r.learned) this.say(`A new step for ${n}: ${M[id].n}.`+(m.mv.includes(id)?'':' (choose it in Menu)')); }); }
   catchRate(v){ const m=this.act(1),s=SP[m.sp],mx=stat(m,0); let r=(s.legend?10:s.stage===0?48:s.stage===1?34:24)*v*(1.5-1.1*m.hp/mx);
     if(m.st) r*=m.st==='sleep'?1.6:1.3; if(cookState(m.sp,this.side[1].v.cook)==='dente') r*=1.5; return clamp(r,2,100); }
   tryCatch(v){ const p=this.catchRate(v)/100, q=Math.pow(p,1/3); let n=0; while(n<3&&R.f()<q) n++;
-    this.ev.push({t:'fork',n}); if(n===3){ this.say(`${SP[this.act(1).sp].n}: collected.`); this.end('caught'); return true; }
-    this.say(['It slipped off the fork.','It unwound itself.','Very close.'][n]); return false; }
+    this.ev.push({t:'fork',n}); if(n===3){ this.say(`You understand it now. You can cook ${SP[this.act(1).sp].n}.`); this.end('caught'); return true; }
+    this.say(['Not quite. What is in it?','You almost have it.','Very close. A herb, perhaps.'][n]); return false; }
   end(r){ this.phase='over'; this.result=r; }
 }
 if (typeof module!=='undefined') module.exports={rng,R,ri,chance,pickR,clamp,xpFor,makeMon,known,bestMoves,stat,heal,gainXp,canEvolve,evolve,cookState,COOK,Battle};

@@ -22,7 +22,7 @@ async function playScopa(foe,target){ const wait=ms=>new Promise(r=>setTimeout(r
     const draw=(hot)=>{ openPanel(`Scopa · ${tot[0]}–${tot[1]}`,`<div class="sc">${hand[1].map(()=>'<div class="card bk"></div>').join('')||'<div style="height:90px"></div>'}</div><div class="table"><div class="sc">${table.map(c=>card(c,hot&&hot.includes(c)?'hot':'')).join('')||'<b style="color:#fff">empty table</b>'}</div></div><p style="text-align:center;font-weight:700;min-height:44px">${msg}</p><div class="sc">${hand[0].map((c,i)=>card(c).replace('<div','<button data-i="'+i+'"').replace(/div>$/,'button>')).join('')}</div><p style="text-align:center;font-size:13px">Taken: you ${pile[0].length}${sc[0]?` (${sc[0]} scope)`:''} · ${esc(foe)} ${pile[1].length}${sc[1]?` (${sc[1]} scope)`:''} · deck ${d.length}</p>`,'Quit'); };
     while(d.length||hand[0].length||hand[1].length){ if(!hand[0].length&&!hand[1].length) for(const h of hand) h.push(...d.splice(0,3));
       let play; const last=!d.length&&hand[0].length+hand[1].length===1;
-      if(turn===0){ draw(); const i=await panelPick('[data-i]'); if(i===null){ if(await choose('Leave the table? You lose the bet.',['Keep playing','Leave'])===1){ quit=true; break; } continue; }
+      if(turn===0){ draw(); const i=await panelPick('[data-i]'); if(i===null){ if(await choose('Leave the table? This game does not count, then.',['Keep playing','Leave'])===1){ quit=true; break; } continue; }
         const c=hand[0][+i.dataset.i], cp=ScopaRules.captures(c,table); let take=cp[0]||null; if(cp.length>1){ const k=await choose('Take which cards?',cp.map(p=>p.map(x=>(FACE[x.v]||x.v)+SUITS[x.s][1]).join(' + ')).concat('Cancel')); if(k===cp.length) continue; take=cp[k]; } play={c,take}; }
       else { draw(); await wait(600); play=ScopaRules.ai(hand[1],table,last); }
       const {c,take}=play; hand[turn].splice(hand[turn].indexOf(c),1); const who=turn?foe:'You', cn=(FACE[c.v]||c.v)+SUITS[c.s][1];
@@ -30,7 +30,7 @@ async function playScopa(foe,target){ const wait=ms=>new Promise(r=>setTimeout(r
       else { table.push(c); msg=`${who} played ${cn}.`; }
       turn=1-turn; }
     if(quit) return false; if(lastCap!==null) pile[lastCap].push(...table); const r=ScopaRules.score(pile[0],pile[1],sc[0],sc[1]); r.forEach(x=>{ tot[0]+=x[1]; tot[1]+=x[2]; }); dealer=1-dealer;
-    const done=!target||(Math.max(...tot)>=target&&tot[0]!==tot[1]);
+    const done=!target?tot[0]!==tot[1]:(Math.max(...tot)>=target&&tot[0]!==tot[1]);
     openPanel('Scopa · scores',`<table><tr><th></th><th>You</th><th>${esc(foe)}</th><th></th></tr>${r.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join('')}<tr><th>Total</th><th>${tot[0]}</th><th>${tot[1]}</th><th>${target?'to '+target:''}</th></tr></table><p></p><button class="btn pri" data-go>${done?'Finish':'Next deal'}</button>`,''); await panelPick('[data-go]');
     if(done) return tot[0]>tot[1]; } }
 const SCOPA_HELP=`<p>Play one card per turn. It <b>captures</b> a table card of the same value, or several cards that add up to it. If a single matching card is there, you must take that one. No match: your card stays on the table.</p><p>F, C and R (jack, knight, king) count 8, 9 and 10.</p><p><b>Scopa:</b> clearing the table earns a point (not on the last card).</p><p><b>End of deal, one point each:</b> most cards, most coins ●, the settebello (7 of coins), and the primiera (best card in each suit; sevens are best, then sixes, then aces).</p>`;

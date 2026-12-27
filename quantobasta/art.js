@@ -58,6 +58,7 @@ const IC={
   chili(g){ g.fillStyle='#b5463a'; g.beginPath(); g.moveTo(14,14); g.quadraticCurveTo(18,36,38,37); g.quadraticCurveTo(24,42,13,30); g.quadraticCurveTo(8,22,14,14); g.fill(); el(g,15,14,5,3,.3,'#738c68'); ln(g,'#738c68',2,15,13,19,7); },
   pecorino(g){ poly(g,'#e8d9ab',8,30,34,14,41,26,41,36,8,38); poly(g,'#4a4440',8,38,8,41,41,39,41,36); poly(g,'#f3e8c8',8,30,34,14,41,26); },
   parmigiano(g){ poly(g,'#dcb96a',8,32,30,12,40,24,40,36,8,39); poly(g,'#ecd394',8,32,30,12,40,24); ln(g,'#b98f45',2.2,9,39,40,36); for(const [x,y] of [[18,35],[27,33],[34,32]]) el(g,x,y,1.1,1.1,0,'#c29c50'); },
+  strutto(g){ rr(g,'#c9b594',10,20,28,22,5); el(g,24,20,14,5,0,'#fdfbf4'); el(g,20,16,7,4.5,-.2,'#f6f1e4'); el(g,28,17,6,4,.3,'#fffdf7'); },
   butter(g){ poly(g,'#ecd58a',9,25,30,18,40,24,19,32); poly(g,'#e2c767',9,25,19,32,19,40,9,33); poly(g,'#d6b957',19,32,40,24,40,32,19,40); },
   pepper(g){ for(const [x,y] of [[16,20],[27,15],[34,25],[22,29],[13,33],[31,36],[23,39]]){ el(g,x,y,3.7,3.7,0,'#4a4440'); el(g,x-1,y-1,1.1,1.1,0,'#766e68'); } },
   egg(g){ el(g,24,26,12,15,0,'#e6cdb0'); el(g,20,20,3.4,5,.4,'#f0dfca'); },
@@ -192,7 +193,7 @@ function landmark(g,k,X,Y){ const s=(c,x,y,w,h,r)=>r?rr(g,c,X+x,Y+y,w,h,r):px(g,
    cliff(){ s('#a4c1c6',0,40,96,22); poly(g,'#dcc7a4',X+14,Y+60,X+20,Y+14,X+78,Y+14,X+88,Y+60); poly(g,'#cbb48e',X+62,Y+60,X+66,Y+14,X+78,Y+14,X+88,Y+60); s('#f3e9dc',34,-4,30,18); poly(g,'#b5705a',X+31,Y-4,X+49,Y-14,X+67,Y-4); s('#f3e9dc',58,-20,8,16); s(dk,46,4,6,10,[3,3,0,0]); },
    cathedral(){ s('#e2cd9f',4,22,88,40); for(const x of [2,82]){ s('#d6bf8e',x,-4,12,66); poly(g,'#c4ab78',X+x,Y-4,X+x+6,Y-16,X+x+12,Y-4); } g.fillStyle='#9fb3ad'; g.beginPath(); g.arc(X+48,Y+20,14,Math.PI,0); g.fill(); s('#e2cd9f',30,20,36,6); for(let i=0;i<5;i++) s('#a88f63',19+i*13,34,5,11,[2.5,2.5,0,0]); } })[k](); }
 // ---------- People: wooden dolls ----------
-const LOOKS={ player:{h:'#5a4a42',s:'#577b99',bag:1}, nonno:{h:'#dcdad4',s:'#8f8374'}, woman:{h:'#6b4c3c',s:'#b5705a',long:1}, kid:{h:'#c9a76a',s:'#73866a'}, nonna:{h:'#dcdad4',s:'#7d6b85',bun:1}, chef:{h:'#8a5a3c',s:'#c9d2d2',toque:1,x:'#b5574a'}, grunt:{h:'#3f4346',s:'#7c868b',tie:1}, boss:{h:'#8a8d8e',s:'#3f4346',tie:1}, rival:{h:'#8a5a3c',s:'#c0963f'} };
+const LOOKS={ player:{h:'#5a4a42',s:'#577b99',bag:1}, nonno:{h:'#dcdad4',s:'#8f8374'}, woman:{h:'#6b4c3c',s:'#b5705a',long:1}, kid:{h:'#c9a76a',s:'#73866a'}, nonna:{h:'#dcdad4',s:'#7d6b85',bun:1}, chef:{h:'#8a5a3c',s:'#c9d2d2',toque:1,x:'#b5574a'}, grunt:{h:'#3f4346',s:'#7c868b',tie:1}, Ines:{h:'#b9b4aa',s:'#b5574a',long:1}, boss:{h:'#8a8d8e',s:'#3f4346',tie:1}, rival:{h:'#8a5a3c',s:'#c0963f'} };
 const CC=['#b5705a','#6f8b9d','#c0963f','#73866a','#7d6b85','#5f8a8a','#b08c98'], HC=['#4a3b34','#7a5a40','#c9a76a','#3f4346','#96593f','#b9b4aa'];
 function lookOf(n){ if(LOOKS[n]) return LOOKS[n]; let h=0; for(const c of n) h=h*31+c.charCodeAt(0)|0; h=Math.abs(h); return {h:/Retired|Grandfather|Umarell/.test(n)?'#dcdad4':HC[h%6],s:CC[h%7],cap:/Fisher|Archae|Hunter|Gondol|Umarell|Grandfather/.test(n),long:/Sfog|Cat/.test(n)}; }
 function person(g,X,Y,look,dir,step,tint){ const L=typeof look==='string'?lookOf(look):look, b=step?-1:0, x=X+8, y=Y-3+b, skin='#e6c9a6', lean=step===1?.05:step===2?-.05:0; el(g,x,Y+14,5.4,1.7,0,'rgba(50,56,58,.16)'); g.save(); g.translate(x,Y+14); g.rotate(lean); g.translate(-x,-Y-14);

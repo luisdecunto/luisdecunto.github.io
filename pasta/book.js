@@ -20,7 +20,7 @@ const TECH={ // name, where you learn it, effect, the tip itself
  second:{n:'One second in the oil',r:'Basilicata',e:{bit:1.5},d:'Dried peppers puff at once and burn in three seconds. They turn crisp as they cool.'},
  melt:{n:'Melt it slowly',r:'Calabria',e:{hot:.8,cre:.8},d:"'Nduja goes in a warm pan, not a hot one. It should melt, not fry."},
  toast:{n:'Toast it first',r:'Sardegna',e:{bit:.8,aro:.8},d:'Fregola is toasted in the oven before it is boiled. Toasting gives flavour and keeps the grain firm.'},
- agro:{n:'Agrodolce',r:'Sicilia',e:{aci:1,cre:.4,hot:-.6},d:'Vinegar and sugar, cooked until they agree. It came with the Arabs and stayed for lunch.'} };
+ agro:{n:'Agrodolce',r:'Sicilia',e:{aci:1,cre:.4,hot:-.6},d:'Vinegar and sugar, cooked until they agree. They say it came with the Arabs. It stayed for lunch.'} };
 Object.assign(SPEC,{ miso:{n:'Miso',r:'far',e:{sav:2.4,cre:.5},d:'Fermented soybeans. It gets on with butter surprisingly well.'}, yuzu:{n:'Yuzu',r:'far',e:{aci:2.2,aro:1.2},d:'A citrus that smells like three others.'}, goch:{n:'Gochujang',r:'far',e:{hot:2.2,sav:1},d:'Korean chili paste, fermented and slightly sweet.'}, coco:{n:'Coconut milk',r:'far',e:{cre:2.6,hot:-.6},d:'In some houses, grounds for separation.'}, zaat:{n:"Za'atar",r:'far',e:{aro:2.2,aci:.6},d:'Wild thyme, sesame and sumac. It only had to cross one sea.'}, pank:{n:'Panko',r:'far',e:{bit:2.4},d:'Breadcrumbs that went abroad and came back taller.'} });
 const FAR=Object.keys(SPEC).filter(k=>SPEC[k].r==='far');
 // Modern places enjoy a surprise. Elsewhere it is taken personally.

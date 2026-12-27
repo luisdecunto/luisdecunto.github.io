@@ -55,7 +55,7 @@ const HOUSES={
  'Basilicata':{n:'La Grotta di Filomena',t:[2.8,2.4,1.8,1,2.6,5],b:'Poor, and loud. I want to hear it from the next cave.'},
  'Calabria':{n:'Da Rocco sullo Scoglio',t:[3.4,2,2.2,2.6,4.8,2.8],b:"It isn't spicy. But I should notice."},
  'Sardegna':{n:'Sa Domu de Tzia Grazia',t:[5,2.2,.8,2.2,0,4.6],b:'Salt, smoke and stone. The sheep will know if you cheat.'},
- 'Sicilia':{n:'Teatro Massimo',t:[3.6,3.4,2.6,2.6,.8,3],b:'Sweet and sour, Arab and Norman, all on one plate.'} };
+ 'Sicilia':{n:'Osteria dei Quattro Canti',t:[3.6,3.4,2.6,2.6,.8,3],b:'Sweet and sour, Arab and Norman, all on one plate.'} };
 // ---------- How close is a plate to what a chef has in mind ----------
 const vec=t=>Array.isArray(t)?Object.fromEntries(AX.map((a,i)=>[a,t[i]])):t;
 function closeness(p,t){ let s=0; for(const a of AX) s+=Math.max(0,Math.abs(p[a]-t[a])-.35); return 100-s*8; }

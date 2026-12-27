@@ -7,8 +7,14 @@ const Look=(()=>{ const K='italy-look', get=()=>{ try{ return localStorage.getIt
   const label=()=>({auto:'As your phone',dark:'Dark',light:'Light'})[get()];
   document.addEventListener('click',e=>{ const b=e.target.closest('.lookb'); if(b){ e.stopPropagation(); next(); document.querySelectorAll('.lookb').forEach(x=>x.innerHTML=inner()); } },true);
   const inner=()=>`${on()?'☾':'☀'} Colours: ${label()}`, html=()=>`<button class="btn lookb">${inner()}</button>`; return {html,on,apply}; })();
+// Links to Wikipedia. On a plane they are kept for later. One list for both games.
+const Wiki=(()=>{ const K='italy-read', get=()=>{ try{ return JSON.parse(localStorage.getItem(K))||{}; }catch(e){ return {}; } }, put=o=>{ try{ localStorage.setItem(K,JSON.stringify(o)); }catch(e){} }, U=p=>'https://en.wikipedia.org/wiki/'+encodeURI(p).replace(/'/g,'%27');
+  const link=(p,l)=>`<a class="wk" href="${U(p)}" target="_blank" rel="noopener" data-w="${p.replace(/"/g,'')}" data-l="${l.replace(/"/g,'')}">Read more on Wikipedia<small>${navigator.onLine?l:'No internet now. Tap to keep it for later'}</small></a>`;
+  document.addEventListener('click',e=>{ const a=e.target.closest('.wk'); if(!a) return; e.stopPropagation(); if(a.dataset.w){ const o=get(); if(navigator.onLine){ if(o[a.dataset.w]){ delete o[a.dataset.w]; put(o); } } else { e.preventDefault(); o[a.dataset.w]=a.dataset.l; put(o); const s=a.querySelector('small'); if(s) s.textContent='Kept for when you land'; } } },true);
+  const list=()=>{ const o=get(), L=Object.entries(o); return `<p>${navigator.onLine?'Tap to read. They leave the list once you have opened them.':'You are offline. They will be here when you land.'}</p>`+L.map(([p,l])=>`<a class="wk" href="${U(p)}" target="_blank" rel="noopener" data-w="${p}" data-l="${l}">${l}<small>en.wikipedia.org</small></a>`).join(''); };
+  return {link,list,count:()=>Object.keys(get()).length}; })();
 const Off=(()=>{
-  const APPS=[{n:'Al Dente',p:'/pasta/',pre:'aldente-',min:21},{n:'Quanto basta',p:'/quantobasta/',pre:'quantobasta-',min:19}], other=APPS.find(a=>!location.pathname.startsWith(a.p));
+  const APPS=[{n:'Al Dente',p:'/pasta/',pre:'aldente-',min:23},{n:'Quanto basta',p:'/quantobasta/',pre:'quantobasta-',min:19}], other=APPS.find(a=>!location.pathname.startsWith(a.p));
   const wait=ms=>new Promise(r=>setTimeout(r,ms)); let state={k:'check',done:[]}, running=null;
   const can='serviceWorker' in navigator&&'caches' in window;
   async function savedVersions(a){ const out=[]; for(const k of (await caches.keys()).filter(k=>k.startsWith(a.pre))) if((await (await caches.open(k)).keys()).length>=a.min) out.push(k); return out; }

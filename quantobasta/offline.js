@@ -1,7 +1,14 @@
 'use strict';
 // Saves both games on the device. Opening either one is enough; the button shows the state and retries.
+// Light, dark, or whatever the phone does. One setting for both games.
+const Look=(()=>{ const K='italy-look', get=()=>{ try{ return localStorage.getItem(K)||'auto'; }catch(e){ return 'auto'; } }, mq=matchMedia('(prefers-color-scheme: dark)');
+  const on=()=>{ const v=get(); return v==='dark'||v==='auto'&&mq.matches; }, apply=()=>{ document.documentElement.classList.toggle('dark',on()); };
+  const next=()=>{ try{ localStorage.setItem(K,{auto:'dark',dark:'light',light:'auto'}[get()]); }catch(e){} apply(); }; mq.addEventListener&&mq.addEventListener('change',apply); apply();
+  const label=()=>({auto:'As your phone',dark:'Dark',light:'Light'})[get()];
+  document.addEventListener('click',e=>{ const b=e.target.closest('.lookb'); if(b){ e.stopPropagation(); next(); document.querySelectorAll('.lookb').forEach(x=>x.innerHTML=inner()); } },true);
+  const inner=()=>`${on()?'☾':'☀'} Colours: ${label()}`, html=()=>`<button class="btn lookb">${inner()}</button>`; return {html,on,apply}; })();
 const Off=(()=>{
-  const APPS=[{n:'Al Dente',p:'/pasta/',pre:'aldente-',min:17},{n:'Quanto basta',p:'/quantobasta/',pre:'quantobasta-',min:17}], other=APPS.find(a=>!location.pathname.startsWith(a.p));
+  const APPS=[{n:'Al Dente',p:'/pasta/',pre:'aldente-',min:20},{n:'Quanto basta',p:'/quantobasta/',pre:'quantobasta-',min:19}], other=APPS.find(a=>!location.pathname.startsWith(a.p));
   const wait=ms=>new Promise(r=>setTimeout(r,ms)); let state={k:'check',done:[]}, running=null;
   const can='serviceWorker' in navigator&&'caches' in window;
   async function savedVersions(a){ const out=[]; for(const k of (await caches.keys()).filter(k=>k.startsWith(a.pre))) if((await (await caches.open(k)).keys()).length>=a.min) out.push(k); return out; }
@@ -11,7 +18,7 @@ const Off=(()=>{
   async function save(){ if(running) return running; return running=(async()=>{ if(!can){ set('none',[]); return; } set('busy',[]); const done=[]; await Promise.all(APPS.map(async a=>{ let ok=false; try{ ok=await one(a); }catch(e){ try{ ok=(await savedVersions(a)).length>0; }catch(_){} } if(ok) done.push(a.n); set('busy',done); })); if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); set(done.length===APPS.length?'ok':'part',done); })().finally(()=>{ running=null; }); }
   function set(k,done){ state={k,done:done.slice()}; const e=document.querySelector('#off'); if(e) e.innerHTML=html(); }
   function html(){ const s=state, T={check:['Checking what is saved',''],busy:['Saving both games',`${s.done.length} of ${APPS.length} done. You can keep playing`],ok:['✓ Both games are saved on this phone','They work without internet. Tap to check for updates'],part:['Save both games on this phone',(s.done.length?`Only ${s.done[0]} is saved. `:'')+(navigator.onLine?'Tap to try again':'Connect to the internet, then tap')],none:['This browser cannot save the games','Try Chrome or Brave, not in a private tab']}[s.k];
-    return `<button class="btn offb ${s.k}" ${s.k==='busy'||s.k==='check'||s.k==='none'?'disabled':''}>${T[0]}${T[1]?`<small>${T[1]}</small>`:''}</button>${other?`<a class="btn offa" href="${other.p}">Open ${other.n}</a>`:''}`; }
+    return `<button class="btn offb ${s.k}" ${s.k==='busy'||s.k==='check'||s.k==='none'?'disabled':''}>${T[0]}${T[1]?`<small>${T[1]}</small>`:''}</button>${other?`<a class="btn offa" href="${other.p}">Open ${other.n}</a>`:''}${Look.html()}`; }
   document.addEventListener('click',e=>{ if(e.target.closest('.offb')) save(); }); addEventListener('online',()=>{ if(state.k!=='ok') save(); });
   return {html,save,get state(){ return state; }};
 })();

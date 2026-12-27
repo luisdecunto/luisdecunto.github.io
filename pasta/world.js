@@ -72,7 +72,7 @@ function tryRoute(i,sd){ const D=ROUTES[i],r=rng(sd),W=22,H=D.len,cave=D.biome==
 
 // ---------- Interiors ----------
 const GYM=["#############","#sssss#sssss#","#...........#","#.....C.....#","#...........#","######.######","#...........#","#.ssssssss..#","#.........2.#","#.ssssssssss#","#...........#","#ssssssssss.#","#.1.........#","#...........#","#.ssss.ssss.#","#...........#","######.######"];
-function genGym(i){ const D=TOWNS[i].gym,W=13,H=GYM.length,m=mkMap('g'+i,W,H,T.FLOOR,'gym'); m.gym=i; m.name=`Cucina di ${TOWNS[i].n}`; m.sub=TYPES[D.t].n+' kitchen'; const r=rng(4000+i);
+function genGym(i){ const D=TOWNS[i].gym,W=13,H=GYM.length,m=mkMap('g'+i,W,H,T.FLOOR,'gym'); m.gym=i; m.name=typeof HOUSES!=='undefined'?HOUSES[TOWNS[i].reg].n:'Cucina'; m.sub=''; const r=rng(4000+i);
   GYM.forEach((row,y)=>[...row].forEach((c,x)=>{ if(c==='#') put(m,x,y,T.WALL); if(c==='s') put(m,x,y,T.STOVE);
     if(c==='1'||c==='2'){ const k=+c,cl=CLASSES.gym[(i+k)%3],pool=SP.filter(s=>s.types.includes(D.t)&&!s.legend&&s.st===0&&s.n!=="Maltagliati"); const L=D.lv-4+k; m.npcs.push({id:`g${i}t${k}`,x,y,dir:c==='1'?3:2,look:'chef',c:TYPES[D.t].c,trainer:{who:`${cl} ${PNAMES[(i*5+k*3)%PNAMES.length]}`,cls:cl,lv:L,team:Array.from({length:i<2?1+(k>1):2},()=>[atLevel(pool[Math.floor(r()*pool.length)].id,L),L])}}); }
     if(c==='C') m.npcs.push({id:`g${i}c`,x,y,dir:0,look:'chef',c:TYPES[D.t].c,chef:i}); }));
@@ -102,5 +102,5 @@ function addTasks(m,i,seed){ const r=rng(hash(seed,8800+i)),T_=m.npcs.filter(q=>
 // One world, walked from north to south
 const CHAIN=['t0','r0','t1','r1','t2','d0','d1','d2','r2','t3','d3','r3','t4','r4','d4','d5','t5','d6','d7','r5','d8','t6','d9','d10','r6','t7','d11','r7','t8'];
 const mapMemo={};
-function getMap(id,seed){ const key=id+'.'+seed; let m=mapMemo[key]; if(!m){ const k=id[0],n=+id.slice(1); m=id==='lg'?genLeague():k==='d'?genDetour(n,seed):k==='t'?genTown(n,seed):k==='r'?addTasks(genRoute(n,seed),n,seed):genGym(n); const c=CHAIN.indexOf(id); if(c>=0){ m.north=CHAIN[c-1]||null; m.south=CHAIN[c+1]||null; } mapMemo[key]=m; } return Object.assign({},m,{npcs:m.npcs.map(q=>Object.assign({},q)),items:m.items.slice()}); }
+function getMap(id,seed){ const key=id+'.'+seed; let m=mapMemo[key]; if(!m){ const k=id[0],n=+id.slice(1); m=id==='lg'?genLeague():k==='d'?genDetour(n,seed):k==='t'?genTown(n,seed):k==='r'?addTasks(genRoute(n,seed),n,seed):genGym(n); const c=CHAIN.indexOf(id); if(c>=0){ m.north=CHAIN[c-1]||null; m.south=CHAIN[c+1]||null; } if((k==='r'||k==='d')&&typeof specsOf!=='undefined'){ const sp=specsOf(REGMAP(id)); if(sp.length) m.items.filter(q=>q.item).forEach((q,j)=>{ if(j%3!==2){ q.ing=sp[j%sp.length]; delete q.item; q.n=1; } }); } mapMemo[key]=m; } return Object.assign({},m,{npcs:m.npcs.map(q=>Object.assign({},q)),items:m.items.slice()}); }
 if (typeof module!=='undefined') module.exports={CHAIN,T,SOLID,getMap,walkable,bfs,at,npcAt,DIRS,atLevel,trainerTeam,hash};

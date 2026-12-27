@@ -73,3 +73,4 @@ input,textarea{font:16px/1.3 inherit;font-size:16px;width:100%;padding:12px;bord
 .vers{white-space:pre-line;cursor:pointer}.vers i{display:block;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:17.5px!important;line-height:1.5}.vers small{display:none!important;font-size:15px;line-height:1.45;color:var(--soft)}.vers.en small{display:block!important;margin-top:9px;animation:ccap .5s ease both}.vers u{display:block;text-decoration:none;color:var(--blue);font-size:13px;margin-top:8px}.vers.en u{display:none}#panel .vers{text-align:center;margin:14px 0 18px}
 #dlg.fc .vers{margin-left:-62px;padding-top:34px}.vers i{font-size:min(17.5px,4.7vw)!important}.vers small{font-size:min(15px,4.05vw)!important}
 @media (max-height:680px){#fun{height:296px}.cnd{margin:2px 0!important}}
+#panel{transition:background .9s}

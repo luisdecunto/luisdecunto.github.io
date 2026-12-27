@@ -8,7 +8,7 @@ const Look=(()=>{ const K='italy-look', get=()=>{ try{ return localStorage.getIt
   document.addEventListener('click',e=>{ const b=e.target.closest('.lookb'); if(b){ e.stopPropagation(); next(); document.querySelectorAll('.lookb').forEach(x=>x.innerHTML=inner()); } },true);
   const inner=()=>`${on()?'☾':'☀'} Colours: ${label()}`, html=()=>`<button class="btn lookb">${inner()}</button>`; return {html,on,apply}; })();
 const Off=(()=>{
-  const APPS=[{n:'Al Dente',p:'/pasta/',pre:'aldente-',min:20},{n:'Quanto basta',p:'/quantobasta/',pre:'quantobasta-',min:19}], other=APPS.find(a=>!location.pathname.startsWith(a.p));
+  const APPS=[{n:'Al Dente',p:'/pasta/',pre:'aldente-',min:21},{n:'Quanto basta',p:'/quantobasta/',pre:'quantobasta-',min:19}], other=APPS.find(a=>!location.pathname.startsWith(a.p));
   const wait=ms=>new Promise(r=>setTimeout(r,ms)); let state={k:'check',done:[]}, running=null;
   const can='serviceWorker' in navigator&&'caches' in window;
   async function savedVersions(a){ const out=[]; for(const k of (await caches.keys()).filter(k=>k.startsWith(a.pre))) if((await (await caches.open(k)).keys()).length>=a.min) out.push(k); return out; }

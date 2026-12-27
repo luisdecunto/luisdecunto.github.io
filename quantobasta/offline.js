@@ -14,7 +14,7 @@ const Wiki=(()=>{ const K='italy-read', get=()=>{ try{ return JSON.parse(localSt
   const list=()=>{ const o=get(), L=Object.entries(o); return `<p>${navigator.onLine?'Tap to read. They leave the list once you have opened them.':'You are offline. They will be here when you land.'}</p>`+L.map(([p,l])=>`<a class="wk" href="${U(p)}" target="_blank" rel="noopener" data-w="${p}" data-l="${l}">${l}<small>en.wikipedia.org</small></a>`).join(''); };
   return {link,list,count:()=>Object.keys(get()).length}; })();
 const Off=(()=>{
-  const APPS=[{n:'Al Dente',p:'/pasta/',pre:'aldente-',min:23},{n:'Quanto basta',p:'/quantobasta/',pre:'quantobasta-',min:19}], other=APPS.find(a=>!location.pathname.startsWith(a.p));
+  const APPS=[{n:'Al Dente',p:'/pasta/',pre:'aldente-',min:24},{n:'Quanto basta',p:'/quantobasta/',pre:'quantobasta-',min:19}], other=APPS.find(a=>!location.pathname.startsWith(a.p));
   const wait=ms=>new Promise(r=>setTimeout(r,ms)); let state={k:'check',done:[]}, running=null;
   const can='serviceWorker' in navigator&&'caches' in window;
   async function savedVersions(a){ const out=[]; for(const k of (await caches.keys()).filter(k=>k.startsWith(a.pre))) if((await (await caches.open(k)).keys()).length>=a.min) out.push(k); return out; }

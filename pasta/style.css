@@ -121,3 +121,5 @@ button.fe{width:100%;background:none;border:0;border-top:1px solid var(--line);t
 .lk{background:none;border:0;color:var(--soft);font:inherit;font-size:15.5px;padding:11px 12px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}#title p{max-width:310px;font-size:17px;line-height:1.4}#title .btn.pri{min-height:60px;font-size:19px}.tft{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:6px;font-size:14px;color:var(--soft)}.tft .lk{font-size:14px}#title{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 
 .lookc{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:48px;height:48px;border:0;background:none;font-size:23px;line-height:48px;padding:0;text-align:center;z-index:5}
+
+#goal:empty{display:none}#mbtn[hidden]{display:none}#dopts{max-height:54vh}

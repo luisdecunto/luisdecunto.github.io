@@ -47,7 +47,8 @@ const RECIPES={
  'Sardegna':"Dip sheets of pane carasau in hot broth for a moment. Layer them on the plate with tomato sauce and grated pecorino. Put a poached egg on top, and break it at the table.",
  'Sicilia':"Boil wild fennel, keep the water, and cook the bucatini in it. Soften onion with anchovy, add sardines, raisins, pine nuts, saffron and the chopped fennel. Finish with toasted breadcrumbs, which were the cheese of those who had none." };
 const techsOf=reg=>Object.keys(TECH).filter(k=>TECH[k].r===reg);
+const isFar=k=>!!SPEC[k]&&(SPEC[k].r==='far'||SPEC[k].r==='Oltremare');
 const isForeign=(k,reg)=>SPEC[k]&&SPEC[k].r!==reg;
 // Purists and moderns: what outside ingredients do to a chef's opinion
-const manners=(ex,reg)=>{ const f=ex.filter(k=>isForeign(k,reg)), far=f.filter(k=>SPEC[k].r==='far').length, near=f.length-far; return OPEN.includes(reg)?(far?5:0)+Math.min(1,near)*2-Math.max(0,far-1)*4:-8*far-3*near; };
+const manners=(ex,reg)=>{ const f=ex.filter(k=>isForeign(k,reg)), far=f.filter(isFar).length, near=f.length-far; return OPEN.includes(reg)?(far?5:0)+Math.min(1,near)*2-Math.max(0,far-1)*4:-8*far-3*near; };
 if (typeof module!=='undefined') module.exports={TECH,FAR,OPEN,RECIPES,techsOf,isForeign,manners};

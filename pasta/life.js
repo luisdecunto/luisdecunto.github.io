@@ -3,7 +3,7 @@
 const regOf=i=>CITY[i].reg, idxOf=reg=>{ const n=CHAP.findIndex(c=>c[0]===reg); return n<0?CITY.findIndex(c=>c.reg===reg):n; }, roadId=i=>{ const c=CHAP[i][1]; return c.det!==undefined?'d'+c.det:'r'+c.leg; };
 const OLDT={Liguria:1,Piemonte:2,Veneto:3,'Emilia-Romagna':4,Lazio:5,Campania:6,Calabria:7,Sicilia:8};
 // The twenty cooks
-const CHEFS=CITY.map(C=>{ if(C.chef) return C.chef; const t=TOWNS.find(q=>q.gym&&q.reg===C.reg), d=DET.find(q=>q.r===C.reg&&q.boss); return t?{who:t.gym.chef,dish:t.gym.badge,team:t.gym.team,say:t.gym.say,end:t.gym.end}:d?{who:d.boss.who,dish:d.boss.page,team:d.boss.team,say:d.boss.say,end:d.boss.ok}:C.reg==='Toscana'?{who:'Elia',dish:"Pici all'aglione",team:['Gigli','Pappardelle ai porcini'],get say(){ return RV().si; },get end(){ return [...RV().so,'(A sheet of paper, torn out.) "A woman near Siena. She rolled them by hand and wouldn\'t say how much garlic. I wrote down what I saw."']; }}:{who:'Marina',dish:'Pasta con le sarde',team:LEAGUE[0].team,say:['Mazara, five this morning. Nothing in this kitchen is older than you\'ve been awake.'],end:['Ciciri. Say it. ...Good enough. Take the page.']}; });
+const CHEFS=CITY.map(C=>{ if(C.chef) return C.chef; const t=TOWNS.find(q=>q.gym&&q.reg===C.reg), d=DET.find(q=>q.r===C.reg&&q.boss); return t?{who:t.gym.chef,dish:t.gym.badge,team:t.gym.team,say:t.gym.say,end:t.gym.end}:d?{who:d.boss.who,dish:d.boss.page,team:d.boss.team,say:d.boss.say,end:d.boss.ok}:C.reg==='Toscana'?TOSCANA:{who:'Marina',dish:'Pasta con le sarde',team:LEAGUE[0].team,say:['Mazara, five this morning. Nothing in this kitchen is older than you\'ve been awake.'],end:['Ciciri. Say it. ...Good enough. Take the page.']}; });
 const RL=i=>i>19?1:Math.round(4+stepOf(i)*2.2), foeLv=(i,boss)=>{ const r=RL(i)+(boss?1:0), t=teamRef(); return i>19?Math.round(t+(boss?1:-1)):Math.round(r+Math.max(0,t-r)*.5); }, freshLv=()=>Math.max(3,Math.round(teamRef()-1),RL(regHereI())-1);
 // Dishes people really cook in a region
 const LB={}, localBase=reg=>LB[reg]||(LB[reg]=(()=>{ const L=SP.filter(s=>s.reg===reg&&!s.legend&&s.st===0); return L.length>1?L:[...L,...SP.filter(s=>s.reg==='Tutta Italia'&&s.st===0&&!s.legend)]; })());
@@ -61,7 +61,7 @@ async function inn(i){ const n=CITY[i].inn[0], p=innP(i); if(await choose(innLin
 // ---------- Stations: a desk that sells biglietti, binari, and trains you are not allowed on yet ----------
 const undoneBelow=t=>needL().filter(k=>k<t&&!hasWon(k)).length;
 // Two new regions are open at a time, once you have your first recipe
-const openT=t=>!!S.visited[t]||inTrip(t)&&S.badges.length>0&&undoneBelow(t)<2, missT=t=>S.badges.length?undoneBelow(t)-1:Math.max(1,undoneBelow(t)-1);
+const openT=t=>!!S.visited[t]||inTrip(t)&&(S.badges.length>0?undoneBelow(t)<2:!!S.short&&t===1), missT=t=>S.badges.length?undoneBelow(t)-1:Math.max(1,undoneBelow(t)-1);
 const nextT=()=>allDone()?[19]:needL().filter(t=>!hasWon(t)&&openT(t));
 // Which cities are joined. Everything else means changing trains, as in life: Milano, Bologna, Roma and Napoli are the places to change
 const RAILS='0-1 1-2 1-3 2-3 2-8 3-4 3-5 3-7 4-5 4-7 5-6 5-7 7-8 7-10 7-11 8-9 8-11 9-10 9-11 10-12 10-15 11-12 11-14 11-18 12-13 13-14 14-15 14-16 14-17 14-18 15-16 16-17 17-19 18-19'.split(' ').map(q=>q.split('-').map(Number)), linksOf=i=>[...RAILS,...(S&&S.short?[[14,19]]:[])].filter(q=>q.includes(i)).map(q=>q[0]===i?q[1]:q[0]).filter(t=>inTrip(t)||S.visited[t]||!inTrip(i)).sort((a,b)=>a-b);

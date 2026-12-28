@@ -1,0 +1,73 @@
+'use strict';
+// Real dates. Day 1 is the day you began, and a night in the game is a night on the calendar
+const DAY=864e5, MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], WDAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const utc=(y,m,d)=>Date.UTC(y,m-1,d), today0=()=>{ const d=new Date(); return utc(d.getFullYear(),d.getMonth()+1,d.getDate()); };
+const dayZero=()=>{ if(S.d0===undefined) S.d0=today0()-(S.day-1)*DAY; return S.d0; }, dateMs=n=>dayZero()+((n===undefined?S.day:n)-1)*DAY, dateTxt=(ms,w)=>{ const d=new Date(ms); return `${w?WDAY[d.getUTCDay()]+' ':''}${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+// Easter Sunday, and with it Carnival
+function easter(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=b>>2,e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114; return utc(y,Math.floor(n/31),n%31+1); }
+const fx=(m,d)=>y=>utc(y,m,d), nth_=(m,k,w)=>y=>{ const f=utc(y,m,1), s=(w-new Date(f).getUTCDay()+7)%7; return f+(s+(k-1)*7)*DAY; }, lastW=(m,w)=>y=>{ const f=utc(y,m+1,1)-DAY; return f-((new Date(f).getUTCDay()-w+7)%7)*DAY; }, eas=o=>y=>easter(y)+o*DAY;
+// i region (-1: everywhere), f first day, n how many days, t name, w Wikipedia, s what is going on, g what you can win
+const FESTE=[
+ {k:'orso',i:0,f:fx(1,30),n:2,t:"Fiera di Sant'Orso",w:'Aosta',s:"The whole of Aosta smells of wood. A thousand stalls, and nobody sleeps on the thirtieth.",g:'font'},
+ {k:'ivrea',i:1,f:eas(-49),n:3,t:'Carnevale di Ivrea',w:'Carnival_of_Ivrea',s:"Down the road, in Ivrea, they are throwing oranges at each other. The people who come back smell wonderful.",g:'alba'},
+ {k:'camogli',i:2,f:nth_(5,2,0),n:1,t:'Sagra del Pesce',w:'Camogli',s:"In Camogli they fry fish in a pan as wide as a house. Bring a fork.",g:'tagg'},
+ {k:'sangio',i:2,f:fx(6,23),n:2,t:'San Giovanni',w:'Genoa',s:"A bonfire on the square, for the patron. Somebody's grandfather explains how it was bigger.",g:'pra'},
+ {k:'ambr',i:3,f:fx(12,7),n:2,t:"Sant'Ambrogio",w:'La_Scala',s:"La Scala opens its season tonight. Outside people are eating chestnuts, and booing already, to warm up.",g:'tale'},
+ {k:'kramp',i:4,f:fx(12,5),n:2,t:'San Nicolò and the Krampus',w:'Krampus',s:"Saint Nicholas brings sweets. The one behind him, with the horns, has other plans.",g:'spec'},
+ {k:'carnv',i:5,f:eas(-57),n:11,t:'Carnevale di Venezia',w:'Carnival_of_Venice',s:"Nobody is who they are. The plague doctor has asked you for a light.",g:'sepp'},
+ {k:'bocolo',i:5,f:fx(4,25),n:1,t:'San Marco',w:'Feast_of_Saint_Mark',s:"Today you give a rosebud, a bòcolo, to the one you love. The florist is the richest man in Venezia.",g:'radi'},
+ {k:'redent',i:5,f:nth_(7,3,0),n:1,t:'Il Redentore',w:'Festa_del_Redentore',s:"A bridge of boats, and fireworks over the water. Everybody eats on deck, very close together.",g:'sepp'},
+ {k:'barco',i:6,f:nth_(10,2,0),n:1,t:'La Barcolana',w:'Barcolana',s:"You can't see the sea. There are boats on it.",g:'mont'},
+ {k:'petro',i:7,f:fx(10,4),n:1,t:'San Petronio',w:'Petronius_of_Bologna',s:"The patron's day. Bologna eats in his honour. It does that on other days, too.",g:'bals'},
+ {k:'palio1',i:8,f:fx(7,2),n:1,t:'Il Palio di Provenzano',w:'Palio_di_Siena',s:"Ninety seconds. Grown men are crying, and it hasn't started.",g:'pien'},
+ {k:'palio2',i:8,f:fx(8,16),n:1,t:"Il Palio dell'Assunta",w:'Palio_di_Siena',s:"The second one. For those who lost in July this is not a horse race. It is justice.",g:'agli'},
+ {k:'ceri',i:9,f:fx(5,15),n:1,t:'La Corsa dei Ceri',w:'Saint_Ubaldo_Day',s:"They come round the corner, running, with a saint on a tower. Get off the street. GET OFF THE STREET.",g:'norc'},
+ {k:'albero',i:9,f:fx(12,7),n:36,t:"The Christmas tree on the mountain",w:'Gubbio',s:"The whole mountainside above Gubbio is a tree made of lights. From here it looks as if somebody has drawn it.",g:'cast'},
+ {k:'quint',i:10,f:nth_(8,1,0),n:1,t:'La Quintana',w:'Ascoli_Piceno',s:"Six quarters, one Saracen, and a great deal of velvet in thirty-four degrees.",g:'ciau'},
+ {k:'natroma',i:11,f:fx(4,21),n:1,t:'Il Natale di Roma',w:'Natale_di_Roma',s:"Roma's birthday. It is two thousand seven hundred and something, and doesn't like to be asked.",g:'guan'},
+ {k:'pietro',i:11,f:fx(6,29),n:1,t:'Santi Pietro e Paolo',w:'Feast_of_Saints_Peter_and_Paul',s:"The two patrons of Roma. Everything is closed. That is how you can tell it's important.",g:'roma'},
+ {k:'perdo',i:12,f:fx(8,28),n:2,t:'La Perdonanza',w:'Celestinian_Forgiveness',s:"The Holy Door is open. You go in with what you did, and you come out without it.",g:'nave'},
+ {k:'serp',i:12,f:fx(5,1),n:1,t:'The snakes of Cocullo',w:'Cocullo',s:"They are carrying a saint covered with live snakes. The snakes are calm. You are less calm.",g:'vent'},
+ {k:'ndoc',i:13,f:nth_(12,2,6),n:1,t:"La Grande 'Ndocciata",w:'Ndocciata',s:"A river of fire comes down the main street. It is made of people you had coffee with this morning.",g:'cacv'},
+ {k:'ndoc2',i:13,f:fx(12,24),n:1,t:"La 'Ndocciata della Vigilia",w:'Ndocciata',s:"Christmas Eve, by torchlight, as it always was. Mind your scarf.",g:'tint'},
+ {k:'genn',i:14,f:fx(9,19),n:1,t:'San Gennaro',w:'Januarius',s:"The cathedral is full, and nobody breathes. ...It's liquid! IT'S LIQUID!",g:'marz'},
+ {k:'nico',i:15,f:fx(5,7),n:3,t:'San Nicola',w:'Basilica_of_Saint_Nicholas,_Bari',s:"They bring the saint in from the sea, as they did in 1087. The whole of Bari is on the quay.",g:'brrt'},
+ {k:'nico2',i:15,f:fx(12,6),n:1,t:'San Nicola, in winter',w:'Saint_Nicholas',s:"It's still dark, and people are drinking hot chocolate in front of the basilica. The girls go first. They have a wish.",g:'cime'},
+ {k:'bruna',i:16,f:fx(7,2),n:1,t:'La Madonna della Bruna',w:'Matera',s:"They build a carriage of papier mâché for months, and tonight the crowd tears it to pieces. On purpose. It brings luck.",g:'crus'},
+ {k:'roman',i:17,f:fx(3,27),n:1,t:'Madonna di Romania',w:'Tropea',s:"A procession, a band, and a wind that wants the hats.",g:'trop'},
+ {k:'roman2',i:17,f:fx(9,9),n:1,t:'Madonna di Romania, in September',w:'Tropea',s:"The tourists have gone. Now it's the real feast.",g:'ndu'},
+ {k:'efis',i:18,f:fx(5,1),n:4,t:"Sant'Efisio",w:"Ephysius",s:"Thousands of people in costume, ox carts, launeddas, and rose petals on the road. The city promised it in 1652, against the plague.",g:'bott'},
+ {k:'sart',i:18,f:eas(-49),n:3,t:'La Sartiglia',w:'Sartiglia',s:"In Oristano masked riders gallop at a star with a sword. On the train back nobody talks about anything else.",g:'fior'},
+ {k:'rosa',i:19,f:fx(7,14),n:2,t:'U Fistinu',w:'Saint_Rosalia',s:"Viva Palermo e Santa Rosalia! A ship on wheels rolls through the city, and there are snails to eat.",g:'fino'},
+ {k:'lucia',i:19,f:fx(12,13),n:1,t:'Santa Lucia',w:"Saint_Lucy%27s_Day",s:"No bread and no pasta today, by tradition. So they eat arancine. By the million. It is a penance.",g:'pist'},
+ {k:'capo',i:-1,f:fx(12,31),n:2,t:'San Silvestro e Capodanno',w:'Lentil',s:"Lentils at midnight. Every one is a coin. People are eating as if they had debts.",g:'cast'},
+ {k:'befana',i:-1,f:fx(1,6),n:1,t:"L'Epifania",w:'Befana',s:"An old woman on a broom has been here in the night. She left you a stocking. There is a bit of coal in it.",g:'nocc'},
+ {k:'gius',i:-1,f:fx(3,19),n:1,t:'San Giuseppe',w:'Zeppole',s:"The day of fathers, and of things fried in honour of fathers.",g:'mort'},
+ {k:'pasqua',i:-1,f:eas(0),n:2,t:'Pasqua e Pasquetta',w:'Easter_Monday',s:"Yesterday lunch, today a picnic, and it is raining on the picnic. It always does. It is a rule.",g:'fior'},
+ {k:'ferr',i:-1,f:fx(8,15),n:1,t:'Ferragosto',w:'Ferragosto',s:"Everything is closed. Everybody is at the sea. The city belongs to you and to one pigeon.",g:'limo'},
+ {k:'natale',i:-1,f:fx(12,25),n:1,t:'Natale',w:'Christmas_in_Italy',s:"Fourteen people, one table, five hours. Somebody has kept a chair for you.",g:'alba'} ];
+// The next time a festival comes round, seen from a date
+function whenF(F,ms){ const y=new Date(ms).getUTCFullYear(); for(const Y of [y-1,y,y+1,y+2]){ const a=F.f(Y); if(a+(F.n-1)*DAY>=ms) return a; } return Infinity; }
+const nextTxt=()=>nextT().slice(0,2).map(t=>CITY[t].n).join(' or ');
+const festaOn=(F,ms)=>whenF(F,ms)<=ms, festeAt=(i,ms)=>FESTE.filter(F=>(F.i===i||F.i<0)&&festaOn(F,ms===undefined?dateMs():ms)).sort((a,b)=>b.i-a.i), festaHere=()=>festeAt(regHereI())[0];
+const closedDay=()=>{ const d=new Date(dateMs()), k=d.getUTCMonth()*100+d.getUTCDate(); return k===1125||k===714+1?1:0; };
+const upcoming=(n,far)=>FESTE.map(F=>[whenF(F,dateMs()),F]).filter(q=>q[0]-dateMs()<=(far||400)*DAY).sort((a,b)=>a[0]-b[0]).slice(0,n);
+const inDays=ms=>{ const n=Math.round((ms-dateMs())/DAY); return n<=0?'today':n===1?'tomorrow':`in ${n} days`; };
+async function calendarPage(){ const L=upcoming(FESTE.length), P=S.post||[]; openPanel('The calendar',`<div class="cald"><b>${dateTxt(dateMs(),1)}</b><small>Day ${S.day} of your journey</small></div>${L.map(([d,F])=>{ const lock=F.i>=0&&!openT(F.i)&&F.i!==0&&!S.visited[F.i]; return `<div class="fe ${d<=dateMs()?'now':''}"><i>${dateTxt(d)}</i><div><b>${esc(F.t)}</b><small>${F.i<0?'Everywhere':esc(CITY[F.i].n)}${F.n>1?`, ${F.n} days`:''} · ${lock?'you cannot get there yet':inDays(d)}</small></div>${P.includes(F.k)?ic('seal'):''}</div>`; }).join('')}`,'Back',`${P.length} of ${FESTE.length} postcards`); await panelPick('[data-back]'); }
+// ---------- The feast itself: one contest a day, a rare ingredient and a postcard ----------
+async function festaTalk(n){ const F=FESTE.find(q=>q.k===n.festa), i=regHereI(), P=S.post=S.post||[]; if((S.fd||{})[F.k]===S.day) return say(F.t,P.includes(F.k)?'Eat something. Dance. You have done enough.':'Tomorrow, if there is a tomorrow. Tonight everybody has eaten.'); await say(F.t,F.s); const c=await choose('There is one long table, and everybody brings something.',[['Cook for the feast','Five people vote. You can lose nothing'],['Read about it','For later'],'Only look'],F.t); if(c===2) return; if(c===1){ openPanel(F.t,`<div class="hist big">${esc(F.s)}</div>${Wiki.link(F.w,F.t)}`,'Back'); await panelPick('[data-back]'); closePanel(); return; } (S.fd=S.fd||{})[F.k]=S.day; const lv=foeLv(i), w=await contest([makeMon(localDish(regOf(i),lv,ri(0,9)),lv)],{who:'The long table',N:5,tries:2,safe:1,reg:regOf(i),stakeIc:ic('seal'),stake:`A postcard, and ${ingName(F.g)}`}); if(w!=='win') return say(F.t,'They ate it. They ate the other one first.'); const nw=!P.includes(F.k); if(nw) P.push(F.k); addIng(F.g,2); earn(15+i*2); save(); openPanel(F.t,`<div class="pcard"><canvas id="pc"></canvas><div><b>${esc(F.t)}</b><small>${esc(CITY[i].n)}, ${dateTxt(dateMs())}</small></div></div><div class="mean good">2 × ${esc(ingName(F.g))}</div>${Wiki.link(F.w,'Read about it')}<button class="btn pri" data-go>Keep the postcard</button>`,'',`${P.length} of ${FESTE.length}`); cvs('pc',(g,w,h)=>{ px(g,'#e9dfc8',0,0,w,h); const m=getMap('t'+i,S.seed), b=m.blds.find(q=>q.lm&&q.k!=='site')||m.blds[0], k=Math.min(w/(b.w*16+40),h/150); g.save(); g.translate(w/2,h-10); g.scale(k,k); g.translate(-(b.x+b.w/2)*16,-(b.y+b.h)*16); drawCity(g,m,b); g.restore(); for(let j=0;j<16;j++) poly(g,['#b5574a','#577b99','#c0963f','#73866a'][j%4],j*w/16,4+Math.sin(j*.6)*5,(j+1)*w/16,4+Math.sin((j+1)*.6)*5,(j+.5)*w/16,22+Math.sin(j*.6)*5); }); await panelPick('[data-go]'); closePanel(); }
+// Flags across the streets, and more people in them
+function festaMap(m){ if(m.town===undefined||!S) return; const F=festeAt(m.town)[0]; if(!F) return; const g0=m.npcs.find(n=>n.game!==undefined); if(!g0) return; const ok=(x,y)=>walkable(m,x,y)&&x!==m.cityMid&&x!==m.cityMid+1&&![-1,0,1].some(q=>m.doors[(x+q)+','+(y-1)])&&!(x===S.x&&y===S.y); let b=null,bd=1e9; for(let y=3;y<m.h-3;y++) for(let x=2;x<m.w-2;x++){ const d=Math.abs(x-g0.x)+Math.abs(y-g0.y); if(d>2&&d<bd&&ok(x,y)){ b=[x,y]; bd=d; } } if(b) m.npcs.push({id:'festa',x:b[0],y:b[1],dir:0,look:'Sfoglina',festa:F.k}); m.festa=F; }
+function garlands(g){ const C=['#b5574a','#fbfaf6','#577b99','#c0963f','#73866a'], W=map.w*16; for(let y=2;y<map.h-2;y+=5){ const Y=y*16-6; for(let x=16;x<W-16;x+=10){ const s=t=>Y+Math.sin((t%96)/96*Math.PI)*7; ln(g,'rgba(90,80,70,.5)',.6,x,s(x),x+10,s(x+10)); poly(g,C[(x/10|0)%5],x+2,s(x+2),x+8,s(x+8),x+5,s(x+5)+6.5); } } }
+// ---------- Things that spoil. Nights they last: 1 means only today ----------
+const SHELF={vongole:1,sepp:1,brrt:2,cime:3,pra:4,basilico:4,fino:4,alba:5,tartufi:5,radi:6,norc:7,limo:9};
+function fixFresh(){ if(!S||!S.ing) return; const E=S.exp=S.exp||{}; for(const k in SHELF){ const n=S.ing[k]||0, L=E[k]=E[k]||[]; while(L.length>n) L.shift(); while(L.length<n) L.push(S.day+SHELF[k]); L.sort((a,b)=>a-b); if(!n) delete E[k]; } }
+const leftOf=k=>{ fixFresh(); const L=(S.exp||{})[k]; return L&&L.length?L[0]-S.day:null; }, freshTag=k=>{ const n=leftOf(k); return n===null?'':`<i class="fr ${n<2?'hot':''}">${n<2?'today':n+' days'}</i>`; }, shelfTag=k=>SHELF[k]?`<i class="fr">${SHELF[k]<2?'today only':SHELF[k]+' days'}</i>`:'';
+const GONE={vongole:'The clams have opened. By themselves. In your bag.',sepp:'The cuttlefish have to go. The whole room agrees.',brrt:'The burrata is no longer a burrata.',alba:'The white truffle has gone to sleep, for good. So has the money.',tartufi:'The truffle smells of nothing. That is how it dies.'};
+function spoil(){ fixFresh(); const out=[]; for(const k in S.exp){ const L=S.exp[k]; let n=0; while(L.length&&L[0]<=S.day){ L.shift(); n++; } if(n){ S.ing[k]-=n; if(S.ing[k]<1) delete S.ing[k]; out.push([k,n]); } } fixFresh(); return out; }
+// ---------- The race ----------
+const eliaRaw=()=>{ const r=RV(), d=(S.day-1)*r.p*.66; return r.leap?Math.floor(d/r.leap)*r.leap:Math.floor(d); }, eliaAt=()=>Math.min(19,eliaRaw());
+const eliaTxt=()=>{ const e=eliaAt(), me=S.badges.length; return eliaRaw()>19?'Elia is in Palermo, waiting for La Disfida':e>me?`Elia is already in ${CITY[e].n}`:e===me?'Elia is in the same region as you':`Elia is still in ${CITY[e].n}`; };
+// Somebody has been here before you and bought the best: the dearest thing from the region costs more until you have won
+const beenHere=i=>i<eliaAt()&&!S.badges.includes(i), snapped=i=>beenHere(i)?specsOf(regOf(i)).sort((a,b)=>basePrice(b)-basePrice(a))[0]:null;
+function raceBar(){ const e=Math.min(19,eliaRaw()), me=Math.min(19,S.badges.length); return `<div class="race">${[...Array(20).keys()].map(k=>`<i class="${S.badges.includes(k)?'on':''}"></i>`).join('')}<span style="left:${(e+.5)*5}%">${pfTag('Elia')}</span><span class="me" style="left:${(me+.5)*5}%">${pfTag('You')}</span></div>`; }

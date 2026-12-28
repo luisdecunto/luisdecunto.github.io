@@ -3,7 +3,7 @@
 const PERKS={
  waiter:{n:'A waiter who listens',d:'Before each contest you find out one thing about three people on the jury.'},
  pot:{n:"Nonna's pot",d:'Much more time to drain the pasta.'},
- two:{n:'A second pair of hands',d:'Two last touches instead of one.'},
+ two:{n:'A second pair of hands',d:'Four ingredients instead of three.'},
  cousin:{n:'A loud cousin in the gallery',d:'Two people on every jury lean your way from the start.'},
  swap:{n:'A word with the usher',d:'Before each contest you can send one judge home.'},
  life:{n:'Ripescaggio',d:'If you lose once, you stay in.'},
@@ -18,7 +18,7 @@ const perkVec=()=>{ if(!S||!S.T||!S.T.on) return null; const v={}; let any=0; fo
 // ---------- The bracket ----------
 // Twenty cooks, one per region. You are number twenty-one, so somebody has to play a preliminary round, and it is you.
 // 5 preliminary matches (you and nine others) + 11 who go straight through, one of them the national champion = 16
-const COOKS=()=>CHAP.map(([r])=>{ const t=TOWNS.find(q=>q.gym&&q.reg===r), d=DET.find(q=>q.r===r&&q.boss); return t?{who:t.gym.chef,reg:r,team:t.gym.team}:d?{who:d.boss.who,reg:r,team:d.boss.team}:r==='Toscana'?{who:'Elia',reg:r,elia:1}:{who:'Marina',reg:r,team:LEAGUE[0].team}; });
+const COOKS=()=>CHEFS.map((c,i)=>Object.assign({who:c.who,reg:regOf(i),team:c.team},c.who==='Elia'?{elia:1}:{}));
 const cookAt=i=>i==='me'?{who:'You',reg:''}:COOKS()[i];
 // The champion is somebody from the top of the list
 function newDraw(){ const o=shuffle_([...Array(20).keys()]), form=[...Array(20)].map(()=>.6+R.f()), pre=[['me',o[0]],[o[1],o[2]],[o[3],o[4]],[o[5],o[6]],[o[7],o[8]]], direct=o.slice(9), rk=typeof S!=='undefined'&&S&&S.seed?elo().c:null, champ=pickR(rk?direct.slice().sort((a,b)=>rk[b]-rk[a]).slice(0,6):direct); form[champ]+=.5; const slots=shuffle_([...direct,...pre.map((_,i)=>'p'+i)]); return {form,champ,slots,res:[pre.map(q=>({a:q[0],b:q[1]}))]}; }
@@ -73,8 +73,8 @@ async function tournament(){ const old=S.T; if(!old||!old.v){ S.T={v:2,runs:old?
     const r0=T.r, rep=(T.won||0)>0||!!S.flags.champ; let life=0;
     const settle=w=>{ if(it.nonna){ if(w){ T.on=0; S.flags.cena=1; S.flags.cup=1; T.won=(T.won||0)+1; } return; } if(!w&&hasPerk('life')){ life=1; T.used=had; T.perks=T.perks.filter(k=>k!=='life'); return; }
       const m=myMatch(T), v=Math.min(N,Math.ceil((N+1)/2)+(chance(40)?1:0)); m.w=w?'me':m.a==='me'?m.b:m.a; m.s=v; { const V=S.lastVote, y=V?V.reduce((a,b)=>a+b,0):0; if(V&&V.length===N&&(y>N/2)===w){ m.s=Math.max(y,N-y); m.o=V.map(x=>(m.a==='me')===!!x?0:1); } } playOthers(T,r0); T.best=Math.max(T.best||0,r0+1);
-      if(!w){ T.on=0; for(let k=r0;k<4;k++){ nextRound(T,k); playOthers(T,k+1); } return; } S.money+=lv*60; if(r0===4){ T.r=5; T.door=1; S.flags.cup=1; return; } nextRound(T,r0); T.r++; T.pick=shuffle_(Object.keys(PERKS).filter(k=>!T.perks.includes(k))).slice(0,3); };
-    const r=await contest(team,{after:settle,who:it.who,N,courses:cs,cup:[1,1.1,1.3,1.6,2.2,2.4][r0],reg:it.reg||'Sicilia',theme:it.reg,tie:it.nonna,arrive,safe:1,stake:it.nonna?'If the twelve cannot decide, Nonna does.':r0===4?'If you win, you have won La Disfida. If you lose, you are out.':'If you win, you go on and choose an advantage. If you lose, you are out.'}); await teamXp(team,r==='win'?1:.5,[]);
+      if(!w){ T.on=0; for(let k=r0;k<4;k++){ nextRound(T,k); playOthers(T,k+1); } return; } S.money+=25; if(r0===4){ T.r=5; T.door=1; S.flags.cup=1; return; } nextRound(T,r0); T.r++; T.pick=shuffle_(Object.keys(PERKS).filter(k=>!T.perks.includes(k))).slice(0,3); };
+    const r=await contest(team,{after:settle,who:it.who,N,courses:cs,tries:2+(r0>>1),sure:75,cup:[.05,0,-.05,-.05,.05,0][r0],reg:it.reg||'Sicilia',theme:it.reg,tie:it.nonna,arrive,safe:1,stake:it.nonna?'If the twelve cannot decide, Nonna does.':r0===4?'If you win, you have won La Disfida. If you lose, you are out.':'If you win, you go on and choose an advantage. If you lose, you are out.'}); await teamXp(team,r==='win'?1:.5,[]);
     if(it.nonna){ if(r!=='win'){ await say('Nonna Pina','Hm. Not yet. Eat something and try again, I am not going anywhere.'); continue; } if(rep) await say('Nonna Pina','Better than the last time. I am not saying it was bad, the last time.','Mangia, che si fredda.|Eat, it is getting cold.'); else await say('Nonna Pina',...LEAGUE[4].post); return true; }
     if(life){ await say('Usher','Ripescaggio! The other cook has been called home, because of an oven. You are still in.','(You play the same round again.)'); continue; }
     if(r!=='win'){ const w=COOKS()[T.res[4][0].w]; await reveal(T,[...Array(5-r0).keys()].map(q=>q+r0),`<span><b>${esc(w.who)}</b> wins La Disfida, for ${esc(w.reg)}. ${T.res[4][0].w===T.champ?'Again.':'Nobody had expected that, least of all '+esc(w.who)+'.'}</span>`); await say(it.who,it.elia?'I am sorry. A bit. Next time it will be you.':r0<2?'Better luck next time. The draw is cruel. It was cruel to me in 1994.':'That was close. I was not breathing.'); await say('Usher',`You are out, in the ${nm.toLowerCase()}.`,'Whenever you come through that door, there is a new draw.'); await classifica(); return false; }

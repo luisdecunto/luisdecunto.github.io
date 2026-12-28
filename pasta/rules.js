@@ -23,7 +23,7 @@ const RULES={
  'Marche':{t:'Two juries, and you must win both',courses:2,need:2,N:5,two:1}, 'Lazio':{t:'Three against three. Whoever wins stays',gaunt:1,N:5}, 'Abruzzo':{t:'One plate is forgiven',pardon:1},
  'Molise':{t:'By torchlight: you cook without seeing',dark:1}, 'Campania':{t:'Sometimes somebody changes their mind',miracle:1}, 'Puglia':{t:'Everything goes twice as fast',fast:1},
  'Basilicata':{t:'The brigands take one ingredient',thief:1}, 'Calabria':{t:'Three storeys: exactly three ingredients',exact:3}, 'Sardegna':{t:'Catch the star: only al dente counts',star:1}, 'Sicilia':{t:'Say ciciri: something from Sicilia must be in it',shib:1} };
-let EDGE0=-.42;
+let EDGE0=-.48;
 // Some rules are harder than others. This evens them out
 const EASE={"Valle d'Aosta":-.15,Liguria:-.2,Umbria:-.25,Marche:-.5,Molise:-.2,Basilicata:-.7,Calabria:-.35,Abruzzo:.2,Sardegna:.35,'Trentino-Alto Adige':.05,Puglia:-.2,Lazio:-.05,Veneto:.08,'Friuli-Venezia Giulia':.1};
 // ---------- The cook on the other side ----------

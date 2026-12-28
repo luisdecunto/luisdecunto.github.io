@@ -71,7 +71,7 @@ let touch=null, mark=null; const stage=$('#stage');
 function tileAt(cx0,cy0){ const r=stage.getBoundingClientRect(), k=wc.width/r.width, [cx,cy]=cam(); return [((cx0-r.left)*k/Z+cx)/16,((cy0-r.top)*k/Z+cy)/16]; }
 function nearest(fx,fy){ const pr=bfs(map,S.x,S.y); let b=null,bd=1e9; for(let i=0;i<pr.length;i++){ if(pr[i]<0) continue; const x=i%map.w,y=(i-x)/map.w,d=(x+.5-fx)**2+(y+.5-fy)**2; if(d<bd){ bd=d; b=[x,y]; } } return b; }
 function goTo(fx,fy,follow){ if(!follow){ const n=map.npcs.filter(q=>!q.gone).map(q=>[Math.hypot(q.x+.5-fx,q.y+.2-fy),q]).sort((a,b)=>a[0]-b[0])[0];
-    if(n&&n[0]<.95){ const q=n[1], p=bfs(map,S.x,S.y,(x,y)=>Math.abs(x-q.x)+Math.abs(y-q.y)===1); if(p){ mark=null; path={p,then:()=>{ face(q.x,q.y); interact(); }}; return tick(); } }
+    if(n&&n[0]<.95){ const q=n[1], p=bfs(map,S.x,S.y,q.host?byHost(q):(x,y)=>Math.abs(x-q.x)+Math.abs(y-q.y)===1); if(p){ mark=null; path={p,then:()=>{ if(q.host){ const f=facing(); if(f){ S.dir=f.k; interact(); } } else { face(q.x,q.y); interact(); } }}; return tick(); } }
     const b=map.blds.find(b=>fx>=b.x&&fx<b.x+b.w&&fy>=b.y-1&&fy<b.y+b.h); if(b){ const d=b.id&&doorPos(map,b.id), p=d&&bfs(map,S.x,S.y,(x,y)=>x===d[0]&&y===d[1]); if(p){ mark=null; path={p,then:()=>{ S.dir=1; doDoor(b.id); }}; return tick(); } }
     const o=map.objs&&map.objs.find(o=>Math.floor(fx)===o.x&&Math.floor(fy)===o.y); if(o){ const p=bfs(map,S.x,S.y,(x,y)=>Math.abs(x-o.x)+Math.abs(y-o.y)===1); if(p){ mark=null; path={p,then:()=>{ face(o.x,o.y); interact(); }}; return tick(); } } }
   const t=nearest(fx,fy); if(!t||(t[0]===S.x&&t[1]===S.y)) return; if(!follow) mark=t; path={p:bfs(map,S.x,S.y,(x,y)=>x===t[0]&&y===t[1]),then:null}; tick(); }
@@ -87,12 +87,12 @@ $('#panel').addEventListener('touchend',e=>{ if(!sw) return; const t=e.changedTo
 addEventListener('keydown',e=>{ if(e.target.matches('input,textarea')) return; const k={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,s:0,w:1,a:2,d:3}[e.key]; if(k!==undefined){ dir=k; path=null; tick(); e.preventDefault(); } else if(['Enter',' ','z'].includes(e.key)&&!e.repeat&&!e.target.matches('button')){ pressA(); e.preventDefault(); } else if(e.key==='Escape'||e.key==='m'){ if(!lock&&!moving&&S) mainMenu(); } });
 addEventListener('keyup',e=>{ const k={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,s:0,w:1,a:2,d:3}[e.key]; if(k===dir) dir=-1; });
 const face=(x,y)=>{ const dx=x-S.x,dy=y-S.y; S.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0); draw(); };
-function tick(){ if(moving||lock||!S||!map||MG) return; if(touch&&touch.held&&!path) return follow(); let d=dir; if(d<0&&path){ if(!path.p.length){ const t=path.then; path=null; mark=null; draw(); if(t) t(); return; } const n=path.p[0]; if(n==='S'||n==='N') d=n==='S'?0:1; else { d=DIRS.findIndex(([a,b])=>S.x+a===n[0]&&S.y+b===n[1]); if(d<0){ path=null; return; } } path.p.shift(); } if(d<0) return; if(stick&&d===dir) d=steer(d); move(d); }
+function tick(){ if(moving||lock||!S||!map||MG) return; if(touch&&touch.held&&!path) return follow(); let d=dir; if(d<0&&path){ if(!path.p.length){ const t=path.then; path=null; mark=null; draw(); if(t) t(); return; } const n=path.p[0]; if(n==='S'||n==='N') d=n==='S'?0:1; else { d=DIRS.findIndex(([a,b])=>S.x+a===n[0]&&S.y+b===n[1]); if(d<0){ path=null; return; } } path.p.shift(); } if(d<0) return; if(stick&&d===dir){ const nw=performance.now(); if(nw<stick.until) return; if(stick.n===1&&!stick.until&&!window.FAST){ stick.until=nw+120; setTimeout(tick,125); return; } stick.n++; d=steer(d); } move(d); }
 async function move(d){ const turned=S.dir!==d; S.dir=d; const [dx,dy]=DIRS[d], nx=S.x+dx, ny=S.y+dy;
   if(ny<0||ny>=map.h){ moving=true; path=null; try{ await travel(ny<0?'n':'s'); } finally { moving=false; } return tick(); }
   const door=map.doors[nx+','+ny]; if(door&&d===1){ dir=-1; path=null; doDoor(door); return; }
   if(!walkable(map,nx,ny)){ act(); draw(); path=null; if(dir>=0) setTimeout(tick,120); return; }
-  moving=true; const D=S.dir===undefined?130:118, t0=performance.now(); anim.flip^=1;
+  moving=true; const D=stick&&dir>=0?230-95*clamp((stick.v-.2)/.55,0,1):125, t0=performance.now(); anim.flip^=1;
   await new Promise(r=>{ const f=t=>{ const k=Math.min(1,(t-t0)/D); anim.ox=dx*16*k; anim.oy=dy*16*k; anim.step=k<.6?(anim.flip?1:2):0; if(k<1){ draw(); requestAnimationFrame(f); } else r(); }; requestAnimationFrame(f); });
   anim.ox=anim.oy=anim.step=0; S.x=nx; S.y=ny; hud(); draw(); try{ await onStep(); }catch(e){ console.error(e); lock=0; } moving=false; if(path&&!path.p.length&&!path.then){ path=null; mark=null; draw(); } tick(); }
 let sinceEnc=0, stepN=0;

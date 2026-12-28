@@ -3,8 +3,8 @@
 const APP=location.pathname.startsWith('/quantobasta')?{p:'/quantobasta/',pre:'quantobasta-',min:19}:{p:'/pasta/',pre:'aldente-',min:47};
 // Light or dark. As the phone, until somebody taps the sun or the moon
 const Look=(()=>{ const K=APP.pre+'look', get=()=>{ try{ return localStorage.getItem(K)||localStorage.getItem('italy-look')||'auto'; }catch(e){ return 'auto'; } }, mq=matchMedia('(prefers-color-scheme: dark)');
-  const on=()=>{ const v=get(); return v==='dark'||v==='auto'&&mq.matches; }, apply=()=>{ document.documentElement.classList.toggle('dark',on()); };
-  const next=()=>{ try{ localStorage.setItem(K,on()?'light':'dark'); }catch(e){} apply(); }, sign=()=>on()?'\u2600\uFE0F':'\u{1F319}'; const redo=()=>{ apply(); document.querySelectorAll('.lookb').forEach(x=>x.innerHTML=x.classList.contains('lookc')?sign():inner()); }; mq.addEventListener&&mq.addEventListener('change',redo); apply();
+  const on=()=>{ const v=get(); return v==='dark'||v==='auto'&&mq.matches; }, apply=()=>{ document.documentElement.classList.toggle('dark',on()); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=on()?'#1c2021':'#f4f1ea'; };
+  const next=()=>{ try{ localStorage.setItem(K,on()?'light':'dark'); }catch(e){} apply(); }, sign=()=>on()?'\u2600\uFE0F':'\u{1F319}'; const redo=()=>{ apply(); document.querySelectorAll('.lookb').forEach(x=>x.innerHTML=x.classList.contains('lookc')?sign():inner()); dispatchEvent(new Event('look')); }; mq.addEventListener&&mq.addEventListener('change',redo); setTimeout(redo,0); apply();
   document.addEventListener('click',e=>{ const b=e.target.closest('.lookb'); if(b){ e.stopPropagation(); next(); redo(); } },true);
   const inner=()=>`${sign()} ${on()?'Light':'Dark'} colours`, html=()=>`<button class="btn lookb">${inner()}</button>`, icon=()=>`<button class="lookb lookc" aria-label="Light or dark">${sign()}</button>`; return {html,icon,on,apply}; })();
 // Links to Wikipedia. On a plane they are kept for later.

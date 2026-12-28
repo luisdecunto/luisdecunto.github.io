@@ -2,7 +2,7 @@
 // The last chapter: La Disfida, a knockout with the twenty cooks of the twenty regions, and you. New draw every time, and advantages that last until you are out.
 const PERKS={
  waiter:{n:'A waiter who listens',d:'Before each contest you find out one thing about three people on the jury.'},
- pot:{n:"Nonna's pot",d:'Much more time to drain the pasta.'},
+ pot:{n:"Nonna's pot",d:'Much more time at the stove.'},
  two:{n:'A second pair of hands',d:'Four ingredients instead of three.'},
  cousin:{n:'A loud cousin in the gallery',d:'Two people on every jury lean your way from the start.'},
  swap:{n:'A word with the usher',d:'Before each contest you can send one judge home.'},

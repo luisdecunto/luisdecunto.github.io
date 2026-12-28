@@ -17,7 +17,7 @@ const Wiki=(()=>{ const K='italy-read', get=()=>{ try{ return JSON.parse(localSt
 (()=>{ let on=false, armed=0; const push=()=>{ try{ history.pushState({g:1},''); on=true; }catch(e){} }; addEventListener('pointerdown',()=>{ if(!on) push(); },true);
   addEventListener('popstate',()=>{ on=false; const vis=q=>[...document.querySelectorAll(q)].find(e=>e.offsetParent!==null&&!e.disabled), b=vis('#panel [data-back]')||(!vis('#dlg')&&!vis('#panel')&&vis('.scene .back')); if(b){ push(); b.click(); return; } const t=document.querySelector('#title'), home=t?!t.hidden:!!document.querySelector('.title'); if((home&&!vis('#panel')&&!vis('#dlg'))||Date.now()-armed<2600){ history.back(); return; } armed=Date.now(); push(); if(typeof toast==='function') toast('Everything is saved. Press Back again to leave'); }); })();
 const Off=(()=>{
-  const APPS=[{n:'Al Dente',p:'/pasta/',pre:'aldente-',min:34},{n:'Quanto basta',p:'/quantobasta/',pre:'quantobasta-',min:19}], other=APPS.find(a=>!location.pathname.startsWith(a.p));
+  const APPS=[{n:'Al Dente',p:'/pasta/',pre:'aldente-',min:35},{n:'Quanto basta',p:'/quantobasta/',pre:'quantobasta-',min:19}], other=APPS.find(a=>!location.pathname.startsWith(a.p));
   const wait=ms=>new Promise(r=>setTimeout(r,ms)); let state={k:'check',done:[]}, running=null;
   const can='serviceWorker' in navigator&&'caches' in window;
   async function savedVersions(a){ const out=[]; for(const k of (await caches.keys()).filter(k=>k.startsWith(a.pre))) if((await (await caches.open(k)).keys()).length>=a.min) out.push(k); return out; }

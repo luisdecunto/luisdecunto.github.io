@@ -25,7 +25,7 @@ async function playScopa(foe,target){ const wait=ms=>new Promise(r=>setTimeout(r
       if(turn===0){ draw(); const i=await panelPick('[data-i]'); if(i===null){ if(await choose('Leave the table? This game does not count, then.',['Keep playing','Leave'])===1){ quit=true; break; } continue; }
         const c=hand[0][+i.dataset.i], cp=ScopaRules.captures(c,table); let take=cp[0]||null; if(cp.length>1){ const k=await choose('Take which cards?',cp.map(p=>p.map(x=>(FACE[x.v]||x.v)+SUITS[x.s][1]).join(' + ')).concat('Cancel')); if(k===cp.length) continue; take=cp[k]; } play={c,take}; }
       else { draw(); await wait(600); play=ScopaRules.ai(hand[1],table,last); }
-      const {c,take}=play; hand[turn].splice(hand[turn].indexOf(c),1); const who=turn?foe:'You', cn=(FACE[c.v]||c.v)+SUITS[c.s][1];
+      const {c,take}=play; snd('card',.6); hand[turn].splice(hand[turn].indexOf(c),1); const who=turn?foe:'You', cn=(FACE[c.v]||c.v)+SUITS[c.s][1];
       if(take){ msg=`${who} played ${cn}, took ${take.map(x=>(FACE[x.v]||x.v)+SUITS[x.s][1]).join(' + ')}`; draw(take); await wait(turn?1100:550); for(const x of take) table.splice(table.indexOf(x),1); pile[turn].push(c,...take); lastCap=turn; if(!table.length&&!last){ sc[turn]++; msg+=' Scopa.'; } }
       else { table.push(c); msg=`${who} played ${cn}.`; }
       turn=1-turn; }

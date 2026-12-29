@@ -23,8 +23,8 @@ function choose(q,opts,who){ lock++; return new Promise(r=>{ const t0=Date.now()
 $('#dlg').addEventListener('click',()=>dlgNext&&dlgNext()); $('#panel').addEventListener('click',e=>{ const v=e.target.closest('.vers'); if(v) v.classList.toggle('en'); });
 // ---------- Panels ----------
 let panelCb=null;
-function openPanel(title,html,back,right){ const p=$('#panel'), old=p.querySelector('.pb'), keep=old&&p.dataset.t===title?old.scrollTop:0; p.hidden=false; p.classList.toggle('nb',NB>0); p.dataset.t=title; p.innerHTML=`<div class="ph">${back===''?'':`<button data-back>${back||'Back'}</button>`}<span>${esc(title)}</span><em>${right||''}</em>${Look.icon()}</div><div class="pb">${html}</div>`; p.querySelector('.pb').scrollTop=keep; }
-function closePanel(){ $('#panel').classList.remove('old','nb'); $('#panel').style.background=''; $('#panel').style.removeProperty('--soft'); $('#panel').hidden=true; $('#panel').innerHTML=''; }
+function openPanel(title,html,back,right){ const p=$('#panel'), old=p.querySelector('.pb'), keep=old&&p.dataset.t===title?old.scrollTop:0; p.hidden=false; p.classList.toggle('nb',NB>0); p.classList.remove('albo'); p.dataset.t=title; p.innerHTML=`<div class="ph">${back===''?'':`<button data-back>${back||'Back'}</button>`}<span>${esc(title)}</span><em>${right||''}</em>${Look.icon()}</div><div class="pb">${html}</div>`; p.querySelector('.pb').scrollTop=keep; }
+function closePanel(){ $('#panel').classList.remove('old','nb','albo'); $('#panel').style.background=''; $('#panel').style.removeProperty('--soft'); $('#panel').hidden=true; $('#panel').innerHTML=''; }
 function panelPick(sel){ return new Promise(r=>{ panelCb={sel,r}; }); }
 $('#panel').addEventListener('click',e=>{ if(!panelCb) return; const b=e.target.closest('[data-back]'), t=e.target.closest(panelCb.sel); if(!b&&(!t||t.disabled)) return; const c=panelCb; panelCb=null; c.r(b?null:t); });
 const sprites=()=>document.querySelectorAll('canvas[data-sp]:not([data-ok])').forEach(c=>{ c.width=c.height=64*SR; c.getContext('2d').drawImage(creature(+c.dataset.sp,c.dataset.g==='1'),0,0); c.dataset.ok=1; });

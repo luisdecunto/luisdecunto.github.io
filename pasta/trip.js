@@ -31,7 +31,7 @@ const ABOARD=[
  [2,'Trentino-Alto Adige','A girl with skis',"Milano, then Verona, and then up. Could you hold these? And this? And now eat, it's getting cold."],
  [3,'Friuli-Venezia Giulia','A man in a good coat',"This train goes on to Trieste. Most people get off in Venezia. That's all right. More seats."],
  [4,'Marche','A woman with very good shoes',"Ancona. I change in Bologna, and after that the sea is on the left. Nobody ever asks about us, so I'll just tell you."],
- [5,'Umbria','A quiet woman',"We haven't got the sea, and the fast train doesn't stop. So we cook."],
+ [5,'Umbria','A quiet woman',"We haven't got the sea, and the fast train hardly ever stops. So we cook."],
  [6,'Abruzzo','Two brothers',"The mountains you can see over there are ours. The ones behind them, too."],
  [6,'Sardegna','A man with a folded cloth',"Thirty years at the factory in Torino. Every summer I take this train, and then the boat. (He opens the cloth. He says nothing else for a while.)"],
  [7,'Molise','A man with his biglietto in his hand',"Campobasso. You don't believe me either. Look. It's printed on it."],

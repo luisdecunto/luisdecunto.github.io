@@ -2,7 +2,7 @@
 // Beyond the twenty: four places that open when you reach a goal. They are cities 20 to 23
 CITY.push(
  {n:'Carloforte',reg:'Isole minori',sz:1,lay:'port',ground:'coast',sea:1,h:{w:['#efc9a0','#e8a98c','#f3e3bd','#d9b4a8','#f6efe0'],r:['#c49a72','#b98f6a'],f:3,shut:1},
-  site:['The old tonnara','palace'],church:['San Carlo','romanesque'],hall:['Palazzo Municipale','palace'],more:[['The lighthouse','lanterna']],inn:['Locanda del Corallo',48],eat:'Trattoria',shop:'Bottega del Tonno',saint:['San Carlo Borromeo','4 November'],game:'net',who:'Tuna fisherman',say:["Everybody on this island speaks Ligurian. The next island speaks Sardinian. You can see it from here. We wave."],
+  site:['The old tonnara','palace'],church:['San Carlo','romanesque'],hall:['Palazzo Municipale','palace'],more:[['The lighthouse','lanterna']],inn:['Locanda del Corallo',48],eat:'Trattoria',shop:'Bottega del Tonno',saint:['San Carlo Borromeo','4 November'],game:'net',who:'Tuna fisherman',say:["Everybody on this island speaks Ligurian. So does one village on the next one. The rest of Sardinia speaks Sardinian. You can see it from here. We wave."],
   npc:[["Our people left Genova for Africa, and then Africa for here. It took two hundred years. The recipe book is a bit confused."],["A cruise ship? No. We've got one ferry and one opinion."]],
   chef:{who:'Battistina Rivano',dish:'Tonno alla carlofortina',team:['Cassulli alla carlofortina'],say:["In May the tuna came past, and the whole town went out. Now the boats are few, and the bay leaves are the same."],end:["That's how it goes. And nothing in it spoils before Genova."]}},
  {n:'Pompei',reg:'Ieri',sz:1,lay:'grid',ground:'volcano',h:{w:['#d8a58c','#e3c9a4','#c98f78','#ead9bd'],r:['#a8735c','#9c6a56'],f:1},

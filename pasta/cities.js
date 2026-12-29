@@ -22,7 +22,7 @@ const CITY=[
  {n:'Trento',reg:'Trentino-Alto Adige',sz:1,lay:'grid',ground:'alp',river:1,h:{w:['#f1e8d4','#e7cfa8','#d9a98c','#cfd9c8'],r:['#8a6a55','#7b6b60'],f:3,wood:1},
   site:['Buonconsiglio Castle','castle'],church:['San Vigilio','romanesque'],hall:['Palazzo Thun','palace'],more:[['Neptune Fountain','fountain']],
   inn:['Gasthof zur Post',52],eat:'Osteria',shop:'Bottega',saint:['San Vigilio','26 June'],game:'slalom',who:'Ski Instructor',say:["Left, right, left. My youngest pupil is four. She doesn't fall. She'd like you to know that."],
-  npc:[["Snow on the Bondone. The whole office has a cold today, all at once."],["Down here Italian, up there German, and in two valleys Ladin. The cows understand everything."]]},
+  npc:[["Snow on the Bondone. The whole office has a cold today, all at once."],["Down here Italian, up there German, and in three valleys Ladin. The cows understand everything."]]},
  {n:'Venezia',reg:'Veneto',sz:3,lay:'canal',ground:'lagoon',q:['Cannaregio','Rialto','San Marco'],h:{w:['#d99a86','#e6c08a','#c98577','#ead9b4','#c9a7a0'],r:['#b0705c','#a86a58'],f:3,arch:1},
   site:["Arsenale",'gate'],church:['San Marco','marco'],hall:["Ca' Farsetti",'palace'],more:[['Campanile','campanile'],['Rialto','rialto']],
   inn:['Locanda ai Tre Gatti',110],eat:'Bacaro',shop:'Mercato di Rialto',saint:['San Marco','25 April'],game:'gondola',who:'Gondolier',say:["You want to row? Mind the vaporetto. It won't mind you."],

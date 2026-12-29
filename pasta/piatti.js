@@ -90,7 +90,7 @@ Strudel|d|o|cake:#c99a5b|142303||The dough must be thin enough to read a love le
 Zelten|d|o|round:#8a5c40|142204||Perhaps from 'selten', seldom: a Christmas bread so full of fruit that you could only afford it once a year.
 Canederli|p|p|balls:#d9bf94:3|420402|M|Bread dumplings with speck, in broth. In the same valley they are also called Knödel, and both are correct.
 Tortel di patate|a|f|round:#c99a52|321213||Grated potato, salt, a hot pan. The Val di Non has apples everywhere, and dreams of potatoes.
-Smacafam|a|o|block:#a8784a|421313|M|'Chase the hunger away': buckwheat and sausage, for Carnival. It does.
+Smacafam|a|o|block:#a8784a|421313|M|'Knock the hunger out': buckwheat and sausage, for Carnival. It does.
 Tirtlan|a|f|round:#d3a55a|321313|e|Fried rye rounds from the Val Pusteria, with spinach or sauerkraut. They come out faster than you can count.
 Strangolapreti|p|p|balls:#8a9c62:3|331402|ef|Stale bread, spinach, butter. 'Priest stranglers': in Trento they say the bishops of the Council couldn't stop eating them.
 Zuppa d'orzo|p|s|bowl:#c4a878|421203|M|Barley and smoked meat. Everybody who has ever come down from a mountain has loved it.
@@ -118,7 +118,7 @@ Folpetti|a|s|bowl:#a5524c|432103|m|Small octopuses from a stall in Padova, with 
 Radicchio alla griglia|a|g|leaf:#8a3448|230012||Treviso's winter flower, over the fire. Bitter, and it means it.
 Risi e bisi|p|s|mound:#dfe0a8:#8fae62|331401|ef|Rice and peas, served to the Doge on the day of San Marco. Too thick for a soup, too loose for a risotto, exactly right.
 Risotto all'Amarone|p|s|mound:#8a4a58:#6a3040|431402|f|Verona pours a bottle people keep for weddings into the rice. The rice turns purple, and so do the accountants.
-Sopa coada|p|o|bowl:#a8764c|430302|M|Treviso: pigeon and bread, brooding in a low oven for hours. 'Coada' means just that: hatched.
+Sopa coada|p|o|bowl:#a8764c|430302|M|Treviso: pigeon and bread, brooding in a low oven for hours. 'Coada' means hatched, say some. Hidden under the bread, say others.
 Baccalà alla vicentina|s|s|bowl:#e6d2a4|530401|m|Stockfish, onions, milk, and four hours or more. You may shake the pot. You may not stir it. There's a brotherhood that checks.
 Fegato alla veneziana|s|g|slices:#8a4a3c:#e3cf9f|441301|M|Liver and slow white onions. The onions take an hour, the liver takes three minutes. Then you run to the table.
 Pastissada de caval|s|s|bowl:#6a3a30|442302|M|Horse, wine and spices, from Verona. They date it to a battle in the year 489. There were many horses.
@@ -142,7 +142,7 @@ Gnocchi di susine|p|p|balls:#dcc08c:3|132402||A plum inside a potato dumpling, c
 Brovada e muset|s|s|bowl:#a8687a|423203|M|Sour turnips and a sausage made from the pig's snout. In January it makes complete sense.
 Boreto alla graisana|s|s|bowl:#d9c9a4|532102|m|Grado's fishermen: fish, garlic, vinegar, a lot of pepper. No tomato. It hadn't arrived yet, and wasn't missed.
 Ćevapčići|s|g|sticks:#8a4c38|431123|M|Small grilled sausages without a skin, raw onion next to them. The border is ten kilometres away. The grill never noticed.
-Presnitz|d|o|ring:#b07a44|142203||A pastry snake full of nuts and raisins. They say it won a prize for the visit of Sissi and Franz Joseph.
+Presnitz|d|o|ring:#b07a44|142203||A pastry snake full of nuts and raisins. Baked for the visit of Sissi, they say. Or for an emperor, twenty years earlier. It has been eaten anyway.
 Putizza|d|o|loaf:#7a5038|142303||Cut it, and there's a spiral of nuts, chocolate and rum. Trieste at Easter, and at Christmas, to be safe.
 Strucchi|d|f|crescent:#cf9f56|142213||Fried parcels from the Natisone valleys, with the filling of the gubana. The gubana for people who can't wait.
 Esse di Raveo|d|o|crescent:#d9b26c|130204||Biscuits in the shape of an S, from a village in Carnia with about four hundred people.
@@ -213,7 +213,7 @@ Fagiolina del Trasimeno|a|s|bowl:#c4b088|320203||A bean as big as a grain of ric
 Mazzafegati|a|g|sticks:#6a4034|442112|M|Liver sausages, with raisins, orange peel and pine nuts. Umbria eats sweet and salty without explaining.
 Impastoiata|p|s|mound:#e0b95a:#8a5a44|421304|o|Polenta and beans, one pot. Nobody has ever photographed it. Everybody has had seconds.
 Porchetta|s|o|slices:#c9927c:#a5643c|550213|M|A whole pig, boned, filled with wild fennel, tied and roasted overnight. You buy it from a van, in a roll.
-Palombacci alla ghiotta|s|g|steak:#7a4636:#5a342c|542103|M|Wood pigeons on the spit, over a dish that catches everything: wine, olives, sage. 'Ghiotta' means greedy. It's the name of the dish.
+Palombacci alla ghiotta|s|g|steak:#7a4636:#5a342c|542103|M|Wood pigeons on the spit, over a dish that catches everything: wine, olives, capers. The dish is called 'ghiotta', and that also means greedy.
 Trota del Nera al tartufo|s|g|fish:#c4a894|440202|mt|A trout from the cold river below Norcia, and what the woods above it have to offer.
 Torcolo di San Costanzo|d|o|ring:#d9ae62|141203||Perugia, 29 January. The girls look at the saint's portrait. If he winks, they'll marry this year. If not, there's cake.
 Rocciata|d|o|ring:#a8683c|142203||A coil of thin dough, apples, nuts and spice. It looks like a strudel that lost its way.
@@ -227,7 +227,7 @@ Olive all'ascolana|a|f|balls:#b9843f:9|531313|M|From Ascoli Piceno: big soft oli
 Moscioli di Portonovo|a|s|bowl:#4f5560|532102|m|Wild mussels, taken from the rocks under Monte Conero by divers. They'd like you to know that they aren't cozze.
 Crescia sfogliata|a|g|wrap:#dfc07a:#b5574a|330304||Urbino's flat bread, with lard and pepper and many layers. The dukes ate it, too. Theirs was no better.
 Galantina|a|k|slices:#e3c4a8:#d38a6a|421201|M|A chicken that has been emptied, filled, and put back. Whoever does it well gets invited to every wedding.
-Lumachelle|a|o|ring:#d3a55a|430303|f|Snails of cheese dough, from around Pesaro and Urbino. They leave a trail, too: crumbs.
+Lumachelle all'urbinate|p|p|!tube:rig|420302|M|Urbino's little ridged snails, in broth. They were invented at the court of the duke, they say. Everything in Urbino was.
 Ciavarro|p|s|bowl:#a87c52|321204||The last handfuls of last year's beans and grain, all in one pot, on the first of May. The new harvest is coming.
 Brodetto all'anconetana|s|s|bowl:#a5442f|543122|mo|Thirteen kinds of fish. Twelve apostles and one more, they say. In Ancona they count them.
 Coniglio in porchetta|s|o|steak:#c49068:#8fa06a|451103|M|A rabbit that would like to be a pig: wild fennel, garlic, salame. It gets away with it.
@@ -236,7 +236,7 @@ Fritto misto all'ascolana|s|f|balls:#cf9a4c:9|531313|M|Olives, artichokes, lamb 
 Frustingo|d|o|round:#4a3028|143204||Dried figs, nuts, chocolate, must. A Christmas cake with the weight of a paving stone.
 Calcioni|d|o|crescent:#d9ae62|332303|f|Pastry with pecorino, sugar and lemon. Sweet? Salty? The Marche has never decided.
 Cavallucci|d|o|crescent:#8a5a3c|142204||Small horses of dough around nuts, must and orange peel. You have to be told that they are horses.
-Bostrengo|d|o|cake:#8a5c3e|142303||Rice, chestnuts, figs, honey, and whatever else was in the cupboard. The Montefeltro wastes nothing.
+Bostrengo|d|o|cake:#8a5c3e|142303||Rice, stale bread, dried figs, walnuts, and whatever else was in the cupboard. The Montefeltro wastes nothing.
 Frascarelli|p|s|bowl:#efe0bc|320402|f|Flour sprinkled with water and rubbed between the hands. For new mothers, and for anyone who looks as if they need it.
 #Lazio
 Supplì|a|f|balls:#c08a45:3|432313|ofM|Break it in two and the mozzarella pulls a thread, like an old telephone. Hence 'al telefono'.
@@ -377,7 +377,7 @@ Calzoncelli|d|f|crescent:#c98f4a|141213||Fried pockets with chestnuts and chocol
 Strazzate materane|d|o|balls:#7a5a44:3|140305||Almonds, chocolate, a little coffee. 'Torn off', not shaped. They look like the rock of the Sassi.
 Grano dolce|d|s|bowl:#7a4a52|143204||Wheat, pomegranate, walnuts, dark must. For the second of November, when you set a place for those who aren't here.
 Tumact me tulez|p|p|!nest|532214|mo|Barile speaks Arbëresh, five hundred years after its people came from Albania. Tagliatelle, anchovy, breadcrumbs, walnuts.
-Manate|p|p|!strands:thick|532123|oM|A ring of dough, pulled and folded until it is thirty-two strings. They do it while talking.
+Manate|p|p|!strands:thick|532123|oM|A ring of dough, held between two fists and pulled like a skein of wool until it is all strings. They do it while talking.
 Rascatielli|p|p|!shell|432234|ok|'Scraped' with the fingers over a wooden board. With tomato, chili and fresh horseradish.
 #Calabria
 Stocco alla mammolese|s|s|bowl:#b25a42|532233|mok|Mammola, up in the mountains, is devoted to a fish from Norway. The spring water there is said to be the secret.
@@ -436,7 +436,7 @@ Pesce spada alla ghiotta|s|s|steak:#e8d6c6:#b5574a|543112|mo|Messina's swordfish
 Involtini di pesce spada|s|g|sticks:#c79a66|442113|m|Thin swordfish rolled around breadcrumbs, raisins and pine nuts, grilled between bay leaves.
 Pani ca' meusa|a|g|bun:#c0915a:#6b4a40|541313|fM|Palermo's spleen sandwich. 'Schietta', single, is plain. 'Maritata', married, comes with cheese.
 Caponata|a|s|bowl:#7b4a4e|344202|o|Sweet, sour, and never served hot. There are dozens of versions and one per mother.
-Cassata|d|w|cassata:#a8bf98|140501||Ricotta, green almond paste and candied fruit. The nuns made it for Easter, and in 1575 a synod of bishops called it something nobody could do without.
+Cassata|d|w|cassata:#a8bf98|140501||Ricotta, green almond paste and candied fruit. The nuns made it for Easter, and in 1575, they say, a synod of bishops had to deal with it. It didn't help.
 Panelle|a|f|diamond:#d9a948|331213||Chickpea fritters in a soft roll. Then they ask: lemon? Yes. Lemon.
 Crocchè|a|f|sticks:#cb8f3c|330313||Potato, mint, parsley. In Palermo they have a ruder name as well. The lady before you uses it.
 Sfincione|a|o|pizza:#b5563a|543203|omf|A thick, soft bread with onion, tomato, anchovy, caciocavallo. A three-wheeled van shouts for it all afternoon.
@@ -513,7 +513,7 @@ Nucatoli|d|o|crescent:#cfa46a|141204||Dried figs, almonds and honey in the shape
 'Mpanatigghi|d|o|crescent:#b98a58|230303|M|Modica: a biscuit with chocolate, almonds, and beef. They say the nuns felt sorry for the preachers in Lent, and hid it.
 Susumelle|d|o|diamond:#5a3a2c|130204||Honey and spice, under chocolate. On the coast of Calabria, and in Napoli, at Christmas, next to the crib.
 Divino amore|d|o|diamond:#e0a0a4|141302||Pink almond cakes, named after the convent in Napoli where they were made. 'Divine love', it says on the box.
-Dita degli apostoli|d|g|wrap:#f6ecd0:#fbf8f0|131401|f|'The fingers of the apostles': white crêpes filled with ricotta. In Puglia, at Carnival. There are usually more than twelve.
+Dita degli apostoli|d|g|wrap:#f6ecd0:#fbf8f0|131401|f|'The fingers of the apostles': white crêpes filled with ricotta. In Puglia, at Carnival or at Easter. There are usually more than twelve.
 Rame di Napoli|d|o|round:#4a3026|140302||From Catania, not Napoli: soft cocoa biscuits for the dead of November. One story says they're named after a copper coin.
 Sospiri di Bisceglie|d|w|dome:#f3cfd0|030401||'Sighs': sponge, custard, pink glaze. The nuns were baking for a wedding, they say, and the groom never came.
 Biscotti di San Martino|d|o|balls:#b9854c:3|130105||Aniseed, and so hard that they need Moscato. Palermo, 11 November, when the new wine is opened.

@@ -17,7 +17,7 @@ const F_SAY={
  Chiara:[["Their football has fifty-four players, and you may punch. I've read the rules. Twice.","I've found my people. Begin."]],
  Nico:[["Fifty-four men, one ball, and nobody has looked at the ball for half an hour. I'm never leaving.","Today I cook what the first pigeon looks at."],["The pigeon was wrong. Never trust a pigeon from Santa Croce."]],
  Bea:0,
- Ottavio:[["Santa Maria Novella. The train comes in, waits, and goes out backwards. I have done that nine thousand times.","There's a cathedral behind the station. Nobody ever told me how BIG. Shall we?"],["Forty years, and I never got out. Look at it."]],
+ Ottavio:[["Santa Maria Novella. The train comes in, waits, and goes out backwards. I have done that nine thousand times.","There's a cathedral ten minutes from the platform. Nobody ever told me how BIG. Shall we?"],["Forty years, and I never got out. Look at it."]],
  Fiamma:[["I asked a man to take my picture with the dome. He explained the dome to me. Two hours. I'm still crying.","No camera today. Just the plate. It feels like cooking with no clothes on."]],
  Gaspare:[["At Easter they send a rocket out of the cathedral, to blow up a cart. During Mass. I've asked for that at home. In vain.","Come. Before the bells start."]],
  Ada:[["They were here on the twenty-fourth of June. Both of them wrote it down. Two notebooks, the same day, and not one word the same.","Mine says: 'She sang.' What does yours say? ...Nothing? Then you had better win."]] };

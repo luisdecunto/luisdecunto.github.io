@@ -123,7 +123,7 @@ Baccalà alla vicentina|s|s|bowl:#e6d2a4|530401|m|Stockfish, onions, milk, and f
 Fegato alla veneziana|s|g|slices:#8a4a3c:#e3cf9f|441301|M|Liver and slow white onions. The onions take an hour, the liver takes three minutes. Then you run to the table.
 Pastissada de caval|s|s|bowl:#6a3a30|442302|M|Horse, wine and spices, from Verona. They date it to a battle in the year 489. There were many horses.
 Galani|d|f|rosette:#e3bd78|121114||Ribbons of Carnival dough. Every town has them, and every town has another name for them.
-Zaeti|d|o|round:#e0b040|131203||'Little yellow ones': cornmeal, raisins, a little lemon. Goldoni mentions them. So does every baker.
+Zaeti|d|o|round:#e0b040|131203||'Little yellow ones': cornmeal, raisins, a little lemon. Hard enough to need a glass of sweet wine. That may have been the idea.
 Fregolotta|d|o|round:#c9a062|130205||Treviso's cake of crumbs. You break it by hand, and nobody gets the piece they wanted.
 Casunziei|p|p|!halfmoon|232403|f|Cortina: beetroot inside, poppy seeds outside. The only pasta that blushes.
 Bigoli con l'anatra|p|p|!strands:thick|431303|M|You cook the bigoli in the broth of the duck. Then the duck comes, too.
@@ -512,7 +512,7 @@ Fedde del Cancelliere|d|w|shellp:#e3c48c|140401||'The Chancellor's...' slices, l
 Nucatoli|d|o|crescent:#cfa46a|141204||Dried figs, almonds and honey in the shape of an S. The word is from the Arabic for dried fruit, and the shape is from the convent.
 'Mpanatigghi|d|o|crescent:#b98a58|230303|M|Modica: a biscuit with chocolate, almonds, and beef. They say the nuns felt sorry for the preachers in Lent, and hid it.
 Susumelle|d|o|diamond:#5a3a2c|130204||Honey and spice, under chocolate. On the coast of Calabria, and in Napoli, at Christmas, next to the crib.
-Divino amore|d|o|diamond:#e0a0a4|141302||Pink almond cakes, named after the convent in Napoli where they were made. 'Divine love', it says on the box.
+Divino amore|d|o|diamond:#e0a0a4|141302||Pink almond cakes, named, they say, after the convent in Napoli where they were made. 'Divine love', it says on the box.
 Dita degli apostoli|d|g|wrap:#f6ecd0:#fbf8f0|131401|f|'The fingers of the apostles': white crêpes filled with ricotta. In Puglia, at Carnival or at Easter. There are usually more than twelve.
 Rame di Napoli|d|o|round:#4a3026|140302||From Catania, not Napoli: soft cocoa biscuits for the dead of November. One story says they're named after a copper coin.
 Sospiri di Bisceglie|d|w|dome:#f3cfd0|030401||'Sighs': sponge, custard, pink glaze. The nuns were baking for a wedding, they say, and the groom never came.
@@ -532,7 +532,7 @@ Wedding soup|p|s|bowl:#a9a868|431302|M|Nobody gets married in it. 'Maritata': th
 Milanesa a la napolitana|s|f|cutlet:#c4703c|532403|ofM|From neither Milano nor Napoli. The restaurant in Buenos Aires was called Nápoli. One evening a cutlet got burnt, and they covered it up.
 Chicken parmigiana|s|f|cutlet:#b5543c|532403|ofM|There were no good aubergines, but there was chicken, every day, as if every day were a feast. It was, compared.
 Cioppino|s|s|bowl:#a83f2c|543212|mo|San Francisco's fishermen came from Genova, and so did 'ciuppin'. It isn't what you'd get if you 'chip in'. But it's a nice story.
-Galeto al primo canto|s|g|steak:#c48a4a:#a5643c|551103|M|Southern Brazil: families from the Veneto used to catch small birds. Then it was forbidden, and they took chickens, before their first crow.
+Galeto al primo canto|s|g|steak:#c48a4a:#a5643c|551103|M|Southern Brazil: families from the Veneto used to catch small birds, they say. Then it was forbidden, and they took chickens, before their first crow.
 Rainbow cookies|d|o|block:#c94a48|140301||Three layers of almond, in green, white and red. Italian Americans baked their flag, so as not to forget it.
 Spumoni|d|w|block:#a9c08a|141501||Three flavours in one block: cherry, pistachio, chocolate. It left Napoli as spumone, and came through customs in the plural.
 Pan dulce|d|o|dome:#b9824a|143303||Christmas in Buenos Aires: thirty-four degrees, fireworks, and a panettone. Nobody would dream of leaving it out.`;

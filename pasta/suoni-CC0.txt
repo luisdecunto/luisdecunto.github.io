@@ -9,10 +9,12 @@ found in https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds
                                       glass, tick, coins, bubbles, water, rain (as hot oil), a hall, a train (with a metal thunk for the wheels), traffic
 
 The people talking in the background are ten voices of the open source speech engines SVOX Pico and eSpeak NG,
-all at the same time, saying nothing you could follow. The loudspeaker in linea.mp3 is SVOX Pico, and so
-are the people who shout in Palermo, Napoli, Roma and Milano. The car horns were written for this game.
+all at the same time, saying nothing you could follow. SVOX Pico also does
+the people who shout in Palermo, Napoli, Roma and Milano. The car horns were written for this game.
 
 The cicadas are a phone recording given to the game by its owner.
+
+linea.mp3 is not public domain: it is a recording of a real station announcement.
 
 The church bell was written for this game, sample by sample. The station chime, the sea, the birds, the crickets,
 the cowbells, the moped and the coffee machine are made in suoni.js.

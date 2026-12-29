@@ -76,3 +76,4 @@ input,textarea{font:16px/1.3 inherit;font-size:16px;width:100%;padding:12px;bord
 
 .lookc{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:48px;height:48px;border:0;background:none;font-size:23px;line-height:48px;padding:0;text-align:center;z-index:5}
 .tft{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:14px;color:var(--soft)}.tft .lk{font-size:14px}
+.skyi{width:1.15em;height:1.15em;vertical-align:-.24em;pointer-events:none}.lookc .skyi{width:23px;height:23px;vertical-align:middle}.ph .lookc .skyi{width:20px;height:20px}

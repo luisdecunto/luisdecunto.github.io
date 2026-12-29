@@ -311,7 +311,7 @@ Pizza fritta|a|f|crescent:#d9a348|431413|of|After the war there were no ovens. Y
 Mozzarella in carrozza|a|f|diamond:#dba64c|420513|f|'In a carriage': two slices of bread, the mozzarella sits inside. Then the carriage is fried.
 Caprese|a|k|slices:#fbf8f0:#b5574a|233301|of|Tomato, mozzarella, basil. No vinegar. If the tomato isn't good, have something else.
 Impepata di cozze|a|s|bowl:#4a4d58|531032|mk|Mussels and pepper. Nothing else, not even salt: the sea has already seen to that.
-Insalata di rinforzo|a|k|bowl:#e3dcb8|435002|m|Cauliflower, olives, anchovies, pickled peppers. 'Reinforcement': from Christmas to New Year you keep adding to it.
+Insalata di rinforzo|a|k|bowl:#e3dcb8|435002|m|Cauliflower, olives, anchovies, pickled peppers. 'Reinforcement': for a supper without meat, say some. Because you keep adding to it until New Year, say others.
 Casatiello|a|o|ring:#c9954e|540314|fM|Easter bread, lard, cheese, salame, and whole eggs on top under small crosses. For the picnic. For six people. For a week.
 'O pere e 'o musso|a|k|slices:#e3cbb0:#c99a8a|434014|M|Pig's trotter and calf's snout, cold, with lemon. The man shakes the salt out of a horn. That alone is worth it.
 Minestra maritata|p|s|bowl:#7f8f52|541203|M|A wedding, but between the greens and the meat. Napoli ate this before it ate maccheroni.
@@ -487,7 +487,7 @@ Epityrum|a|k|toast:#5a5a3c|443003|e|Chopped olives with vinegar, cumin, rue and 
 Aerovivanda|a|k|leaf:#c9a03f|242013||1932, the Futurists: olives, fennel and kumquat with the right hand, while the left strokes velvet, silk and sandpaper. A waiter sprays perfume on your neck.
 Puls|p|s|mound:#d9c49a:#8a6a4c|310403||Porridge of spelt. Before bread, this was Rome. The Greeks laughed at them for it. Then they stopped laughing.
 Lasagne medievali|p|p|!scrap:raw|440303|f|A book from the court of Napoli, about 1300: sheets of dough, cheese, spices. 'Eat them with a pointed stick.' Forks came later. So did tomatoes.
-Zanzarelli|p|s|bowl:#a9b56a|430302|f|Egg, cheese and bread in boiling broth. Maestro Martino wrote it down in the fifteenth century, clearly, for other cooks. He was the first who did.
+Zanzarelli|p|s|bowl:#a9b56a|430302|f|Egg, cheese and bread in boiling broth. Maestro Martino wrote it down in the fifteenth century, clearly, for other cooks. Hardly anybody had done that before.
 Isicia omentata|s|g|balls:#8a5440:3|543123|M|Minced meat, pepper, pine nuts and garum, in a net of fat, grilled. People call it the Roman burger. Apicius would've asked for more pepper.
 Pullus Numidicus|s|s|steak:#a5683c:#7a4a30|543143|kM|Chicken 'from Numidia', with dates, vinegar, honey, and a spice nobody has seen since Nero. You use the cousin of it.
 Ambrogino di polli|s|s|bowl:#c4925c|442303|M|Fourteenth century: chicken, almond milk, dates, prunes, cloves. Sweet and salty weren't on speaking terms yet, so they were still together.

@@ -7,9 +7,19 @@ const ic=(k,x)=>`<svg class="ic ${x||''}" viewBox="0 0 24 24" fill="${SI[k][0]}"
 const effIc=e=>Object.entries(e).filter(([,v])=>Math.abs(v)>=.5).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(([a,v])=>`<i class="ef ${v>0?'':'mn'}" role="img" aria-label="${v>0?(Math.abs(v)>=2?'much more':'more'):(Math.abs(v)>=2?'much less':'less')} ${SENSE[a].n.toLowerCase()}">${ic(a)}${v>0?(Math.abs(v)>=2?'++':'+'):(Math.abs(v)>=2?'−−':'−')}</i>`).join('');
 const topIc=p=>AX.map(a=>[a,p[a]-(a==='bit'?1.6:a==='hot'?-.4:0)]).sort((x,y)=>y[1]-x[1]).slice(0,2).map(q=>ic(q[0])).join('');
 Object.assign(SPEC,{aran:{n:'Arance',r:'Sicilia',e:{aci:1.8,aro:1.2},d:'In winter they go north by the lorry-load. In Ivrea they are thrown, not eaten.'}}); INGS.aran=undefined; delete INGS.aran;
+// The ones that cannot wait (see SHELF)
+Object.assign(SPEC,{
+ pres:{n:'Prescinsêua',r:'Liguria',e:{cre:1.4,aci:1.4},d:'Fresh curd, a little sour, hard to find outside Genova. It goes in the pies, and in the walnut sauce.'},
+ fass:{n:'Fassona, cut by hand',r:'Piemonte',e:{sav:1.6,cre:.8},d:'Raw beef, chopped with a knife. Eat it today.'},
+ squa:{n:'Squacquerone di Romagna',r:'Emilia-Romagna',e:{cre:2.6,aci:.6},d:'A cheese that cannot stand up. The piadina holds it.'},
+ chia:{n:'Chianina',r:'Toscana',e:{sav:2,bit:1},d:'White cattle, huge and old: the Etruscans knew them. The bistecca is this.'},
+ ric:{n:'Ricotta romana',r:'Lazio',e:{cre:2,sav:-.5,hot:-.5},d:"From the whey of sheep's milk, cooked a second time. Hence the name."},
+ fdl:{n:'Fior di latte',r:'Campania',e:{cre:2.2,sav:.5},d:"Mozzarella from cow's milk. Many pizzaioli in Napoli want this one: it drips less."},
+ bufa:{n:'Mozzarella di bufala',r:'Campania',e:{cre:2.6,aci:.4},d:'It was milk this morning. Put it in the fridge, and somebody will cry.'},
+ gamb:{n:'Gambero rosso di Mazara',r:'Sicilia',e:{sav:1.8,cre:1},d:'From the deep, and red before it sees any fire. Many never let it see any.'} });
 // ---------- What goes with what ----------
-const SEA_=['vongole','sepp','cola','bott'], CHEESE_=['parmigiano','font','tale','mont','pien','roma','cacv','brrt','fior'];
-const PAIRS=[['basilico','pomodori'],['marz','basilico'],['pra','parmigiano'],['guan','roma'],['guan','uova'],['roma','uova'],['cime','peperoncino'],['cime','moll'],['vern','vongole'],['limo','vongole'],['cola','limo'],['bott','limo'],['ndu','trop'],['spec','rafa'],['spec','mont'],['radi','tale'],['radi','nocc'],['mort','pist'],['bals','parmigiano'],['brrt','marz'],['alba','uova'],['alba','font'],['norc','agli'],['fino','sepp'],['cast','ciau'],['nave','pien'],['crus','moll'],['crus','cacv'],['tagg','marz'],['tagg','vongole'],['aran','fino'],['burr','nave'],['font','nocc'],['vent','roma'],['brov','mort'],['fior','nave'],['miso','burr'],['yuzu','vongole']];
+const SEA_=['vongole','sepp','gamb','cola','bott'], CHEESE_=['parmigiano','font','tale','mont','pien','roma','cacv','brrt','fior','squa','fdl','bufa','ric','pres'];
+const PAIRS=[['basilico','pomodori'],['marz','basilico'],['pra','parmigiano'],['guan','roma'],['guan','uova'],['roma','uova'],['cime','peperoncino'],['cime','moll'],['vern','vongole'],['limo','vongole'],['cola','limo'],['bott','limo'],['ndu','trop'],['spec','rafa'],['spec','mont'],['radi','tale'],['radi','nocc'],['mort','pist'],['bals','parmigiano'],['brrt','marz'],['alba','uova'],['alba','font'],['norc','agli'],['fino','sepp'],['cast','ciau'],['nave','pien'],['crus','moll'],['crus','cacv'],['tagg','marz'],['tagg','vongole'],['aran','fino'],['burr','nave'],['font','nocc'],['vent','roma'],['brov','mort'],['fior','nave'],['miso','burr'],['yuzu','vongole'],['pres','pra'],['fass','alba'],['squa','mort'],['chia','agli'],['ric','pist'],['ric','aran'],['fdl','pomodori'],['fdl','basilico'],['bufa','marz'],['bufa','basilico'],['gamb','limo'],['gamb','pist']];
 const pairsIn=ex=>PAIRS.filter(p=>ex.includes(p[0])&&ex.includes(p[1]));
 const clashIn=ex=>{ const s=ex.find(k=>SEA_.includes(k)), c=ex.find(k=>CHEESE_.includes(k)); return s&&c?[s,c]:null; };
 const chemistry=me=>{ const ex=me.ex||[]; let v=Math.min(2,pairsIn(ex).length)*.7; if(clashIn([...ex,...(SP[me.sp].types.includes('mare')?['vongole']:[])])) v-=1.3; if(oddIn(me)) v-=1.4; return v; };

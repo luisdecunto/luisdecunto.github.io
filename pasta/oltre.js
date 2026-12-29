@@ -31,7 +31,7 @@ Object.assign(SPEC,{
  mand:{n:'Mandorle di Avola',r:'Conventi',e:{cre:1,bit:1.2},d:'Flat, pointed, and first in flower, in January, when everything else is still asleep.'}, zagr:{n:"Acqua di fiori d'arancio",r:'Conventi',e:{aro:2.4,aci:.3},d:'Orange blossom, distilled. Three drops, and there is a wedding in the kitchen.'},
  chim:{n:'Chimichurri',r:'Oltremare',e:{aci:1.8,aro:1.4},d:'Parsley, garlic, oregano, vinegar. It moved in with the Italians, and never moved out.'}, dulc:{n:'Dulce de leche',r:'Oltremare',e:{cre:2.6,aci:-1},d:'Milk and sugar, cooked until they are caramel. Somebody forgot the pot, they say. Always somebody.'} });
 const PRICE_X={};
-Object.assign(PRICE_X,{capp:9,tonn:32,garu:16,lase:18,mand:9,zagr:12,chim:7,dulc:8});
+Object.assign(PRICE_X,{capp:9,tonn:32,garu:16,lase:18,mand:9,zagr:12,chim:7,dulc:8,pres:7,fass:16,squa:9,chia:20,ric:6,fdl:7,bufa:11,gamb:24});
 PAIRS.push(['capp','tonn'],['capp','vongole'],['garu','lase'],['mand','zagr'],['zagr','aran'],['mand','nocc'],['dulc','nocc'],['chim','trop']); SEA_.push('tonn','garu');
 Object.assign(HOUSES,{
  'Isole minori':{n:'Da Battistina al Porto',t:[4.6,3.4,3,1.6,1,3],b:'Salt, bay leaf, and something sharp.'}, 'Ieri':{n:'Thermopolium di Flavia',t:[4,4,2.4,2.4,1,2.6],b:'Sweet and salty on one spoon.'}, 'Conventi':{n:'La Ruota di San Carlo',t:[1.4,4,1.6,4.4,0,1.6],b:'Almond, blossom, silence.'}, 'Oltremare':{n:'Cantina Parodi',t:[4.8,3,2.4,4.4,1,2.6],b:'More. And then a bit more.'} });
@@ -60,7 +60,7 @@ for(const q of [['Isole minori',1738,'Ligurians from Africa found Carloforte','C
 const hasWon=i=>ISX(i)?(S.bx||[]).includes(i):S.badges.includes(i), winAt=i=>{ if(ISX(i)) (S.bx=S.bx||[]).push(i); else S.badges.push(i); };
 const xOpen=t=>!!XP[t]&&goalGot(XP[t].goal), xHere=i=>Object.keys(XP).map(Number).filter(t=>XP[t].from.includes(i));
 // Which ingredients a rule allows, and what does not belong in a dessert
-const okIng=(k,R0)=>!(R0.keep&&SHELF[k])&&!(R0.old&&NEWWORLD.includes(k)), SWEETOK=['acqua','uova','nocc','burr','limo','aran','pist','nave','bals','mand','zagr','dulc','yuzu','tint','moll','pien','fior','brrt','roma','basilico','pra'], oddIn=me=>SP[me.sp].course==='d'?(me.ex||[]).find(k=>!SWEETOK.includes(k)):null;
+const okIng=(k,R0)=>!(R0.keep&&SHELF[k])&&!(R0.old&&NEWWORLD.includes(k)), SWEETOK=['acqua','uova','nocc','burr','limo','aran','pist','nave','bals','mand','zagr','dulc','yuzu','tint','moll','pien','fior','brrt','ric','roma','basilico','pra'], oddIn=me=>SP[me.sp].course==='d'?(me.ex||[]).find(k=>!SWEETOK.includes(k)):null;
 // The menu of a contest with several plates
 const MENU=['a','p','s','d','p'];
 // ---------- Going there and coming back ----------

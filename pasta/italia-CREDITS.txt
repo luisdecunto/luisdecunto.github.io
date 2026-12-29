@@ -1,0 +1,23 @@
+italia.mp3: sounds recorded in Italy
+
+Each part is a piece of a longer recording: cut, made mono, with less noise, and louder or softer.
+The recordings belong to the people who made them and keep the licence they chose. That licence is on each page.
+
+From freesound.org (page: freesound.org/s/ and the number)
+  578447  michelefalleri  Restaurant ambience                                  the trattoria
+  745625  airtotem        Ambient bar, counter, south Italy                    the bar
+  745626  airtotem        Ambient bar, tables, south Italy                     the restaurant
+  737456  peter1955       Calling railway crossing and passing train, Ravenna  on the road
+  737460  peter1955       Street sounds and bells, Pisa                        bells in Toscana
+  752542  iscence         Firetruck passing in Milan                           the big cities
+  816058  unxpctd         Noon on the Piazza del Popolo, Montalcino            small towns, and their bells
+  831384  sheyvan         Italy train announcement speaker                     stations
+  854368  shuhmi          Train passing by with rail clack                     the train that does not stop
+
+From Wikimedia Commons (page: commons.wikimedia.org/wiki/File: and the name)
+  GlockenSMarco.ogg         Mafs, public domain                                Venezia
+  Barking_dog_in_Rome.ogg   Nicholas Gemini, CC BY-SA 3.0                      a dog
+                            creativecommons.org/licenses/by-sa/3.0
+
+If one of these is yours and you want it out, or credited in another way, open an issue at
+github.com/luisdecunto/luisdecunto.github.io

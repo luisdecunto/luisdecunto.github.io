@@ -4,7 +4,7 @@ const SI={ sav:['#8a7f6c','<path d="M8 9h8l1.5 11h-11z"/><path d="M8.5 7.5a3.5 3
  coin:['#c0963f','<circle cx="12" cy="12" r="9"/>'], bed:['#577b99','<path d="M3 6h3v6h15v7h-3v-3H6v3H3z"/>'], seal:['#b5574a','<circle cx="12" cy="10" r="7"/><path d="M8 15l-2 7 6-3 6 3-2-7z"/>'], pair:['#b5574a','<path d="M12 20C3 13 4 5 8.500 5 11 5 12 7.500 12 7.500S13 5 15.500 5C20 5 21 13 12 20z"/>'], clash:['#8a8f90','<path d="M13 2 5 14h6l-1 8 9-13h-6z"/>'] };
 const ic=(k,x)=>`<svg class="ic ${x||''}" viewBox="0 0 24 24" fill="${SI[k][0]}">${SI[k][1]}</svg>`;
 // The effect of an ingredient or technique, as pictures with a plus or a minus
-const effIc=e=>Object.entries(e).filter(([,v])=>Math.abs(v)>=.5).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(([a,v])=>`<i class="ef ${v>0?'':'mn'}">${ic(a)}${v>0?(Math.abs(v)>=2?'++':'+'):(Math.abs(v)>=2?'−−':'−')}</i>`).join('');
+const effIc=e=>Object.entries(e).filter(([,v])=>Math.abs(v)>=.5).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(([a,v])=>`<i class="ef ${v>0?'':'mn'}" role="img" aria-label="${v>0?(Math.abs(v)>=2?'much more':'more'):(Math.abs(v)>=2?'much less':'less')} ${SENSE[a].n.toLowerCase()}">${ic(a)}${v>0?(Math.abs(v)>=2?'++':'+'):(Math.abs(v)>=2?'−−':'−')}</i>`).join('');
 const topIc=p=>AX.map(a=>[a,p[a]-(a==='bit'?1.6:a==='hot'?-.4:0)]).sort((x,y)=>y[1]-x[1]).slice(0,2).map(q=>ic(q[0])).join('');
 Object.assign(SPEC,{aran:{n:'Arance',r:'Sicilia',e:{aci:1.8,aro:1.2},d:'In winter they go north by the lorry-load. In Ivrea they are thrown, not eaten.'}}); INGS.aran=undefined; delete INGS.aran;
 // ---------- What goes with what ----------
@@ -35,8 +35,8 @@ function seatJury(n,reg,not,all){ const T_=j=>j.q&&HABIT[j.q].turn?1:0, L=JUDGES
 const judgeOf=n=>JUDGES.find(j=>j.n===n);
 // What you know of somebody, as pictures. '?' for what is still missing
 const HSHORT={stuffed:'stuffed',long:'long',short:'short',plain:'plain',rich:'dressed',local:'local',fresh:'fresh',sea:'sea',nofish:'no fish',purist:'only local',curious:'exotic',hurry:'quick',hands:'technique',bare:'nothing added',memory:'remembers',against:'contrary',follow:'follows',strict:'cooking',easy:'relaxed',friend:'a cousin',skill:'practice'};
-const chips=j=>{ const K=knowOf(j).k, T_=traits(j), out=[]; for(const [k] of T_){ if(!K[k]) continue; if(k[1]===':') out.push(`<i class="tch ${k[0]==='h'?'no':''}">${ic(k.slice(2))}${k[0]==='h'?'−':'+'}</i>`); else if(k==='q') out.push(`<i class="tch tx">${HSHORT[j.q]}</i>`); } const miss=T_.filter(([k])=>k!=='g'&&!K[k]).length; return `<span class="tcs">${out.join('')}${miss?`<i class="tch q">?</i>`:''}</span>`; };
-const stripJ=(J,o)=>`<div class="jst n${J.length}">${J.map((j,i)=>`<div class="${o&&o.camp?(i<3?'cA':i<6?'cB':'cP'):''} ${o&&o.head&&!i?'hd':''}">${jface(j)}${chips(j)}</div>`).join('')}</div>`;
+const chips=j=>{ const K=knowOf(j).k, T_=traits(j), out=[]; for(const [k] of T_){ if(!K[k]) continue; if(k[1]===':') out.push(`<i class="tch ${k[0]==='h'?'no':''}" role="img" aria-label="${k[0]==='h'?'does not like':'likes'} ${SENSE[k.slice(2)]?SENSE[k.slice(2)].n.toLowerCase():''}">${ic(k.slice(2))}${k[0]==='h'?'−':'+'}</i>`); else if(k==='q') out.push(`<i class="tch tx">${HSHORT[j.q]}</i>`); } const miss=T_.filter(([k])=>k!=='g'&&!K[k]).length; return `<span class="tcs">${out.join('')}${miss?`<i class="tch q" role="img" aria-label="something you do not know yet">?</i>`:''}</span>`; };
+const stripJ=(J,o)=>`<div class="jst n${J.length}">${J.map((j,i)=>`<div class="${o&&o.camp?(i<3?'cA':i<6?'cB':'cP'):''} ${o&&o.head&&!i?'hd':''}" role="group" aria-label="${esc(j.n)}">${jface(j)}${chips(j)}</div>`).join('')}</div>`;
 // ---------- The clock in the kitchen: it runs while you put a plate together, and then it goes out as it is ----------
 const KC={on:0,left:0,all:0,over:0};
 // Less and less: the first time a minute, at the end of the road two thirds of it. The long way is tighter, and some rules change it

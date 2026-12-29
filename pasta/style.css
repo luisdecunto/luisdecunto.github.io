@@ -191,3 +191,4 @@ button.fe{width:100%;background:none;border:0;border-top:1px solid var(--line);t
 @media (max-height:420px){.ph:has(~ .pb .ktell){min-height:44px;padding-top:4px;padding-bottom:4px}.pb:has(.ktell) .kfire .spr.big,.pb:has(.ktell) .kfire p{display:none}.pb:has(.ktell) #oven,.pb:has(.ktell) #brd,.pb:has(.ktell) #bwl{height:100px}}
 @media (max-height:340px){#title>div:first-child{display:none}}
 @media (max-height:700px){.cmp .rad{height:144px}.pb:has(.hs) .hs .ing{padding-top:4px;padding-bottom:4px}}
+#panel:focus,#dlg:focus,#title:focus{outline:none}#goal:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.hw{white-space:nowrap}.again{display:block;margin:14px auto 0;background:none;border:0;color:var(--soft);text-decoration:underline;text-underline-offset:4px;font-size:14.5px;padding:8px}

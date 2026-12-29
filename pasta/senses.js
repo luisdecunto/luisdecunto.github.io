@@ -30,7 +30,7 @@ const SPEC={ // id: name, region, effect, a word about it
  bott:{n:'Bottarga di Cabras',r:'Sardegna',e:{sav:2.8,bit:.4},d:'Mullet roe, pressed and dried. The sea, in slices.'}, fior:{n:'Fiore sardo',r:'Sardegna',e:{sav:1.8,aro:1},d:'Smoked in the hut where the shepherd sleeps.'},
  pist:{n:'Pistacchio di Bronte',r:'Sicilia',e:{cre:1.2,aro:1.2,bit:.8},d:'Harvested every other year, by hand, on lava.'}, fino:{n:'Finocchietto selvatico',r:'Sicilia',e:{aro:2.2,aci:.5},d:'From the side of the road. Everyone has their own side.'} };
 const effOf=k=>SPEC[k]?SPEC[k].e:EFFECT[k]||{}, ingName=k=>k==='acqua'?'Cooking water':INGS[k]||(SPEC[k]?SPEC[k].n:k), specsOf=reg=>Object.keys(SPEC).filter(k=>SPEC[k].r===reg);
-const effTxt=k=>Object.entries(effOf(k)).filter(([,v])=>Math.abs(v)>=.5).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,2).map(([a,v])=>`${v>0?'+':'−'} ${SENSE[a].n.toLowerCase()}`).join(', ');
+const effTxt=k=>Object.entries(effOf(k)).filter(([,v])=>Math.abs(v)>=.5).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(([a,v])=>`${v>0?'+':'−'} ${SENSE[a].n.toLowerCase()}`).join(', ');
 // A finished plate. cook: good, almost, early, late (or nothing yet)
 const COOKFX={good:{bit:.6},almost:{},early:{bit:1.6,cre:-.6},late:{bit:-2,cre:.3}};
 function plate(sp,extras,cook){ const p=Object.assign({},dishProfile(sp)); for(const k of extras||[]) for(const a in effOf(k)) p[a]+=effOf(k)[a]; for(const a in COOKFX[cook]||{}) p[a]+=COOKFX[cook][a]; for(const a of AX) p[a]=clamp(p[a],0,5); return p; }

@@ -6,10 +6,11 @@ found in https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds
   Ben Burnes, abstractionmusic.com    pages, pen, book tap, bowls, cutlery, thunk, knife (as a whisk), a street
   Kenney, kenney.nl                   chop, door, coins, cards
   "100 CC0 SFX", "30 CC0 SFX loops", "40 CC0 water sounds", "80 CC0 RPG SFX"
-                                      glass, tick, coins, bubbles, water, rain (as hot oil), a hall, a train (with a metal thunk for the wheels)
+                                      glass, tick, coins, bubbles, water, rain (as hot oil), a hall, a train (with a metal thunk for the wheels), traffic
 
 The people talking in the background are ten voices of the open source speech engines SVOX Pico and eSpeak NG,
-all at the same time, saying nothing you could follow. The loudspeaker in linea.mp3 is SVOX Pico.
+all at the same time, saying nothing you could follow. The loudspeaker in linea.mp3 is SVOX Pico, and so
+are the people who shout in Palermo, Napoli, Roma and Milano. The car horns were written for this game.
 
 The cicadas are a phone recording given to the game by its owner.
 

@@ -11,5 +11,7 @@ found in https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds
 The people talking in the background are ten voices of the open source speech engines SVOX Pico and eSpeak NG,
 all at the same time, saying nothing you could follow. The loudspeaker in linea.mp3 is SVOX Pico.
 
+The cicadas are a phone recording given to the game by its owner.
+
 The church bell was written for this game, sample by sample. The station chime, the sea, the birds, the crickets,
 the cowbells, the moped and the coffee machine are made in suoni.js.

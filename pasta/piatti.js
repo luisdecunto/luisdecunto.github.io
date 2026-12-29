@@ -209,7 +209,7 @@ Torta al testo|a|g|wrap:#e3cda0:#8fa06a|320203||Flat bread baked on a round ston
 Gobbi alla parmigiana|a|o|block:#b5604a|432403|of|'Hunchbacks' are cardoons, bent over and covered with earth so that they stay white.
 Torta di Pasqua al formaggio|a|o|dome:#d9a850|430303|f|Easter morning, half past eight: cheese bread, salame, boiled eggs, red wine. And then you go to Mass, or to bed.
 Frittata al tartufo|a|g|round:#cdb052|350402|t|Norcia, six eggs, one black truffle. Don't add anything. No, not even that.
-Fagiolina del Trasimeno|a|s|bowl:#c4b088|320203||A bean as big as a grain of rice, in every colour. The Etruscans grew it. It almost disappeared in the 1950s.
+Fagiolina del Trasimeno|a|s|bowl:#c4b088|320203||A bean as big as a grain of rice, in every colour. The Etruscans already grew it, they say. After the 1950s it almost disappeared.
 Mazzafegati|a|g|sticks:#6a4034|442112|M|Liver sausages, with raisins, orange peel and pine nuts. Umbria eats sweet and salty without explaining.
 Impastoiata|p|s|mound:#e0b95a:#8a5a44|421304|o|Polenta and beans, one pot. Nobody has ever photographed it. Everybody has had seconds.
 Porchetta|s|o|slices:#c9927c:#a5643c|550213|M|A whole pig, boned, filled with wild fennel, tied and roasted overnight. You buy it from a van, in a roll.
@@ -307,7 +307,7 @@ Struffoli|d|f|balls:#d3963f:9|130305||Small fried balls of dough, held together 
 Pastiera|d|o|lattice:#d3a05a|140402||Napoli at Easter: ricotta, wheat and orange flower. It must be made days before, and nobody may touch it.
 Polpo alla luciana|s|s|bowl:#a24a3a|543123|mo|Named after the fishermen of Santa Lucia, in Napoli. The octopus cooks in its own water, with the lid on.
 Capitone|s|f|eel:#6b5a44|520413|m|The big female eel of Christmas Eve in Napoli. Floured, fried, and eaten with lemon. It should be bought alive. It usually tries to leave.
-Pizza fritta|a|f|crescent:#d9a348|431413|of|After the war there were no ovens. You ate today, and paid in eight days. Sophia Loren sold it in a film.
+Pizza fritta|a|f|crescent:#d9a348|431413|of|After the war there were hardly any ovens left. You ate today, and paid in eight days. Sophia Loren sold it in a film.
 Mozzarella in carrozza|a|f|diamond:#dba64c|420513|f|'In a carriage': two slices of bread, the mozzarella sits inside. Then the carriage is fried.
 Caprese|a|k|slices:#fbf8f0:#b5574a|233301|of|Tomato, mozzarella, basil. No vinegar. If the tomato isn't good, have something else.
 Impepata di cozze|a|s|bowl:#4a4d58|531032|mk|Mussels and pepper. Nothing else, not even salt: the sea has already seen to that.
@@ -398,7 +398,7 @@ Capra alla vutana|s|s|bowl:#7a3a2c|542133|okM|Goat, the way they do it in Bova, 
 Tartufo di Pizzo|d|w|balls:#4a3228:3|140501||A ball of hazelnut ice cream with a liquid chocolate heart, shaped by hand. They say there weren't enough moulds for a wedding.
 Crocette di fichi|d|o|star:#7d5238|141103||Four dried figs, crossed, with walnuts inside, baked. Cosenza sends them out into the world every December.
 Mostaccioli di Soriano|d|o|star:#a5683a|130105||Honey biscuits in the shape of hearts, fish, saints and horses. You don't always eat them. Sometimes you make a vow with one.
-Cuzzupa|d|o|ring:#d3a35a|130303||Easter bread with whole eggs in it. The mother-in-law counts the eggs. An odd number, and the more, the better you're doing.
+Cuzzupa|d|o|ring:#d3a35a|130303||Easter bread with whole eggs in it. It goes to the fiancé, and the eggs are a message. Nine: the wedding is a long way off. Seven: it's this year. Buy a suit.
 Torrone di Bagnara|d|w|block:#8a5a3c|140205||Toasted almonds, honey, cloves and cinnamon, cooked until it's the colour of a monk. Glazed with sugar or cocoa.
 Nacatole|d|f|rosette:#d9ac5c|141114||Fried pastry with aniseed, from the Locride. They used to be made for weddings, by all the women on the street.
 Struncatura|p|p|!strands:flat|541135|mk|The sweepings of the mill, officially for animals, sold under the counter. Anchovy, chili, breadcrumbs. Now it costs more than the others.
@@ -475,7 +475,7 @@ Baci panteschi|d|f|rosette:#dba850|030414|f|Two fried flowers, ricotta between t
 Pane cunzato|a|k|pizza:#c46a44|443103|omf|Salina: a round of toasted bread with tomato, capers, tuna, baked ricotta. As big as the plate. Bigger.
 Nacatuli eoliani|d|o|crescent:#e6cf9a|141203||Lipari at Christmas: thin dough, cut like lace, around almonds, mandarin and cinnamon.
 Zuppa di lenticchie di Ustica|p|s|bowl:#5f4a3c|331203||The smallest lentils in Italy, from black lava. Donkeys did the threshing. They still help, when they feel like it.
-Polpette di tonno|s|f|balls:#8a5548:3|542213|m|Favignana, once the largest tuna works in the Mediterranean. Mint, raisins, pine nuts. The factory is a museum. The meatballs aren't.
+Polpette di tonno|s|f|balls:#8a5548:3|542213|m|Favignana, once one of the largest tuna works in the Mediterranean. Mint, raisins, pine nuts. The factory is a museum. The meatballs aren't.
 Gurguglione|a|s|bowl:#a5744a|333203|o|Elba's summer: peppers, aubergines, courgettes. The miners ate it in Rio, and then went back down.
 Schiaccia briaca|d|o|round:#a5524c|142204||'Drunken' cake from Elba, red with aleatico, full of nuts. No yeast and no eggs: it was made for long journeys.
 Bussolà|d|o|ring:#e3c060|130303||Burano's yellow rings. The fishermen's wives baked them, because they kept. They put them in the linen drawer, too, for the smell.

@@ -71,3 +71,6 @@ const eliaTxt=()=>{ const e=eliaAt(), me=meAt(); return eliaRaw()>19?'Elia is in
 // Somebody has been here before you and bought the best: the dearest thing from the region costs more until you have won
 const beenHere=i=>i<eliaAt()&&!S.badges.includes(i), snapped=i=>beenHere(i)?specsOf(regOf(i)).sort((a,b)=>basePrice(b)-basePrice(a))[0]:null;
 function raceBar(){ const L=needL(), n=L.length, e=Math.min(n-1,eliaK()), me=Math.min(n-1,doneN()), at=k=>(k+.5)*100/n; return `<div class="race">${L.map(k=>`<i class="${hasWon(k)?'on':''}"></i>`).join('')}<span style="left:${at(e)}%">${pfTag('Elia')}</span><span class="me" style="left:${at(me)}%">${pfTag('You')}</span></div>`; }
+// ---------- Rain ----------
+// About one day in seven, for a whole region, and never on a festival. It changes nothing but the sound and the look of the street
+function rainy(){ if(window.RAIN!==undefined) return !!window.RAIN; if(!S||!map||S.day<3||map.league) return false; const i=regHereI(); return i>=0&&hash(hash(S.seed,S.day*7),i)%7===0&&!(CITY[i]&&festeAt(i).length); }

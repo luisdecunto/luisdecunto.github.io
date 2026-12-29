@@ -3,3 +3,4 @@ window.FX=o=>{ o=Object.assign({short:1,won:[],seen:[0],at:0,money:100,dishes:['
 window.wait_=ms=>new Promise(r=>setTimeout(r,ms));
 // Tap through whatever is said until f() is true. pick: what to do with a question, by its text
 window.until=async(f,pick,ms)=>{ const t0=Date.now(); while(Date.now()-t0<(ms||8000)){ if(f()) return true; if(!$('#dlg').hidden){ const o=[...$('#dopts').children]; if(o.length){ const k=pick?pick($('#dtext').innerText,o.map(b=>b.innerText)):0; o[k||0].click(); } else dlgNext&&dlgNext(); } await wait_(15); } return !!f(); };
+window.RAIN=0;

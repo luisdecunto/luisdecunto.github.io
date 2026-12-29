@@ -14,6 +14,17 @@ From freesound.org (page: freesound.org/s/ and the number)
   816058  unxpctd         Noon on the Piazza del Popolo, Montalcino            small towns, and their bells
   831384  sheyvan         Italy train announcement speaker                     stations
   854368  shuhmi          Train passing by with rail clack                     the train that does not stop
+  321627  extrafonia      Single bell                                          church bells
+  786665  matthiasmorgenroth  Market, Cagliari                                 markets
+  843240  nicotep         Trieste, mercato coperto                             markets
+  706254  timmydes        Fish market, Siracusa                                markets, and the shouts of the big cities
+  344795  lg              Milano, Duomo                                        the metro
+  459338  rtb45           Youthful crowd, Piazza del Duomo, Milan              the big cities
+  428401  soundsexciting  Train announcement in Italian and English            the station of Firenze
+  151928  danielschio     Pioggia, Schio                                       rain
+
+From two short clips on social media (authors not known to us)
+  A station announcement, Verona to Bologna, and a few shouts in a street
 
 From Wikimedia Commons (page: commons.wikimedia.org/wiki/File: and the name)
   GlockenSMarco.ogg         Mafs, public domain                                Venezia

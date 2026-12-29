@@ -295,10 +295,10 @@ Pizza e minestra|p|o|bowl:#a5a05a|331204|e|The 'pizza' is maize bread, crumbled 
 Zuppa alla santé|p|s|bowl:#d9b878|530303|fM|Agnone at Christmas: broth, tiny meatballs, fried bread, caciocavallo. 'Santé', because the French were here, or because it does you good.
 Pezzata|s|s|bowl:#8a5a42|542103|M|Mutton in a cauldron, from Capracotta, at more than 1,400 metres. For a sheep that broke its leg on the way south.
 Torcinelli|s|g|sticks:#7a4434|541123|M|Lamb offal, tied up in its own gut and grilled. The queue is a hundred metres long, and nobody discusses the recipe.
-Baccalà arracanato|s|o|cutlet:#cfa060|442213|m|Salt cod under breadcrumbs, with olives and raisins. 'Arracanato' is gratinated, more or less. Christmas Eve.
+Baccalà arracanato|s|o|cutlet:#cfa060|442213|m|Salt cod under breadcrumbs, with olives and raisins. 'Arracanato' has oregano in it: the word, and the cod. Christmas Eve.
 Ostie ripiene|d|w|round:#f6efe0|140304||Two white wafers, walnuts and honey between them. They say a nun put her spoon down on one by accident.
 Cauciuni|d|f|crescent:#d3a050|140313||Chickpeas again, with honey and cinnamon. Fried. In Molise a chickpea can become anything.
-Picellati|d|o|crescent:#c49a5e|142203||Half-moons with must, nuts and orange peel, for Christmas and for people coming home.
+Picellati|d|o|crescent:#c49a5e|142203||Baked half-moons with sour cherry jam inside. In dialect they are 'pečelàt', and the jam is still hot when you burn yourself.
 Pigna|d|o|dome:#e3c078|130303||A tall Easter cake, full of eggs. The whole street's went into the same oven, each with a mark on it.
 Tacozze e fagioli|p|p|!scrap:raw|421203|M|Rough little squares with beans. 'Tacozze' are patches. The trousers had them, too.
 #Campania
@@ -327,7 +327,7 @@ Torta caprese|d|o|cake:#5a3c2e|140402||Chocolate and almonds. The baker forgot t
 Delizia al limone|d|w|dome:#f3e3a0|044501||A lemon that has become a cloud. Sorrento, 1978. We know exactly who, for once: Carmine Marzuillo.
 Roccocò|d|o|ring:#a5703c|140105||Christmas rings of almond and spice, hard as Vesuvio. Dip them, or see a dentist.
 Zeppole di San Giuseppe|d|f|rosette:#d9a552|031512||A ring of fried dough, custard, one sour cherry. 19 March. There's always a queue, and somebody always says it's shorter next door.
-Coviglia al caffè|d|w|glass:#b58c62|150500||A small cup of frozen coffee cream. Once in a silver goblet, now in plastic. It doesn't mind.
+Coviglia al caffè|d|w|glass:#b58c62|150500||A small cup of frozen coffee cream. The word comes from Spain, and was first the name of the cup. Now the cup is plastic. It doesn't mind.
 Frittata di maccheroni|a|f|round:#c98c42|431314|f|Yesterday's pasta, fried like a cake. It goes to the beach, wrapped in foil. The lifeguard has some, too.
 Vermicelli alle vongole|p|p|!strands:round|532123|m|With tomato or without: in Napoli you can lose friends over this. Never with cheese. That one is settled.
 Pasta patate e provola|p|s|bowl:#e3c47a|430502|f|Pasta AND potatoes. It must be 'azzeccata', stuck together. Every pasta end in the drawer goes in.
@@ -473,18 +473,18 @@ Insalata pantesca|a|k|bowl:#cbb46a|434002|mo|Potatoes, tomatoes, red onion, and 
 Ciakiciuka|a|s|bowl:#b5503a|333223|ok|Pantelleria is closer to Tunisia than to Sicily, and it's called shakshuka there. Aubergine, peppers, tomato.
 Baci panteschi|d|f|rosette:#dba850|030414|f|Two fried flowers, ricotta between them. The iron has the shape of a snowflake. It has never snowed.
 Pane cunzato|a|k|pizza:#c46a44|443103|omf|Salina: a round of toasted bread with tomato, capers, tuna, baked ricotta. As big as the plate. Bigger.
-Nacatuli eoliani|d|o|crescent:#e6cf9a|141203||Lipari at Christmas: thin dough, cut like lace, around almonds, mandarin and cinnamon.
+Nacatuli eoliani|d|o|crescent:#e6cf9a|141203||Lipari at Christmas: thin dough, cut like lace, around almonds, citrus peel and cinnamon.
 Zuppa di lenticchie di Ustica|p|s|bowl:#5f4a3c|331203||The smallest lentils in Italy, from black lava. Donkeys did the threshing. They still help, when they feel like it.
 Polpette di tonno|s|f|balls:#8a5548:3|542213|m|Favignana, once one of the largest tuna works in the Mediterranean. Mint, raisins, pine nuts. The factory is a museum. The meatballs aren't.
 Gurguglione|a|s|bowl:#a5744a|333203|o|Elba's summer: peppers, aubergines, courgettes. The miners ate it in Rio, and then went back down.
-Schiaccia briaca|d|o|round:#a5524c|142204||'Drunken' cake from Elba, red with aleatico, full of nuts. No yeast and no eggs: it was made for long journeys.
+Schiaccia briaca|d|o|round:#a5524c|142204||'Drunken' cake from Elba, red with aleatico, full of nuts. Hardly any yeast and no eggs: it was made for people going to sea.
 Bussolà|d|o|ring:#e3c060|130303||Burano's yellow rings. The fishermen's wives baked them, because they kept. They put them in the linen drawer, too, for the smell.
 #Ieri
 Panis quadratus|a|o|dome:#a5744a|320104||Pompei, 79 AD: a loaf cut into eight, still in the oven. Eighty-one of them were found in one bakery. It is a little overdone.
 Libum|a|o|round:#d9b872|330402|f|A cheese cake for the gods. Cato gives the recipe, right between the vineyard and the price of an ox. The gods had to share.
 Moretum|a|k|round:#b9c08a|454312|ef|Garlic, herbs, cheese, crushed together. An old poem describes it: out of many colours, one. 'E pluribus unus.'
 Epityrum|a|k|toast:#5a5a3c|443003|e|Chopped olives with vinegar, cumin, rue and mint. Cato again. He wrote about cabbage for pages, so we're glad it was olives.
-Aerovivanda|a|k|leaf:#c9a03f|242013||1932, the Futurists: olives, fennel and kumquat with the right hand, while the left strokes velvet, silk and sandpaper. A waiter sprays perfume on your neck.
+Aerovivanda|a|k|leaf:#c9a03f|242013||1932, the Futurists: an olive, fennel and a chinotto with the right hand, while the left strokes velvet, silk and sandpaper. A waiter sprays carnation on your neck. One guest was left-handed, and got it all wrong. It's in the book.
 Puls|p|s|mound:#d9c49a:#8a6a4c|310403||Porridge of spelt. Before bread, this was Rome. The Greeks laughed at them for it. Then they stopped laughing.
 Lasagne medievali|p|p|!scrap:raw|440303|f|A book from the court of Napoli, about 1300: sheets of dough, cheese, spices. 'Eat them with a pointed stick.' Forks came later. So did tomatoes.
 Zanzarelli|p|s|bowl:#a9b56a|430302|f|Egg, cheese and bread in boiling broth. Maestro Martino wrote it down in the fifteenth century, clearly, for other cooks. Hardly anybody had done that before.

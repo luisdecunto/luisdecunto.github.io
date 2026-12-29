@@ -1,6 +1,7 @@
 italia.mp3: sounds recorded in Italy
 
 Each part is a piece of a longer recording: cut, made mono, with less noise, and louder or softer.
+The game plays them faster or slower, several at a time, and puts the station announcement together again from its words.
 The recordings belong to the people who made them and keep the licence they chose. That licence is on each page.
 
 From freesound.org (page: freesound.org/s/ and the number)

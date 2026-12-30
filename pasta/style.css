@@ -197,3 +197,10 @@ button.fe{width:100%;background:none;border:0;border-top:1px solid var(--line);t
 .skyi{width:1.15em;height:1.15em;vertical-align:-.24em;pointer-events:none}.lookc .skyi{width:23px;height:23px;vertical-align:middle}.ph .lookc .skyi{width:20px;height:20px}
 #panel.nb,#panel.nb button{word-spacing:-.2em}#panel.nb .ph span{line-height:1.5;padding:0 2px 1px}.nb small{line-height:20px}.nb .gl b,.nb .jr b,.nb .row b{line-height:23px}
 .lng{position:absolute;top:calc(18px + env(safe-area-inset-top));left:18px;display:flex;gap:2px}.lng button{background:none;border:0;padding:8px 9px;font-size:15px;color:var(--soft);min-height:36px}.lng button.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--red)}.lnn{font-size:13px!important;color:var(--soft);margin:14px 0 0!important}
+.cov{display:block;position:relative;width:min(250px,64vw);aspect-ratio:3/4;margin:22px auto 26px;border:0;border-radius:5px 12px 12px 5px;background:linear-gradient(90deg,#0f1214 0 7%,#24292c 7.5% 100%);box-shadow:5px 5px 0 -1px #b8463b,6px 7px 0 0 #8e342b,0 16px 34px rgba(0,0,0,.28);padding:0}
+.cov .lab{position:absolute;left:18%;right:10%;top:16%;min-height:34%;box-sizing:border-box;padding:10px 12px 14px;background:#fbfaf3;border:1px solid #d6d0bf;border-radius:3px;outline:1px solid #cfc7b3;outline-offset:-5px;display:flex;flex-direction:column;align-items:center;color:#2f4a63}
+.cov small{font:italic 13px Georgia,serif;color:#8a8271}.cov b{font:400 34px/1.15 Penna,cursive;position:relative;max-width:100%;overflow-wrap:anywhere}
+.cov .off{color:#7d8790;font-size:28px}.cov .off::after{content:'';position:absolute;left:-6px;right:-6px;top:52%;height:2.5px;border-radius:2px;background:#b8463b;transform:rotate(-4deg) scaleX(0);transform-origin:left;animation:covx .45s .7s ease-out forwards}
+.cov .own{white-space:nowrap;padding:0 4px;clip-path:inset(-10px 100% -10px 0);animation:covw 1.1s 1.4s ease-in-out forwards}
+@keyframes covx{to{transform:rotate(-4deg) scaleX(1)}}@keyframes covw{to{clip-path:inset(-10px -10px -10px 0)}}
+@media(prefers-reduced-motion:reduce){.cov .off::after{animation:none;transform:rotate(-4deg)}.cov .own{animation:none;clip-path:none}}

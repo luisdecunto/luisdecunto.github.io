@@ -98,3 +98,7 @@ until I saw some of the lovely things that heaven bears, through a round opening
 {'1}, {#2} of {#3} stops => {'1}, {#2} tappe su {#3}
 {'1}, {#2} of {#3} regions => {'1}, {#2} regioni su {#3}
 0 more dishes you know => altri piatti ancora non ne sai fare
+Which journey? => Quale percorso?
+The short trip => Percorso breve
+Nine stops, from Torino to Palermo => Nove tappe, da Torino a Palermo
+Not yet => Non ancora

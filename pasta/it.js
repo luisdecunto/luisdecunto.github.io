@@ -5368,4 +5368,6 @@ but not its vices => -
 until I saw some of the lovely things that heaven bears, through a round opening. And from there we came out, to see the stars again. => finché, da un'apertura rotonda, vidi un po' delle cose belle del cielo. E da lì uscimmo, a rivedere le stelle.
 {'1}, {#2} of {#3} stops => {'1}, {#2} tappe su {#3}
 {'1}, {#2} of {#3} regions => {'1}, {#2} regioni su {#3}
-0 more dishes you know => altri piatti ancora non ne sai fare`;
+0 more dishes you know => altri piatti ancora non ne sai fare
+Which journey? => Quale percorso?
+The short trip => Percorso breve`;

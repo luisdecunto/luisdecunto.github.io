@@ -76,3 +76,5 @@ function facing(){ if(!S||!map) return null; if(map.room==='station'&&Q&&Q.to&&Q
 function act(){ tipOff(); const f=facing(),b=$('#act'); b.classList.toggle('on',!!f); b.textContent=f?f.t:''; }
 $('#act').addEventListener('click',e=>{ e.stopPropagation(); if(!$('#dlg').hidden||lock||moving) return; const f=facing(); if(!f) return; S.dir=f.k; if(f.t==='Enter') return doDoor(map.doors[S.x+','+(S.y-1)]); interact(); });
 $('#goal').addEventListener('click',()=>{ if(!lock&&!moving&&S) mainMenu('note'); }); $('#mbtn').addEventListener('click',()=>{ if(!lock&&!moving&&S) mainMenu(); });
+// Settings live next to the sound and the light
+$('#wset').addEventListener('click',async()=>{ if(lock||moving||!S) return; lock++; try{ await settings(); if(S) closePanel(); } finally { lock--; if(S){ hud(); draw(); save(); } } });

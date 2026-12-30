@@ -22,6 +22,8 @@ $('#panel').addEventListener('touchend',e=>{ if(!sw) return; const t=e.changedTo
 const pic=(t,k,r,cl)=>`<canvas class="pic ${cl||''}" data-t="${t}" data-k="${esc(k)}" ${r?`data-r="${r}"`:''}></canvas>`;
 function paint(){ document.querySelectorAll('canvas[data-t]:not([data-ok])').forEach(c=>{ const {t,k,r}=c.dataset; c.dataset.ok=1; const im=t==='doll'?doll(k):t==='place'?placeIcon(k):t==='dish'?dishArt(k,r==='-'?null:r==='tag'?'tag':RID[r]):cardArt(k); c.width=im.width; c.height=im.height; c.getContext('2d').drawImage(im,0,0); }); }
 new MutationObserver(paint).observe($('#app'),{childList:true,subtree:true});
+// A phone may throw the drawings away while the game is in the background
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; for(const k in cache) delete cache[k]; document.querySelectorAll('canvas[data-ok]').forEach(c=>{ delete c.dataset.ok; }); paint(); });
 const dishPic=(r,p,cl)=>pic('dish',p||r.sh[0],r?r.id:'-',cl), cPic=k=>pic('card',k);
 const dots=(n,of,cl)=>`<span class="dots ${cl||''}">${Array.from({length:Math.max(n,of)},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
 // ---------- Router ----------

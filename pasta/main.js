@@ -19,7 +19,8 @@ let toastT; function toast(s){ const t=$('#toast'); s=nick(s); t.textContent=s; 
 function setLine(l,open){ const t=$('#dtext'); if(l.includes('||')){ const [a,b]=l.split('||'); t.innerHTML=`<div class="vers ${open?'en':''}"><i lang="it">${esc(a)}</i><small>${esc(b)}</small><u>Tap for English</u></div>`; return; } const [a,b]=l.split('|'); t.innerHTML=b?`<i lang="it">${esc(a)}</i><small>${esc(b)}</small>`:esc(a); }
 let dlgNext=null;
 // People you know have a face when they talk
-function setWho(who){ $('#dname').textContent=nick(who||''); const on=!!PORTRAIT[who]; $('#dlg').classList.toggle('fc',on); if(on){ const g=$('#dface').getContext('2d'); g.clearRect(0,0,160,160); g.drawImage(facePic(who),0,0,160,160); } }
+let whoNow=''; function setWho(who){ whoNow=who; $('#dname').textContent=nick(who||''); setFace(who); }
+function setFace(who){ const on=!!PORTRAIT[who]; $('#dlg').classList.toggle('fc',on); if(on){ const g=$('#dface').getContext('2d'); g.clearRect(0,0,160,160); g.drawImage(facePic(who),0,0,160,160); } }
 async function say(who,...lines){ if(!lines.length){ lines=[who]; who=''; } lock++; const d=$('#dlg'); d.hidden=false; $('#dopts').innerHTML=''; d.classList.add('more');
   for(const l of lines.flat()){ setWho(who); setLine(l); await sleep(120); await new Promise(r=>dlgNext=r); dlgNext=null; if(l.includes('||')){ setLine(l,1); await sleep(120); await new Promise(r=>dlgNext=r); dlgNext=null; } } d.hidden=true; d.classList.remove('more'); lock--; }
 function choose(q,opts,who){ lock++; return new Promise(r=>{ const t0=Date.now(), d=$('#dlg'); d.hidden=false; d.classList.remove('more'); setWho(who); $('#dtext').textContent=nick(q); const o=$('#dopts'); o.innerHTML='';
@@ -69,6 +70,12 @@ function enter(id,pos,d){ map=getMap(id,S.seed); map.npcs.forEach(n=>{ if(n.mast
   mapCv=renderMap(map); S.map=id; S.far=farOf(); const p=typeof pos==='string'?(pos==='door'?doorPos(map):map.entry[pos]):pos||[S.x,S.y]; S.x=p[0]; S.y=p[1]; if(!walkable(map,S.x,S.y)||npcAt(map,S.x,S.y)){ const e=map.room?map.entry.s:map.entry.n; S.x=e[0]; S.y=e[1]; } if(d!==undefined) S.dir=d; if(map.town!==undefined) S.visited[map.town]=1; path=null; hud(); resize(); save(); Snd.here(); }
 function doorPos(m,k){ const e=Object.entries(m.doors).find(([,v])=>v===(k||enter.door||'station'))||Object.entries(m.doors)[0]; const [x,y]=e[0].split(',').map(Number); return [x,y+1]; }
 async function fade(fn){ lock++; const s=$('#stage'); s.style.transition='opacity .16s'; s.style.opacity=0; await sleep(170); fn(); s.style.opacity=1; await sleep(120); lock--; }
+// A phone may throw every drawing away while the game is in the background: the town, the plates, the faces.
+// So all of it is drawn again when you come back, and once more if it goes missing a little later
+const gone=c=>{ try{ const g=c.getContext('2d'); return g.isContextLost&&g.isContextLost()||!g.getImageData(c.width>>1,c.height>>1,1,1).data[3]; }catch(e){ return true; } };
+function repaint(){ for(const k in spriteCache) delete spriteCache[k]; for(const k in faceMemo) delete faceMemo[k]; if(S&&map&&mapCv) mapCv=renderMap(map); document.querySelectorAll('canvas[data-ok]').forEach(c=>{ delete c.dataset.ok; }); { const e=document.createElement('i'); $('#app').append(e); e.remove(); } if(!$('#dlg').hidden) setFace(whoNow); for(const k in PAINT) if($('#'+k)) cvs(k,...PAINT[k]); if(S&&map&&mapCv) resize(); }
+let backN=0; function comeBack(){ if(document.hidden) return; const n=++backN; repaint(); for(const t of [250,900,2500]) setTimeout(()=>{ if(n===backN&&!document.hidden&&mapCv&&(gone(mapCv)||gone(wc))) repaint(); },t); }
+document.addEventListener('visibilitychange',comeBack); addEventListener('pageshow',e=>{ if(e.persisted) comeBack(); }); wc.addEventListener('contextrestored',()=>comeBack());
 // ---------- Input ----------
 // Touch: tap = go there / talk / enter. Hold or drag = follow the finger. No on-screen joystick.
 let touch=null, mark=null; const stage=$('#stage');

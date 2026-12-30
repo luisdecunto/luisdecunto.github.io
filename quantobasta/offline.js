@@ -15,7 +15,7 @@ const Wiki=(()=>{ const K=APP.pre+'read', get=()=>{ try{ return JSON.parse(local
   return {link,list,count:()=>Object.keys(get()).length}; })();
 // The phone's own Back button: one step back in the game. Only a second press in a row leaves it
 (()=>{ let on=false, armed=0; const push=()=>{ try{ history.pushState({g:1},''); on=true; }catch(e){} }; addEventListener('pointerdown',()=>{ if(!on) push(); },true);
-  addEventListener('popstate',()=>{ on=false; const vis=q=>[...document.querySelectorAll(q)].find(e=>e.offsetParent!==null&&!e.disabled), b=vis('#panel [data-back]')||(!vis('#dlg')&&!vis('#panel')&&vis('.scene .back')); if(b){ push(); b.click(); return; } const t=document.querySelector('#title'), home=t?!t.hidden:!!document.querySelector('.title'); if((home&&!vis('#panel')&&!vis('#dlg'))||Date.now()-armed<2600){ history.back(); return; } armed=Date.now(); push(); if(typeof toast==='function') toast('Everything is saved. Press Back again to leave'); }); })();
+  addEventListener('popstate',()=>{ on=false; const vis=q=>[...document.querySelectorAll(q)].find(e=>e.offsetParent!==null&&!e.disabled), b=vis('[data-shut]')||vis('#panel [data-back]')||(!vis('#dlg')&&!vis('#panel')&&vis('.scene .back')); if(b){ push(); b.click(); return; } const t=document.querySelector('#title'), home=t?!t.hidden:!!document.querySelector('.title'); if((home&&!vis('#panel')&&!vis('#dlg'))||Date.now()-armed<2600){ history.back(); return; } armed=Date.now(); push(); if(typeof toast==='function') toast('Everything is saved. Press Back again to leave'); }); })();
 const Off=(()=>{
   const wait=ms=>new Promise(r=>setTimeout(r,ms)); let state={k:'check'}, running=null;
   const can='serviceWorker' in navigator&&'caches' in window;

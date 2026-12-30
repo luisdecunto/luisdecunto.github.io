@@ -21,6 +21,10 @@ const areaOf=i=>AREA9.findIndex(a=>a.includes(i)), hueOf=i=>{ const a=areaOf(i);
 // Is this region on the map yet? On the short trip a stop brings its neighbours with it
 const painted=i=>hasWon(i)||!!S.short&&hasWon(AREA9[areaOf(i)][0]);
 const SIDE=[[0,1],[-1,1],[0,-1],[1,0],[1,0],[-1,0],[-1,0],[1,0],[0,1]];
+// The two journeys, small: one line with nine stops, or all of it
+function tripMap(g,w,h,long){ const k=Math.min(w/9.6,h/11.1), X=q=>w/2+(q[0]-12.55)*.745*k, Y=q=>(47.25-q[1])*k+h/2-5.55*k, dk=Look.on(), bg=dk?'#1c2021':'#f4f1ea', ink=dk?'#e6e2d8':'#4a4f51', red=dk?'#dc8a7a':'#b5574a'; g.lineJoin=g.lineCap='round';
+  for(let i=0;i<20;i++){ const O=OUTL[CHAP[i][0]]; g.beginPath(); O.forEach((q,j)=>{ const n=O[(j+1)%O.length], mx=(X(q)+X(n))/2, my=(Y(q)+Y(n))/2; if(!j) g.moveTo(mx,my); else g.quadraticCurveTo(X(q),Y(q),mx,my); }); g.closePath(); g.fillStyle=long?(dk?mix(hueOf(i),'#1c2021',.22):hueOf(i)):dk?'#3d4547':'#ddd7ca'; g.fill(); g.strokeStyle=bg; g.lineWidth=1.2; g.stroke(); }
+  if(long) return; const L=[HOME8,...LINE8.slice(0,8),...BEND,LINE8[8]]; g.beginPath(); L.forEach((q,j)=>j?g.lineTo(X(q),Y(q)):g.moveTo(X(q),Y(q))); g.strokeStyle=ink; g.lineWidth=1.8; g.stroke(); for(const q of LINE8) el(g,X(q),Y(q),3.4,3.4,0,red); }
 // The map. fresh: the city just won; p from 0 to 1: how far its colour has spread
 function drawMap(g,w,h,fresh,p){ const dk=Look.on(), here=idxOf(regHere()), k=Math.min(w/9.6,h/11.1), X=q=>w/2+(q[0]-12.55)*.745*k, Y=q=>(47.25-q[1])*k+h/2-5.55*k, bg=dk?'#1c2021':'#f4f1ea', ink=dk?'#e6e2d8':'#4a4f51', blank=dk?'#343b3d':'#e2ddd1', now=fresh===undefined?[]:S.short?AREA9[areaOf(fresh)]:[fresh], at_=q=>LINE8[TRIP8.indexOf(q)]; g.lineJoin='round';
   const shape=i=>{ const O=OUTL[CHAP[i][0]]; g.beginPath(); O.forEach((q,j)=>{ const n=O[(j+1)%O.length],mx=(X(q)+X(n))/2,my=(Y(q)+Y(n))/2; if(!j) g.moveTo(mx,my); else g.quadraticCurveTo(X(q),Y(q),mx,my); }); g.closePath(); };

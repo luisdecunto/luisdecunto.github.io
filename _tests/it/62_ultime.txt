@@ -102,3 +102,6 @@ Which journey? => Quale percorso?
 The short trip => Percorso breve
 Nine stops, from Torino to Palermo => Nove tappe, da Torino a Palermo
 Not yet => Non ancora
+It takes the place of the one you have: {'1}, {#2} of {#3} stops. => Sostituisce la partita di {'1}, {#2} su {#3}.
+It takes the place of the one you have: {'1}, {#2} of {#3} regions. => Sostituisce la partita di {'1}, {#2} su {#3}.
+Close => Chiudi

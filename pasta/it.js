@@ -5370,4 +5370,6 @@ until I saw some of the lovely things that heaven bears, through a round opening
 {'1}, {#2} of {#3} regions => {'1}, {#2} regioni su {#3}
 0 more dishes you know => altri piatti ancora non ne sai fare
 Which journey? => Quale percorso?
-The short trip => Percorso breve`;
+The short trip => Percorso breve
+It takes the place of the one you have: {'1}, {#2} of {#3} stops. => Sostituisce la partita di {'1}, {#2} su {#3}.
+It takes the place of the one you have: {'1}, {#2} of {#3} regions. => Sostituisce la partita di {'1}, {#2} su {#3}.`;

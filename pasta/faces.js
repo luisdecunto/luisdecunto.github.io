@@ -29,7 +29,9 @@ const pfTag=(who,cl)=>`<canvas class="pf ${cl||''}" data-pf="${esc0(who)}" width
 new MutationObserver(()=>document.querySelectorAll('canvas[data-pf]:not([data-ok])').forEach(c=>{ c.dataset.ok=1; const g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(facePic(c.dataset.pf,c.classList.contains('off')),0,0,120,120); })).observe(document.querySelector('#app'),{childList:true,subtree:true});
 // The outline of a region, filled, centred at x,y
 function regionShape(g,reg,x,y,size,c){ const O=OUTL[reg]; if(!O) return; const X=O.map(p=>p[0]*.74),Y=O.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),k=size/Math.max(x1-x0,y1-y0),f=p=>[x+(p[0]*.74-(x0+x1)/2)*k,y-(p[1]-(y0+y1)/2)*k]; g.fillStyle=c; g.beginPath(); O.map(f).forEach((p,i,A)=>{ const m=A[(i+1)%A.length],mx=(p[0]+m[0])/2,my=(p[1]+m[1])/2; i?g.quadraticCurveTo(p[0],p[1],mx,my):g.moveTo(mx,my); }); g.closePath(); g.fill(); }
-const SHORT={"Valle d'Aosta":"V. d'Aosta",'Trentino-Alto Adige':'Trentino','Friuli-Venezia Giulia':'Friuli','Emilia-Romagna':'Emilia'}, shortReg=r=>SHORT[r]||r;
+// The name of a region in a narrow place: never cut, on two lines if it has to be
+const regLines=r=>r==="Valle d'Aosta"?['Valle',"d'Aosta"]:r.includes('-')?[r.slice(0,r.indexOf('-')+1),r.slice(r.indexOf('-')+1)]:[r];
+function regText(g,r,x,y,w){ if(g.measureText(r).width<=w) return g.fillText(r,x,y); const f=g.font, L=regLines(r); if(L.length<2) return g.fillText(r,x,y,w); g.font=f.replace(/([\d.]+)px/,(_,n)=>(n*.86).toFixed(1)+'px'); g.fillText(L[0],x,y-5,w); g.fillText(L[1],x,y+5.5,w); g.font=f; }
 
 // ---------- After the final: a door, a dark table, and whoever sits in the middle ----------
 const shadeOf=(key,pic)=>{ const k=key+'#'; if(faceMemo[k]) return faceMemo[k]; const c=cv(pic.width,pic.height), g=c.getContext('2d'); g.drawImage(pic,0,0); g.globalCompositeOperation='source-in'; px(g,'#0d0908',0,0,c.width,c.height); return faceMemo[k]=c; };

@@ -145,3 +145,6 @@ Go down Italy by train: nine stops, or all twenty regions. Win the contest in ea
 Collect signatures => Raccogli le firme
 Two in each city on the short trip, three on the long way. Help somebody, win a small game, or beat a cook on the road. => Due per città nel percorso breve, tre in quello completo. Aiuta qualcuno, vinci un gioco, o batti un cuoco per strada.
 Useful to know => Da sapere
+Tap your region => Tocca la tua regione
+From somewhere else => Da un'altra parte
+I am from {1} => Vengo {da:1}

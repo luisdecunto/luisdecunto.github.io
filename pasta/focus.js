@@ -17,8 +17,8 @@ $('#panel').addEventListener('focusin',e=>{ if(e.target!==$('#panel')) lastKey=k
 // except on the small signs in the corner: those do what they say, and the talk waits
 const signAt=e=>[...$(!$('#title').hidden?'#title':!$('#panel').hidden?'#panel':'#stage').querySelectorAll('.lookc,.lng button')].find(b=>{ const r=b.getBoundingClientRect(); return r.width&&e.clientX>r.left-6&&e.clientX<r.right+6&&e.clientY>r.top-8&&e.clientY<r.bottom+8; });
 let signHit=null;
-$('#app').addEventListener('pointerdown',e=>{ signHit=null; if(e.target!==$('#app')||$('#dlg').hidden) return; if(signHit=signAt(e)) return; if(dlgNext) dlgNext(); });
-$('#app').addEventListener('click',e=>{ const b=signHit; signHit=null; if(!b||e.target!==$('#app')) return; if(b.id==='wset'){ if(S&&$('#panel').hidden&&!$('#dlg').hidden) quickSettings(); } else b.click(); });
+$('#app').addEventListener('pointerdown',e=>{ signHit=null; if(e.target!==$('#app')||$('#dlg').hidden) return; signHit=signAt(e)||'next'; });
+$('#app').addEventListener('click',e=>{ const b=signHit; signHit=null; if(!b||e.target!==$('#app')) return; if(b==='next'){ if(!$('#dlg').hidden&&dlgNext) dlgNext(); return; } if(b.id==='wset'){ if(S&&$('#panel').hidden&&!$('#dlg').hidden) quickSettings(); } else b.click(); });
 // Enter and Space do the one thing to do, exactly once. Pots that need a hand on them get it for as long as the key is down
 let held=null; const HAND='#lad,#whk,#cut', press=(b,t)=>b.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:99}));
 addEventListener('keydown',e=>{ if(!['Enter',' '].includes(e.key)||e.target.matches('input,textarea')) return; const top=onTop(); if(e.repeat){ if(top==='panel'&&$('#panel .kbig')) e.preventDefault(); return; }

@@ -162,3 +162,7 @@ Come in. Twelve twenty-nine. As always. => Vieni. Dodici e ventinove. Come sempr
 Come in. But you do not film my floor. => Vieni. Il pavimento però non me lo filmi.
 Come in, Father. Today we eat first, and bless later. => Venga, don Gaspare. Oggi prima si mangia, e poi si benedice.
 (She looks for a long time.) You have your grandmother's eyes. Come in. It has been long enough. => (La guarda a lungo.) Hai gli occhi di tua nonna. Entra. È passato abbastanza tempo.
+Taste it => Assaggia
+No, thank you => No, grazie
+What do you taste first? => Qual è la prima cosa che senti?
+Stop {#1} of {#2} => Tappa {#1} di {#2}

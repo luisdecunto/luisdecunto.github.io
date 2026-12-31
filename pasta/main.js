@@ -120,7 +120,6 @@ async function travel(w){ const id=map.id;
   const to=w==='n'?map.north:map.south; if(!to) return;
   if(id==='r7'&&w==='s'&&!S.flags.x7&&!await exitFight(7)) return;
   await fade(()=>enter(to,w==='s'?'n':'s')); }
-function arrive(i){ const C=CITY[i], e=document.createElement('div'); e.className='arr'; e.innerHTML=`<b>${esc(C.n)}</b><small>${esc(C.reg)}</small>`; $('#app').append(e); setTimeout(()=>e.remove(),2800); }
 // ---------- Interaction ----------
 async function interact(){ const [dx,dy]=DIRS[S.dir], x=S.x+dx, y=S.y+dy, d=map.doors[x+','+y]; if(d) return doDoor(d); const n=npcAt(map,x,y), o=!n&&map.objs&&map.objs.find(q=>q.x===x&&q.y===y); if(!n&&!o) return; if(n&&!n.legend&&!map.room) n.dir=S.dir^1; draw(); lock++;
   try{ if(o) await lookAt(o); else if(map.room) await roomTalk(n); else if(n.trainer) await roadCook(n);

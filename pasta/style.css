@@ -231,3 +231,4 @@ button.fe{width:100%;background:none;border:0;border-top:1px solid var(--line);t
 /* What people say is at the top, so that the thumb below does not cover it. What you answer stays below, next to the thumb */
 @media (min-height:481px){#app:has(>#panel[hidden]):has(>#title[hidden])>#dlg.more{top:calc(66px + env(safe-area-inset-top));bottom:auto}}
 #stage>#goal,#stage>#pad,#stage>#mbtn{transition:opacity .15s}#app:has(>#dlg:not([hidden])):has(>#panel[hidden]) :is(#goal,#pad,#mbtn,#hint){opacity:0}
+#app.scn :is(#goal,#pad,#mbtn){opacity:0;pointer-events:none}

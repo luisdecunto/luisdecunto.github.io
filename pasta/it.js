@@ -5440,4 +5440,5 @@ Something from the kitchen => Qualcosa dalla cucina
 Helping people => Aiutare la gente
 They thank you with ingredients, never with money. => Ti ringraziano con gli ingredienti, mai con i soldi.
 A signature, and something from the kitchen => Una firma, e qualcosa dalla cucina
-The applause => L'applauso`;
+The applause => L'applauso
+Something broke, sorry. Your journey is still here. => Qualcosa si è rotto, scusa. Il tuo viaggio è ancora qui.`;

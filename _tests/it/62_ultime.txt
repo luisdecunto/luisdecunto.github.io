@@ -142,3 +142,7 @@ Nothing left? => Non hai più un euro?
 Wash dishes at the trattoria, or ask the priest for a bench. => Lava i piatti in trattoria, o chiedi una panca al parroco.
 1 day => 1 giorno
 Jury => Giuria
+City by city, recipe by recipe => Una città, una gara, una ricetta
+Go down Italy by train: nine stops, or all twenty regions. Win the contest in each city, and its recipe is yours. => Scendi l'Italia in treno: nove tappe, o tutte e venti le regioni. In ogni città c'è una gara: se la vinci, la ricetta è tua.
+Collect signatures => Raccogli le firme
+Two in each city on the short trip, three on the long way. Help somebody, win a small game, or beat a cook on the road. => Due per città nel percorso breve, tre in quello completo. Aiuta qualcuno, vinci un gioco, o batti un cuoco per strada.

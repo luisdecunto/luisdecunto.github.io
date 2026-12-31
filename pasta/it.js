@@ -5441,4 +5441,6 @@ Helping people => Aiutare la gente
 They thank you with ingredients, never with money. => Ti ringraziano con gli ingredienti, mai con i soldi.
 A signature, and something from the kitchen => Una firma, e qualcosa dalla cucina
 The applause => L'applauso
-Something broke, sorry. Your journey is still here. => Qualcosa si è rotto, scusa. Il tuo viaggio è ancora qui.`;
+Something broke, sorry. Your journey is still here. => Qualcosa si è rotto, scusa. Il tuo viaggio è ancora qui.
+It warms up by itself. When it is about to boil, add a ladle, and it calms down. Keep it in the green until the blue line is full. => Si scalda da solo. Quando sta per bollire aggiungi un mestolo, e si calma. Tienilo nel verde finché la riga blu non è piena.
+cold => freddo`;

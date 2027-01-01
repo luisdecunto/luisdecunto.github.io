@@ -50,7 +50,7 @@ const stripJ=(J,o)=>`<div class="jst n${J.length}">${J.map((j,i)=>`<div class="$
 // ---------- The clock in the kitchen: it runs while you put a plate together, and then it goes out as it is ----------
 const KC={on:0,left:0,all:0,over:0};
 // Less and less: the first time a minute, at the end of the road two thirds of it. The long way is tighter, and some rules change it
-const kTime=(c,R0,cup)=>{ const i=map?regHereI():0, k=i>19?1:clamp(stepOf(i)||0,0,needN()-1)/(needN()-1), b=cup?(S.short?40:32)-S.T.r:c.early?60:S.short?lerp(60,40,k):lerp(52,32,k); return Math.max(15,Math.round(b*(R0.fast?.7:1)*(R0.dark?1.2:1)*(R0.exact?1.15:1)*(S.hard?.85:1))||40); };
+const kTime=(c,R0,cup)=>{ const i=map?regHereI():0, k=i>19?1:clamp(stepOf(i)||0,0,needN()-1)/(needN()-1), b=(kept("time")?6:0)+(cup?(S.short?40:32)-S.T.r:c.early?60:S.short?lerp(60,40,k):lerp(52,32,k)); return Math.max(15,Math.round(b*(R0.fast?.7:1)*(R0.dark?1.2:1)*(R0.exact?1.15:1)*(S.hard?.85:1))||40); };
 function clockOn(sec){ clockOff(); Object.assign(KC,{on:1,left:sec,all:sec,over:0}); let last=performance.now(); KC.id=setInterval(()=>{ const n=performance.now(), dt=Math.min(.4,(n-last)/1000); last=n; if(document.hidden) return; KC.left-=dt; clockPaint(); if(KC.left<=0){ KC.over=1; clearInterval(KC.id); KC.on=0; const p=panelCb; panelCb=null; p&&p.r(null); } },100); }
 function clockOff(){ clearInterval(KC.id); KC.on=0; }
 function clockPaint(){ const e=$('#kclk'); if(!e) return; const s=Math.max(0,Math.ceil(KC.left)); e.firstChild.style.width=clamp(KC.left/KC.all,0,1)*100+'%'; if(s<=10&&s>0&&e.lastChild.textContent!==s+' s') snd('tick',.3); e.lastChild.textContent=s+' s'; e.classList.toggle('hot',s<=10); }

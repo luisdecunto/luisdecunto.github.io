@@ -59,7 +59,7 @@ function draw(){ if(!S||!map||!mapCv) return; const [cx,cy]=cam(), g=wg; g.setTr
   for(const it of map.items) if(!S.flags[it.id]) drawItem(g,it.x*16,it.y*16,it);
   if(mark){ g.strokeStyle='#fbfaf6'; g.lineWidth=1.3; g.beginPath(); g.ellipse(mark[0]*16+8,mark[1]*16+11,5,3,0,0,7); g.stroke(); }
   const ps=map.npcs.filter(n=>!n.gone).map(n=>({y:n.y*16+(n.oy||0),f:()=>n.sp!==undefined?g.drawImage(creature(n.sp),n.x*16-4,n.y*16-10,24,24):person(g,n.x*16+(n.ox||0),n.y*16+(n.oy||0),n.look,n.dir,n.st||0,n.c)}));
-  ps.push({y:S.y*16+anim.oy,f:()=>person(g,Math.round(S.x*16+anim.ox),Math.round(S.y*16+anim.oy),'player',S.dir,anim.step)}); ps.sort((a,b)=>a.y-b.y).forEach(p=>p.f());
+  ps.push({y:S.y*16+anim.oy,f:()=>{ const X=Math.round(S.x*16+anim.ox), Y=Math.round(S.y*16+anim.oy); if(map.dun==='chase') return skiff(g,X,Y); person(g,X,Y,'player',S.dir,anim.step); }}); ps.sort((a,b)=>a.y-b.y).forEach(p=>p.f());
   if(at(map,S.x,S.y)===T.WHEAT&&!anim.ox&&!anim.oy) for(let i=0;i<4;i++){ const a=S.x*16+2+i*4,b=S.y*16+7+(i%2)*2; ln(g,'#c9ad6e',1.1,a,b+8,a,b+3); el(g,a,b+2,1.2,2.6,0,'#d6b566'); }
   marks(g);
   if(bang){ const X=bang[0]*16+8,Y=bang[1]*16-13; rr(g,'#fbfaf6',X-4,Y-5,8,10,4); rr(g,'#b5574a',X-.7,Y-3,1.4,4,.7); el(g,X,Y+2.6,.8,.8,0,'#b5574a'); }
@@ -107,7 +107,7 @@ async function move(d){ const turned=S.dir!==d; S.dir=d; const [dx,dy]=DIRS[d], 
   if(ny<0||ny>=map.h){ moving=true; path=null; try{ await travel(ny<0?'n':'s'); } finally { moving=false; } return tick(); }
   const door=map.doors[nx+','+ny]; if(door&&d===1){ dir=-1; path=null; doDoor(door); return; }
   if(!walkable(map,nx,ny)){ act(); draw(); path=null; if(dir>=0) setTimeout(tick,120); return; }
-  moving=true; const D=stick&&dir>=0?230-95*clamp((stick.v-.2)/.55,0,1):125, t0=performance.now(); anim.flip^=1;
+  moving=true; const D=(stick&&dir>=0?230-95*clamp((stick.v-.2)/.55,0,1):125)*(kept('legs')?.87:1), t0=performance.now(); anim.flip^=1;
   await new Promise(r=>{ const f=t=>{ const k=Math.min(1,(t-t0)/D); anim.ox=dx*16*k; anim.oy=dy*16*k; anim.step=k<.6?(anim.flip?1:2):0; if(k<1){ draw(); requestAnimationFrame(f); } else r(); }; requestAnimationFrame(f); });
   anim.ox=anim.oy=anim.step=0; S.x=nx; S.y=ny; hud(); draw(); try{ await onStep(); }catch(e){ console.error(e); lock=0; } moving=false; if(path&&!path.p.length&&!path.then){ path=null; mark=null; draw(); } tick(); }
 let sinceEnc=0, stepN=0;
@@ -123,8 +123,8 @@ async function travel(w){ const id=map.id;
   if(map.far===w){ dir=-1; path=null; const t=CITY[+to.slice(1)].n; if(await choose(pickR(['The road goes on. You would need other shoes.','Here the road ends, and the view begins.','The bus has its engine on. It has been about to leave for a while.']),[[`The bus back to ${t}`,'Nobody has ever checked a biglietto on it'],'Stay a little longer'],'The last stop')) return; snd('door',.4); await fade(()=>enter(to,w)); return; }
   await fade(()=>enter(to,w==='s'?'n':'s')); if(onZone()&&map.zone===0&&!S.flags.zmap){ await bigMap(1); save(); } }
 // ---------- Interaction ----------
-async function interact(){ const [dx,dy]=DIRS[S.dir], x=S.x+dx, y=S.y+dy, d=map.doors[x+','+y]; if(d) return doDoor(d); const n=npcAt(map,x,y), o=!n&&map.objs&&map.objs.find(q=>q.x===x&&q.y===y); if(!n&&!o) return; if(n&&!n.legend&&!map.room) n.dir=S.dir^1; draw(); lock++;
-  try{ if(o) await lookAt(o); else if(n.rv) await rivalMeet(n); else if(n.greet!==undefined) await greet(n.greet); else if(n.boat) await sail(n); else if(map.room) await roomTalk(n); else if(n.trainer) await roadCook(n);
+async function interact(){ const [dx,dy]=DIRS[S.dir], x=S.x+dx, y=S.y+dy, d=map.doors[x+','+y]; if(d) return doDoor(d); const n=npcAt(map,x,y), o=!n&&map.objs&&map.objs.find(q=>q.x===x&&q.y===y); if(!n&&!o&&map.dun==='echo') return callOut(); if(!n&&!o) return; if(n&&!n.legend&&!map.room) n.dir=S.dir^1; draw(); lock++;
+  try{ if(o) await lookAt(o); else if(n.rv) await rivalMeet(n); else if(n.greet!==undefined) await greet(n.greet); else if(n.boat) await sail(n); else if(n.cow!==undefined) toast('She looks past you, at the grass'); else if(map.room) await roomTalk(n); else if(n.trainer) await roadCook(n);
     else if(n.healer){ if(S.flags[n.id]) await say('Woman with a basket',pickR(['Still here? Good. Sit.','Look at who is on the jury before you look at the pot. My mother said that. She was on every jury.'])); else { S.flags[n.id]=1; const k=pickR(Object.keys(INGS).filter(q=>q!=='tartufi')), q=pickR(Object.keys(INGS).filter(x=>x!==k&&x!=='tartufi')); addIng(k,1); addIng(q,1); save(); await say('Woman with a basket','Take these. I carried them all the way up and I live alone.'); toast(`+1 ${ingName(k)}, +1 ${ingName(q)}`); } }
     else if(n.legend) await legendMission(n); else if(n.inf) await descent(); else if(n.festa) await festaTalk(n); else if(n.game!==undefined) await cityGame(n);
     else if(n.mis){ const q=n.mis, i=regHereI(), key=taskKey(q); await runM(taskOf(q),key,regOf(i),{lv:foeLv(i),d:i,i}); if(S.flags['M'+key]) sign(i,key,taskOf(q).who); }

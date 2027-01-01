@@ -1,6 +1,6 @@
 'use strict';
 // Which game this is. The settings of one do not touch the other
-const APP=location.pathname.startsWith('/quantobasta')?{p:'/quantobasta/',pre:'quantobasta-',min:19}:{p:'/pasta/',pre:'aldente-',min:70};
+const APP=location.pathname.startsWith('/quantobasta')?{p:'/quantobasta/',pre:'quantobasta-',min:19}:{p:'/pasta/',pre:'aldente-',min:72};
 // Light or dark. As the phone, until somebody taps the sun or the moon
 const Look=(()=>{ const K=APP.pre+'look', get=()=>{ try{ return localStorage.getItem(K)||localStorage.getItem('italy-look')||'auto'; }catch(e){ return 'auto'; } }, mq=matchMedia('(prefers-color-scheme: dark)');
   const on=()=>{ const v=get(); return v==='dark'||v==='auto'&&mq.matches; }, apply=()=>{ document.documentElement.classList.toggle('dark',on()); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=on()?'#1c2021':'#f4f1ea'; };

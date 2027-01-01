@@ -77,7 +77,7 @@ const Snd=(()=>{ const K='aldente-snd', MAP={page:[[0.2,0.75],[1.1,0.55]],pen:[[
   const wet=B=>[...B,map.room?map.room==='station'?['rain',.2,1]:['rain',.1,1,800]:['rain',.42,1]];
   // How much goes on in the street: these four never stop
   const LOUD={Palermo:1,Napoli:1,Roma:.85,Milano:.7}, TRAM=/Milano|Roma|Torino/;
-  ROOM.ost=ROOM.tratt; ROOM.castle=ROOM.site;
+  ROOM.ost=ROOM.tratt; ROOM.castle=ROOM.dun=ROOM.site;
   function outside(m){ const C=m.town!==undefined&&CITY[m.town], h=window.HR!==undefined?window.HR:new Date().getHours(), night=h<6||h>20, B=[], E=[]; if(m.league) return [[['folk',.42,1]],[['glass',9]]];
     // Out of the city: cicadas by day, crickets by night
     if(!C&&m.biome==='alp') return [[['out',.09,1,700],['water',.03,.8,1100]],night?[['cricket',3],['toll',70]]:[['bird',5],['cow',5],['toll',60]]];

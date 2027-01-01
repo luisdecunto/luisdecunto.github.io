@@ -1,6 +1,6 @@
 'use strict';
 // What there is to collect, what it opens, and how the year goes by
-const goalGot=k=>!!(S&&S.goal&&S.goal[k]), dishN=()=>Object.keys(S.caught).length, teamMax=()=>6+(goalGot('d40')?1:0)+(goalGot('d100')?1:0);
+const goalGot=k=>!!(S&&S.goal&&S.goal[k]), dishN=()=>Object.keys(S.caught).length, teamMax=()=>6+(goalGot('d40')?1:0)+(goalGot('d100')?1:0)+(typeof kept!=='undefined'&&kept('menu')?1:0);
 const REGN=(()=>{ const R={}; for(const s of SP) if(!s.legend) (R[s.reg]=R[s.reg]||[]).push(s.id); return R; })(), gotIn=r=>REGN[r].filter(i=>S.caught[i]).length;
 const wholeN=()=>Object.keys(REGN).filter(r=>REGN[r].every(i=>S.caught[i])).length, cntSp=f=>{ let n=0; for(const i in S.caught) if(SP[i]&&f(SP[i])) n++; return n; };
 const shapesN=()=>{ const L=new Set(); for(const i in S.caught) if(SP[i]&&SP[i].pasta) L.add(SP[i].line); return L.size; }, SHAPES_N=new Set(SP.filter(s=>s.pasta).map(s=>s.line)).size;

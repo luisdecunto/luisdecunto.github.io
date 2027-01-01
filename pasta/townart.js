@@ -2,7 +2,7 @@
 // How the cities and the rooms look. X, Y are the top left corner of the plot; buildings rise above it
 Object.assign(BIO,{ alp:['#d5ded2','#c6d2c3','#7c9283','#6b8274','#ebe4d6','#c9d4da'], sassi:['#dccfae','#d0c29f','#a3a07c','#918f6d','#e8dcc0','#c9b98f'], room:['#efe7d8','#e8dfcd','#d9cdb8','#c7b99f','#efe7d8','#ddd6c9'] });
 const PAVES={alp:['#d9d6cb','#cfccc0'],town:['#dfdad0','#d5cfc3'],lagoon:['#e2ddd3','#d8d2c6'],vineyard:['#dfc9ae','#d4bc9f'],forest:['#d8cfbd','#ccc2ae'],beach:['#ece4d2','#e2d9c4'],sassi:['#e6d8b8','#dac9a5']};
-function drawTile2(g,m,x,y,t){ const X=x*16,Y=y*16,h=hash(x*31+7,y*17+3),P=PAVES[m.biome]||PAVES.town, F=['#ead9bd','#e6dfd2','#d9c5a5','#e9e2d6'][(m.hue||0)%4];
+function drawTile2(g,m,x,y,t){ if(m.dun) return dunTile(g,m,x,y,t); const X=x*16,Y=y*16,h=hash(x*31+7,y*17+3),P=PAVES[m.biome]||PAVES.town, F=['#ead9bd','#e6dfd2','#d9c5a5','#e9e2d6'][(m.hue||0)%4];
   if(t===T.PAVE){ px(g,P[0],X,Y,16.1,16.1); if(h%3===0) rr(g,P[1],X+2+h%5,Y+3+h%6,6,3.4,1); if(h%7===0) rr(g,P[1],X+8,Y+10,5,3,1); }
   if(t===T.PIAZZA){ px(g,P[0],X,Y,16.1,16.1); const c=mix(P[1],'#b99f86',.25); if(CITY[m.town]&&CITY[m.town].campo){ px(g,'#c98f68',X,Y,16.1,16.1); if((x+y)%3===0) px(g,'#b87c58',X,Y,16.1,1.4); } else { px(g,c,X,Y,16.1,1.1); px(g,c,X,Y,1.1,16.1); if((x+y)%2) rr(g,P[1],X+4,Y+4,8,8,1); } }
   if(t===T.CANAL){ px(g,'#93b3bd',X,Y,16.1,16.1); px(g,'#b7ac98',X,Y,16.1,2.2); if(h%3===0) ln(g,'#b0c9d0',1.1,X+3,Y+9,X+11,Y+9); if(h%11===0){ g.fillStyle=INK; g.beginPath(); g.moveTo(X+1,Y+10); g.quadraticCurveTo(X+8,Y+16,X+15,Y+9); g.quadraticCurveTo(X+8,Y+12.5,X+1,Y+10); g.fill(); } }
@@ -11,7 +11,7 @@ function drawTile2(g,m,x,y,t){ const X=x*16,Y=y*16,h=hash(x*31+7,y*17+3),P=PAVES
   if(t===T.WALL&&m.town!==undefined){ px(g,'#c4b69c',X,Y,16.1,16.1); for(const a of [1,9]) px(g,'#d6cab2',X+a,Y-3,5,5); px(g,'#b3a488',X,Y+10,16.1,6.1); } }
 const NEWT=new Set([12,13,14,15,16,17,18]);
 // ---------- Furniture ----------
-function drawObj(g,m,o){ if('KLXx'.includes(o.c)) return castleObj(g,m,o); const X=o.x*16,Y=o.y*16,W='#a5814f',D='#8a6a4c',h=hash(o.x*13+5,o.y*7+(m.hue||0)); ({
+function drawObj(g,m,o){ if('KLXx'.includes(o.c)) return castleObj(g,m,o); if(o.c==='W') return wheelObj(g,o); const X=o.x*16,Y=o.y*16,W='#a5814f',D='#8a6a4c',h=hash(o.x*13+5,o.y*7+(m.hue||0)); ({
   W(){ rr(g,'#c3d8dd',X+3,Y+5,10,8,1); px(g,'#fbfaf6',X+7.6,Y+5,.9,8); if(m.room==='church'){ rr(g,'#c3a04a',X+4,Y+3,8,11,[4,4,0,0]); el(g,X+8,Y+7,2,2,0,'#b5574a'); px(g,'#577b99',X+6,Y+10,4,3); } },
   c(){ px(g,W,X,Y+2,16.1,14); px(g,mix(W,'#ffffff',.3),X,Y,16.1,6); if(m.room==='market'){ px(g,'#fbfaf6',X,Y-7,16.1,5); px(g,['#b5574a','#73866a','#577b99'][h%3],X+(h%2)*8,Y-7,8,5); for(let i=0;i<5;i++) el(g,X+3+i*2.6,Y+2+(i%2)*1.6,1.8,1.6,0,['#c94f3f','#e0b23f','#7c9a55','#d98a3a','#8a5a7a','#b9c4c6'][(h>>3)%6]); } else if(h%3===0){ rr(g,'#9aa3a4',X+3,Y-5,10,7,2); px(g,INK,X+5,Y-2,6,1); } else if(h%3===1) el(g,X+8,Y+2,3,2,0,'#fbfaf6'); },
   k(){ px(g,D,X,Y+2,16.1,14); px(g,mix(D,'#ffffff',.25),X,Y,16.1,6); if(h%2){ rr(g,'#fbfaf6',X+4,Y,6,4,.5); ln(g,'#577b99',.8,X+12,Y+1,X+13.5,Y+4); } },

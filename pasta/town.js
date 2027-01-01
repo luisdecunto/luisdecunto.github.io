@@ -42,7 +42,7 @@ function tryTown(i,sd,more){ const C=CITY[i],r=rng(sd),ri_=(a,b)=>a+Math.floor(r
   const place=(n,near)=>{ for(let t=0;t<400;t++){ const x=near?near[0]+ri_(-5,5):ri_(L,Rr),yy=near?near[1]+ri_(-3,3):ri_(3,end-1); if(yy<3||yy>=end||x<L||x>Rr||!free(x,yy)) continue; m.npcs.push(Object.assign(n,{x,y:yy,dir:0})); if(fits_()) return true; m.npcs.pop(); } return false; };
   const sqr=rows.find(R=>R.sq); if(!place({id:'t'+i+'g',look:C.who,game:i},[mid,sqr.y+2])) return null; C.npc.forEach((s,k)=>place({id:`t${i}n${k}`,look:['nonno','woman','kid'][k%3],say:s})); for(let k=0;k<C.sz*2;k++) place({id:`t${i}w${k}`,look:pickR(['Tourist','woman','nonno','Student','Waiter','kid','boss','Bar Regular'],r),walker:1});
   if(C.q) C.q.forEach((n,k)=>{ const R=rows[Math.min(rows.length-1,Math.floor((k+.35)*rows.length/C.q.length))]; m.quarters=(m.quarters||[]).concat({n,y:R.y-1}); });
-  m.entry={n:[mid,2],s:[mid,H-2]}; if(!walkable(m,...m.entry.s)) return null; m.cityMid=mid; return m; }
+  m.endY=end; m.entry={n:[mid,2],s:[mid,H-2]}; if(!walkable(m,...m.entry.s)) return null; m.cityMid=mid; return m; }
 // ---------- Rooms ----------
 // Letters: # wall, . floor, c counter, t table, s stove, b bed, h shelf, p pew, a altar, v candles, l lectern, k desk, o board, g glass case, r train, R rug, P person, Q second person, f fridge, w wardrobe, W window, y piano, T telephone
 const ROOMS={

@@ -535,7 +535,15 @@ Cioppino|s|s|bowl:#a83f2c|543212|mo|San Francisco's fishermen came from Genova, 
 Galeto al primo canto|s|g|steak:#c48a4a:#a5643c|551103|M|Southern Brazil: families from the Veneto used to catch small birds, they say. Then it was forbidden, and they took chickens, before their first crow.
 Rainbow cookies|d|o|block:#c94a48|140301||Three layers of almond, in green, white and red. Italian Americans baked their flag, so as not to forget it.
 Spumoni|d|w|block:#a9c08a|141501||Three flavours in one block: cherry, pistachio, chocolate. It left Napoli as spumone, and came through customs in the plural.
-Pan dulce|d|o|dome:#b9824a|143303||Christmas in Buenos Aires: thirty-four degrees, fireworks, and a panettone. Nobody would dream of leaving it out.`;
+Pan dulce|d|o|dome:#b9824a|143303||Christmas in Buenos Aires: thirty-four degrees, fireworks, and a panettone. Nobody would dream of leaving it out.
+#Lazio
+Bruschetta|a|g|toast:#d8c98a|322104|e|Yesterday's bread over the coals, garlic rubbed in while it's hot, oil, salt. 'Bruscare' is Roman for scorching. Tomato is allowed. 'Brushetta' isn't.
+#Toscana
+Fettunta|a|g|toast:#b9b45a|432104|e|'Oily slice'. Bread, fire, garlic, and the new oil in November. In Toscana don't call it bruschetta.
+#Basilicata
+Fedda rossa|a|g|toast:#c2543f|343105|oe|'Red slice': the bread of Matera, toasted, with tomato, garlic, oil and oregano.
+#Piemonte
+Sòma d'aj|a|g|toast:#eadfc4|421104|e|'A load of garlic'. The name says what it is, and everybody around you will know for two days.`;
 { const TY={o:'pomodoro',e:'pesto',m:'mare',f:'formaggio',k:'piccante',t:'tartufo'}, CK={p:[3,3],f:[1,3],g:[2,3],s:[5,3],o:[4,3],k:[1,3],w:[2,3]}, AXN=['sav','aro','aci','cre','hot','bit'];
   // the pasta that was here before
   for(const s of SP){ s.course='p'; s.how=/al forno|gratinati|ripieni|Timballo|Vincisgrassi|Lasagn/.test(s.n)?'o':'p'; s.pasta=1; s.meat=/ragù|amatriciana|pallottine|campidanese|bolognese|'nduja|Cappelletti|Tortell|Agnolotti|Casoncelli|Vincisgrassi|molisana|Timballo|arrabbiata alla/.test(s.n)?1:0; }

@@ -121,7 +121,7 @@ async function travel(w){ const id=map.id;
   if(id==='r7'&&w==='s'&&!S.flags.x7&&!await exitFight(7)) return;
   // the last stop of the road: nobody walks all the way back
   if(map.far===w){ dir=-1; path=null; const t=CITY[+to.slice(1)].n; if(await choose(pickR(['The road goes on. You would need other shoes.','Here the road ends, and the view begins.','The bus has its engine on. It has been about to leave for a while.']),[[`The bus back to ${t}`,'Nobody has ever checked a biglietto on it'],'Stay a little longer'],'The last stop')) return; snd('door',.4); await fade(()=>enter(to,w)); return; }
-  await fade(()=>enter(to,w==='s'?'n':'s')); }
+  await fade(()=>enter(to,w==='s'?'n':'s')); if(onZone()&&!S.flags.zmap){ S.flags.zmap=1; save(); await bigMap(1); } }
 // ---------- Interaction ----------
 async function interact(){ const [dx,dy]=DIRS[S.dir], x=S.x+dx, y=S.y+dy, d=map.doors[x+','+y]; if(d) return doDoor(d); const n=npcAt(map,x,y), o=!n&&map.objs&&map.objs.find(q=>q.x===x&&q.y===y); if(!n&&!o) return; if(n&&!n.legend&&!map.room) n.dir=S.dir^1; draw(); lock++;
   try{ if(o) await lookAt(o); else if(map.room) await roomTalk(n); else if(n.trainer) await roadCook(n);

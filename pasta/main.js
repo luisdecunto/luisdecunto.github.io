@@ -121,10 +121,10 @@ async function travel(w){ const id=map.id;
   if(id==='r7'&&w==='s'&&!S.flags.x7&&!await exitFight(7)) return;
   // the last stop of the road: nobody walks all the way back
   if(map.far===w){ dir=-1; path=null; const t=CITY[+to.slice(1)].n; if(await choose(pickR(['The road goes on. You would need other shoes.','Here the road ends, and the view begins.','The bus has its engine on. It has been about to leave for a while.']),[[`The bus back to ${t}`,'Nobody has ever checked a biglietto on it'],'Stay a little longer'],'The last stop')) return; snd('door',.4); await fade(()=>enter(to,w)); return; }
-  await fade(()=>enter(to,w==='s'?'n':'s')); if(onZone()&&!S.flags.zmap){ S.flags.zmap=1; save(); await bigMap(1); } }
+  await fade(()=>enter(to,w==='s'?'n':'s')); if(onZone()&&map.zone===0&&!S.flags.zmap){ await bigMap(1); save(); } }
 // ---------- Interaction ----------
 async function interact(){ const [dx,dy]=DIRS[S.dir], x=S.x+dx, y=S.y+dy, d=map.doors[x+','+y]; if(d) return doDoor(d); const n=npcAt(map,x,y), o=!n&&map.objs&&map.objs.find(q=>q.x===x&&q.y===y); if(!n&&!o) return; if(n&&!n.legend&&!map.room) n.dir=S.dir^1; draw(); lock++;
-  try{ if(o) await lookAt(o); else if(n.rv) await rivalMeet(n); else if(map.room) await roomTalk(n); else if(n.trainer) await roadCook(n);
+  try{ if(o) await lookAt(o); else if(n.rv) await rivalMeet(n); else if(n.greet!==undefined) await greet(n.greet); else if(n.boat) await sail(n); else if(map.room) await roomTalk(n); else if(n.trainer) await roadCook(n);
     else if(n.healer){ if(S.flags[n.id]) await say('Woman with a basket',pickR(['Still here? Good. Sit.','Look at who is on the jury before you look at the pot. My mother said that. She was on every jury.'])); else { S.flags[n.id]=1; const k=pickR(Object.keys(INGS).filter(q=>q!=='tartufi')), q=pickR(Object.keys(INGS).filter(x=>x!==k&&x!=='tartufi')); addIng(k,1); addIng(q,1); save(); await say('Woman with a basket','Take these. I carried them all the way up and I live alone.'); toast(`+1 ${ingName(k)}, +1 ${ingName(q)}`); } }
     else if(n.legend) await legendMission(n); else if(n.inf) await descent(); else if(n.festa) await festaTalk(n); else if(n.game!==undefined) await cityGame(n);
     else if(n.mis){ const q=n.mis, i=regHereI(), key=taskKey(q); await runM(taskOf(q),key,regOf(i),{lv:foeLv(i),d:i,i}); if(S.flags['M'+key]) sign(i,key,taskOf(q).who); }

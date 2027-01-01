@@ -5,7 +5,7 @@ const loopF=f=>{ let on=true; const t0=performance.now(), k=q=>{ if(!on) return;
 const timeUp=()=>{ const p=panelCb; panelCb=null; p&&p.r(null); };
 const MASTER=10, times=h=>(S.mst||{})[h]||0;
 // 0 at the beginning, about .6 at the end of the road
-const cookD=(how,hard,wide)=>clamp(S.badges.length*.03+(S.hard?.3:0)+(hard?.22:0)-(wide?.4:0)-(S.short?.2:0)-(times(how)>=MASTER?.1:0)-(goalGot('meth')?.08:0)-(goalGot('d400')?.1:0),-.5,1);
+const cookD=(how,hard,wide)=>clamp(S.badges.length*.03+(S.hard?.3:0)+(hard?.22:0)-(wide?.4:0)-(S.short?.2:0)-(times(how)>=MASTER?.1:0)-(goalGot('meth')?.08:0)-(goalGot('d400')?.1:0)-(S.flags.pot?.12:0),-.5,1);
 const TELL={p:'The green moves faster than you think, and later it hides in the steam. Drain it inside.',f:'Two taps: in when the oil is in the green, out when it is golden.',g:'Two taps: turn it in the first green, take it off in the second.',s:'It warms up by itself. When it is about to boil, add a ladle, and it calms down. Keep it in the green until the blue line is full.',o:'No clock here. Take it out when the crust is as brown as the small one.',k:'Four cuts, on the four marks.',w:'Hold the button to whisk. Let go in the green. After that it is butter.'};
 const RIGHT={p:'Al dente.',f:'Golden, and dry.',g:'Just right, on both sides.',s:'It simmered, and never boiled.',o:'The right brown.',k:'Every slice like the other.',w:'Soft peaks.'};
 const bar_=Z=>`<div class="heat">${Z.map(([a,w])=>`<i style="left:${a*100}%;width:${w*100}%"></i>`).join('')}<b id="hot"></b></div>`, now_=t=>`<button class="btn pri kbig" data-now>${t}</button>`;

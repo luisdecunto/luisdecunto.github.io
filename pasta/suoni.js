@@ -80,6 +80,8 @@ const Snd=(()=>{ const K='aldente-snd', MAP={page:[[0.2,0.75],[1.1,0.55]],pen:[[
   ROOM.ost=ROOM.tratt; ROOM.castle=ROOM.dun=ROOM.site;
   function outside(m){ const C=m.town!==undefined&&CITY[m.town], h=window.HR!==undefined?window.HR:new Date().getHours(), night=h<6||h>20, B=[], E=[]; if(m.league) return [[['folk',.42,1]],[['glass',9]]];
     // Out of the city: cicadas by day, crickets by night
+    // Molise: cicadas, and nothing else. They say that there isn't anybody there
+    if(m.detour===7&&m.zone!==undefined||C&&C.reg==='Molise') return night?[[['out',.03,1,500]],[['cricket',1.8]]]:[[['cicale',.5,1]],[]];
     if(!C&&m.biome==='alp') return [[['out',.09,1,700],['water',.03,.8,1100]],night?[['cricket',3],['toll',70]]:[['bird',5],['cow',5],['toll',60]]];
     if(!C) return [[['out',.09,.85,500],...(night?[]:[['cicale',.32,1]])],[night?['cricket',2]:['bird',7],['xing',90],['ding',60]]]; const city=C.sz>1, big=C.sz>2, g=C.ground, dry=g!=='alp'&&g!=='lagoon', L=LOUD[C.n]||0;
     if(C.sea||g==='lagoon') B.push(['sea',(g==='lagoon'?.12:L?.12:.26)*(night&&city?.4:1),g==='lagoon'?1.3:1]); if(g==='lagoon') B.push(['water',.035,.7,900]); else if(C.river&&!L) B.push(['water',.03,.8,1100]);

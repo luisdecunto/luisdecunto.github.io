@@ -65,3 +65,4 @@ on the list => in lista
 {1}, you arrive tomorrow => {1}, arrivi domani
 {1} · today => {1} · oggi
 The convents => I conventi
+{1}, {2}. It is in {3}. Let {#4} days go by, so that you can travel there in time? => {1}, {2}. Si tiene {a:3}. Fai passare {#4} giorni, così ci arrivi in tempo?

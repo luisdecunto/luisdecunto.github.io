@@ -6540,4 +6540,5 @@ A technique: => Una tecnica:
 : is quoted by people who never met you. => : ti cita anche chi non ti conosce.
 Forty crates of apples from the cold store, and the lorry comes at six. The good ones, the ugly ones, and the ones for the pig. => Quaranta cassette di mele dalla cella, e il camion passa alle sei. Quelle buone, quelle brutte, e quelle per il maiale.
 {1}, you arrive tomorrow => {1}, arrivi domani
-{1} · today => {1} · oggi`;
+{1} · today => {1} · oggi
+{1}, {2}. It is in {3}. Let {#4} days go by, so that you can travel there in time? => {1}, {2}. Si tiene {a:3}. Fai passare {#4} giorni, così ci arrivi in tempo?`;

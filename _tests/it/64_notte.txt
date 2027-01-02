@@ -101,3 +101,6 @@ Theirs did not go together => Nell'altro gli ingredienti litigavano
 There was nothing on yours => Il tuo piatto era spoglio
 There was nothing on theirs => L'altro piatto era spoglio
 {1}, against {2} => {1}, contro {2}
+eight => otto
+nine => nove
+twenty => venti

@@ -178,7 +178,7 @@ Don't mention the letter in this street. It hangs in a pizzeria not far from her
 (You tell her there is no sea in the middle of Roma. She says there are fountains.) => (Le dici che in mezzo a Roma il mare non c'è. Dice che ci sono le fontane.)
 Al Dente: {1}, from {2}. {3} points ({4}), {5} of 21. {6} of {7} recipes, {8}La Disfida won {9} times. => Al Dente: {1}, {da:2}. {3} punti ({4}), {5}º su 21. {6} ricette su {7}, {8}La Disfida vinta {9} volte.
 A row of coffee pots, from large to very small. The very small one is for guests. => Una fila di moka, da quella grande a quella piccolissima. La piccolissima è per gli ospiti.
-{1} clean{2}. => Puliti: {1}.
+{#1} clean{2}. => Puliti: {#1}{2}.
 {1} was here => Di qui è già passata una persona: {1}
 In your pocket: {1}, {2}, binario {3}.{4} => In tasca: {1}, {2}, binario {3}.{4}
 {1} +1 day => {1} +1 giorno

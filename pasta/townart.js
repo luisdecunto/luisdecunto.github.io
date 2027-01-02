@@ -11,7 +11,7 @@ function drawTile2(g,m,x,y,t){ if(m.dun) return dunTile(g,m,x,y,t); const X=x*16
   if(t===T.WALL&&m.town!==undefined){ px(g,'#c4b69c',X,Y,16.1,16.1); for(const a of [1,9]) px(g,'#d6cab2',X+a,Y-3,5,5); px(g,'#b3a488',X,Y+10,16.1,6.1); } }
 const NEWT=new Set([12,13,14,15,16,17,18]);
 // ---------- Furniture ----------
-function drawObj(g,m,o){ if('KLXx'.includes(o.c)) return castleObj(g,m,o); if(o.c==='W') return wheelObj(g,o); if(m.dun&&'OBUV'.includes(o.c)) return placeObj(g,m,o); const X=o.x*16,Y=o.y*16,W='#a5814f',D='#8a6a4c',h=hash(o.x*13+5,o.y*7+(m.hue||0)); ({
+function drawObj(g,m,o){ if('KLXx'.includes(o.c)) return castleObj(g,m,o); if(o.c==='W'&&m.dun) return wheelObj(g,o); if(m.dun&&'OBUV'.includes(o.c)) return placeObj(g,m,o); const X=o.x*16,Y=o.y*16,W='#a5814f',D='#8a6a4c',h=hash(o.x*13+5,o.y*7+(m.hue||0)); ({
   W(){ rr(g,'#c3d8dd',X+3,Y+5,10,8,1); px(g,'#fbfaf6',X+7.6,Y+5,.9,8); if(m.room==='church'){ rr(g,'#c3a04a',X+4,Y+3,8,11,[4,4,0,0]); el(g,X+8,Y+7,2,2,0,'#b5574a'); px(g,'#577b99',X+6,Y+10,4,3); } },
   c(){ px(g,W,X,Y+2,16.1,14); px(g,mix(W,'#ffffff',.3),X,Y,16.1,6); if(m.room==='market'){ px(g,'#fbfaf6',X,Y-7,16.1,5); px(g,['#b5574a','#73866a','#577b99'][h%3],X+(h%2)*8,Y-7,8,5); for(let i=0;i<5;i++) el(g,X+3+i*2.6,Y+2+(i%2)*1.6,1.8,1.6,0,['#c94f3f','#e0b23f','#7c9a55','#d98a3a','#8a5a7a','#b9c4c6'][(h>>3)%6]); } else if(h%3===0){ rr(g,'#9aa3a4',X+3,Y-5,10,7,2); px(g,INK,X+5,Y-2,6,1); } else if(h%3===1) el(g,X+8,Y+2,3,2,0,'#fbfaf6'); },
   k(){ px(g,D,X,Y+2,16.1,14); px(g,mix(D,'#ffffff',.25),X,Y,16.1,6); if(h%2){ rr(g,'#fbfaf6',X+4,Y,6,4,.5); ln(g,'#577b99',.8,X+12,Y+1,X+13.5,Y+4); } },

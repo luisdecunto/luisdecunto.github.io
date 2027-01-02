@@ -533,7 +533,7 @@ Signora Lo Presti says she's not related to anyone here. The professor has a cha
 Likes it {1} => Gli piace {1}
 Not {1} => Non {1}
 Yours => Il tuo
-Theirs => Il loro
+Theirs => L'altro
 Yours was {1} => Il tuo era {1}
 Theirs was {1} => Il loro era {1}
 {1}: yours => {1}: il tuo
@@ -697,7 +697,7 @@ fried => fritto
 slow => lento
 no meat => niente carne
 yours => tuo
-theirs => loro
+theirs => l'altro
 yes => sì
 against => contro
 new => nuovo

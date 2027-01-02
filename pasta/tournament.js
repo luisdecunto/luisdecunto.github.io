@@ -5,7 +5,7 @@ const PERKS={
  pot:{n:"Nonna's pot",d:'Much more time at the stove.'},
  two:{n:'A second pair of hands',d:'Four ingredients instead of three.'},
  cousin:{n:'A loud cousin in the gallery',d:'Two people on every jury lean your way from the start.'},
- swap:{n:'A word with the usher',d:'Before each contest you can send one judge home.'},
+ swap:{n:'A word with the usher',d:'Before each contest you can send one judge home, and somebody else sits down.'},
  life:{n:'Ripescaggio',d:'If you lose once, you stay in.'},
  night:{n:'Night practice',d:'All your dishes count as eight levels better.'},
  forget:{n:'A short memory',d:'The juries forget which dishes you have already served.'},
